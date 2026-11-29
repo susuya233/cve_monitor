@@ -1,0 +1,259 @@
+{
+  "saved_at": "2026-11-29T02:55:34+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-f5rq-j2zl",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-138099",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "AV:N/AC:L/Au:N/C:N/I:N/A:C",
+          "severity": "high",
+          "base_score": 7.8
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H/E:P/RL:X/RC:R",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ]
+    },
+    "cvss_score": 7.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-787",
+    "description": "Tenda AC10U 是腾达（Tenda）推出的 AC1200 双频无线路由器，固件为闭源商业软件；固件 bin/httpd 程序内置 ATE 工厂测试服务，在管理密码为空的出厂状态下可通过未认证的 GET /goform/ate 请求开启，并在 UDP 7329 端口接收测试指令。\n受影响版本中，ATE 服务的 readUsb 函数处理 Tenda_mfg USB 指令时，将报文中攻击者可控的 fileName 参数未经长度校验直接拼入 sprintf(mntFileName, \"%s/%s\", mountpoint, fileName)，mntFileName 为栈上 512 字节缓冲区，其栈帧中保存的返回地址距该缓冲区约 1560 字节，固件未启用栈保护；远程攻击者向 UDP 7329 发送单个携带超长文件名的报文，越界写覆盖返回地址，使以 root 权限运行的 httpd 崩溃，公开分析在栈地址可预期的仿真环境中进一步控制返回地址实现 root 权限命令执行，真实硬件受地址随机化限制还需额外的信息泄露步骤。\n修复版本中通过，可通过缓解措施控制风险：不在管理界面访问 /goform/ate 开启 ATE 测试服务，为管理界面设置非空登录密码，限制对设备 UDP 7329 端口的访问，并在不需要 USB 共享功能时移除 USB 存储设备；截至 2026-11-29，腾达尚未公开该漏洞的修复版本，需持续关注官方固件更新。",
+    "effects": [
+      {
+        "comp_name": "ac10u_firmware",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.18.6]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "越界写入",
+    "kind_en": "越界写入",
+    "last_modified_time": "2026-11-29",
+    "level": "High",
+    "mps_id": "MPS-f5rq-j2zl",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-11-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-f5rq-j2zl",
+        "name": "https://www.oscs1024.com/hd/MPS-f5rq-j2zl"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138099",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-138099"
+      },
+      {
+        "url": "https://vuldb.com/vuln/445017",
+        "name": "VDB-445017 | Tenda AC10U ATE Service readUsb out-of-bounds write"
+      },
+      {
+        "url": "https://vuldb.com/vuln/445017/cti",
+        "name": "VDB-445017 | CTI Indicators (IOB, IOC, IOA)"
+      },
+      {
+        "url": "https://vuldb.com/cve/CVE-2026-138099",
+        "name": "CVE-2026-138099 | CVE Analysis and Report"
+      },
+      {
+        "url": "https://vuldb.com/submit/1071708",
+        "name": "Submit #1071708 | Tenda AC10U V15.03.06.48_multi_TDE01 Stack-based Buffer Overflow"
+      },
+      {
+        "url": "https://gist.github.com/12041002/83d48217c60032d27360451620a64703",
+        "name": ""
+      },
+      {
+        "url": "https://www.tenda.com.cn/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Tenda AC10U ATE服务栈溢出漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-138099",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "AV:N/AC:L/Au:N/C:N/I:N/A:C",
+          "severity": "high",
+          "base_score": 7.8
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H/E:P/RL:X/RC:R",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ]
+    },
+    "cvss_score": 7.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-787",
+    "description": "Tenda AC10U 是腾达（Tenda）推出的 AC1200 双频无线路由器，固件为闭源商业软件；固件 bin/httpd 程序内置 ATE 工厂测试服务，在管理密码为空的出厂状态下可通过未认证的 GET /goform/ate 请求开启，并在 UDP 7329 端口接收测试指令。\n受影响版本中，ATE 服务的 readUsb 函数处理 Tenda_mfg USB 指令时，将报文中攻击者可控的 fileName 参数未经长度校验直接拼入 sprintf(mntFileName, \"%s/%s\", mountpoint, fileName)，mntFileName 为栈上 512 字节缓冲区，其栈帧中保存的返回地址距该缓冲区约 1560 字节，固件未启用栈保护；远程攻击者向 UDP 7329 发送单个携带超长文件名的报文，越界写覆盖返回地址，使以 root 权限运行的 httpd 崩溃，公开分析在栈地址可预期的仿真环境中进一步控制返回地址实现 root 权限命令执行，真实硬件受地址随机化限制还需额外的信息泄露步骤。\n修复版本中通过，可通过缓解措施控制风险：不在管理界面访问 /goform/ate 开启 ATE 测试服务，为管理界面设置非空登录密码，限制对设备 UDP 7329 端口的访问，并在不需要 USB 共享功能时移除 USB 存储设备；截至 2026-11-29，腾达尚未公开该漏洞的修复版本，需持续关注官方固件更新。",
+    "effects": [
+      {
+        "comp_name": "ac10u_firmware",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.18.6]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "越界写入",
+    "kind_en": "Out-of-bounds Write",
+    "last_modified_time": "2026-11-29",
+    "level": "High",
+    "mps_id": "MPS-f5rq-j2zl",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-11-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-f5rq-j2zl",
+        "name": "https://www.oscs1024.com/hd/MPS-f5rq-j2zl"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138099",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-138099"
+      },
+      {
+        "url": "https://vuldb.com/vuln/445017",
+        "name": "VDB-445017 | Tenda AC10U ATE Service readUsb out-of-bounds write"
+      },
+      {
+        "url": "https://vuldb.com/vuln/445017/cti",
+        "name": "VDB-445017 | CTI Indicators (IOB, IOC, IOA)"
+      },
+      {
+        "url": "https://vuldb.com/cve/CVE-2026-138099",
+        "name": "CVE-2026-138099 | CVE Analysis and Report"
+      },
+      {
+        "url": "https://vuldb.com/submit/1071708",
+        "name": "Submit #1071708 | Tenda AC10U V15.03.06.48_multi_TDE01 Stack-based Buffer Overflow"
+      },
+      {
+        "url": "https://gist.github.com/12041002/83d48217c60032d27360451620a64703",
+        "name": ""
+      },
+      {
+        "url": "https://www.tenda.com.cn/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Tenda AC10U ATE服务栈溢出漏洞"
+  },
+  "first_saved_at": "2026-11-29T02:55:34+00:00"
+}

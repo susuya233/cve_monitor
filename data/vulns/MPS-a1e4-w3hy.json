@@ -1,0 +1,259 @@
+{
+  "saved_at": "2026-11-29T02:55:33+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-a1e4-w3hy",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-138102",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "AV:N/AC:L/Au:S/C:C/I:C/A:C",
+          "severity": "high",
+          "base_score": 9
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H/E:P/RL:X/RC:R",
+          "severity": "critical",
+          "base_score": 9.9
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.9
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-78",
+    "description": "D-Link DIR-620S 是 D-Link 面向家庭及小型办公网络的无线路由器，固件为闭源商业产品，固件内的 Web 服务程序 /usr/sbin/anweb 提供管理界面与网络诊断功能。\n受影响版本中，anweb 经 /websocket 端点的 sysutils 消息对外提供 ping、traceroute、iperf3 等诊断动作，action_handler 完成会话认证后进入 action_ping，该函数第一轮循环只对 host（is_valid_host 仅允许 [A-Za-z0-9:._-]）以及 -c、-s、-W（数值）逐一校验，-I 参数落入无校验分支，第二轮循环仍以 -I 前缀经 str_add_with_end 把其值拼接进诊断命令字符串，随后 action_work_handler 调用 popen 以 root 身份执行该命令；已认证攻击者在 -I 值中注入 shell 元字符，可远程以 root 执行任意命令，命令输出经 WebSocket 回传给会话，导致设备被完全接管。\n修复版本中通过，D-Link 尚未提供修复固件或补丁，可通过限制管理界面访问来源、配置强管理员口令并关闭公网侧远程管理缓解风险；参照公开修复思路，对 -I 参数实施网络接口名白名单校验，或改用 execve 参数向量构建诊断命令，可切断该命令注入链路。",
+    "effects": [
+      {
+        "comp_name": "dir-620s",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,4.0.2]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "OS命令注入",
+    "kind_en": "操作系统命令中使用的特殊元素的不正确中和（“操作系统命令注入”）",
+    "last_modified_time": "2026-11-29",
+    "level": "High",
+    "mps_id": "MPS-a1e4-w3hy",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-11-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-a1e4-w3hy",
+        "name": "https://www.oscs1024.com/hd/MPS-a1e4-w3hy"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138102",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-138102"
+      },
+      {
+        "url": "https://vuldb.com/vuln/445020",
+        "name": "VDB-445020 | D-Link DIR-620S Diagnostic anweb os command injection"
+      },
+      {
+        "url": "https://vuldb.com/vuln/445020/cti",
+        "name": "VDB-445020 | CTI Indicators (IOB, IOC, TTP, IOA)"
+      },
+      {
+        "url": "https://vuldb.com/cve/CVE-2026-138102",
+        "name": "CVE-2026-138102 | CVE Analysis and Report"
+      },
+      {
+        "url": "https://vuldb.com/submit/1073265",
+        "name": "Submit #1073265 | D-Link DIR-620S 4.0.2 OS Command Injection"
+      },
+      {
+        "url": "https://github.com/MadLies/dlink-dir620s-anweb-cmdinjection",
+        "name": ""
+      },
+      {
+        "url": "https://www.dlink.com/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "D-Link DIR-620S 命令注入",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-138102",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "AV:N/AC:L/Au:S/C:C/I:C/A:C",
+          "severity": "high",
+          "base_score": 9
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H/E:P/RL:X/RC:R",
+          "severity": "critical",
+          "base_score": 9.9
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.9
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-78",
+    "description": "D-Link DIR-620S 是 D-Link 面向家庭及小型办公网络的无线路由器，固件为闭源商业产品，固件内的 Web 服务程序 /usr/sbin/anweb 提供管理界面与网络诊断功能。\n受影响版本中，anweb 经 /websocket 端点的 sysutils 消息对外提供 ping、traceroute、iperf3 等诊断动作，action_handler 完成会话认证后进入 action_ping，该函数第一轮循环只对 host（is_valid_host 仅允许 [A-Za-z0-9:._-]）以及 -c、-s、-W（数值）逐一校验，-I 参数落入无校验分支，第二轮循环仍以 -I 前缀经 str_add_with_end 把其值拼接进诊断命令字符串，随后 action_work_handler 调用 popen 以 root 身份执行该命令；已认证攻击者在 -I 值中注入 shell 元字符，可远程以 root 执行任意命令，命令输出经 WebSocket 回传给会话，导致设备被完全接管。\n修复版本中通过，D-Link 尚未提供修复固件或补丁，可通过限制管理界面访问来源、配置强管理员口令并关闭公网侧远程管理缓解风险；参照公开修复思路，对 -I 参数实施网络接口名白名单校验，或改用 execve 参数向量构建诊断命令，可切断该命令注入链路。",
+    "effects": [
+      {
+        "comp_name": "dir-620s",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,4.0.2]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "OS命令注入",
+    "kind_en": "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+    "last_modified_time": "2026-11-29",
+    "level": "High",
+    "mps_id": "MPS-a1e4-w3hy",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-11-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-a1e4-w3hy",
+        "name": "https://www.oscs1024.com/hd/MPS-a1e4-w3hy"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138102",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-138102"
+      },
+      {
+        "url": "https://vuldb.com/vuln/445020",
+        "name": "VDB-445020 | D-Link DIR-620S Diagnostic anweb os command injection"
+      },
+      {
+        "url": "https://vuldb.com/vuln/445020/cti",
+        "name": "VDB-445020 | CTI Indicators (IOB, IOC, TTP, IOA)"
+      },
+      {
+        "url": "https://vuldb.com/cve/CVE-2026-138102",
+        "name": "CVE-2026-138102 | CVE Analysis and Report"
+      },
+      {
+        "url": "https://vuldb.com/submit/1073265",
+        "name": "Submit #1073265 | D-Link DIR-620S 4.0.2 OS Command Injection"
+      },
+      {
+        "url": "https://github.com/MadLies/dlink-dir620s-anweb-cmdinjection",
+        "name": ""
+      },
+      {
+        "url": "https://www.dlink.com/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "D-Link DIR-620S 命令注入"
+  },
+  "first_saved_at": "2026-11-29T02:55:33+00:00"
+}
