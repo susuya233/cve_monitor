@@ -1,0 +1,153 @@
+{
+  "saved_at": "2026-11-29T19:49:38+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-82vt-yn4s",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-138406",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "f86ef6dc-4d3a-42ad-8f28-e6d5547a5007",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.3
+        }
+      ]
+    },
+    "cvss_score": 7.3,
+    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-427",
+    "description": "psqlODBC 是 PostgreSQL 官方维护的开源 ODBC 驱动（仓库 postgresql-interfaces/psqlodbc，以 C/C++ 实现），供 Windows 等平台上的应用程序通过 ODBC 接口访问 PostgreSQL 数据库，其 Windows 版本附带 pgenlist.dll，用于 MSDTC 分布式事务登记。\n受影响版本中，应用首次设置 SQL_ATTR_ENLIST_IN_DTC 触发 MSDTC 登记时，loadlib.c 的 CALL_EnlistInDtc 经由延迟加载导入调用 pgenlist.dll 的 EnlistInDtc()，在 Visual C++ 14 及以上构建中 TRY_DLI_HOOK 不安装钩子，延迟加载助手按文件名 pgenlist.dll 加载该库，Windows 依次搜索应用程序目录、当前目录与 PATH，均不包含驱动安装目录，DliErrorHook 亦保留按名 LoadLibrary 回退；可写入上述任一目录的本地低权限用户放置同名 pgenlist.dll 后，应用下次执行 MSDTC 登记即加载该 DLL 并以应用账户权限执行其代码。\n修复版本中通过在首次延迟加载调用前新增 preload_pgenlist()，经 MODULE_load_from_psqlodbc_path() 以驱动安装目录完整路径预载 pgenlist.dll（该函数不再因驱动位于系统目录而跳过加载），并移除 DliErrorHook 的按名加载回退，加载失败时 SQL_ATTR_ENLIST_IN_DTC 直接返回 SQL_ERROR（HYC00），驱动不再搜索应用程序目录、当前目录与 PATH。",
+    "effects": [
+      {
+        "comp_name": "psqlodbc",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,18.00.0008)",
+            "min_fixed_version": "18.00.0008",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "对搜索路径元素未加控制",
+    "kind_en": "Uncontrolled Search Path Element",
+    "last_modified_time": "2026-11-30",
+    "level": "High",
+    "mps_id": "MPS-82vt-yn4s",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-11-30",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-82vt-yn4s",
+        "name": "https://www.oscs1024.com/hd/MPS-82vt-yn4s"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138406",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-138406"
+      },
+      {
+        "url": "https://github.com/postgresql-interfaces/psqlodbc/security/advisories/GHSA-xqhj-2prq-g662",
+        "name": "GHSA-xqhj-2prq-g662"
+      },
+      {
+        "url": "https://odbc.postgresql.org/changelog/",
+        "name": "psqlODBC changelog"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "psqlODBC pgenlist.dll 劫持漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-138406",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "f86ef6dc-4d3a-42ad-8f28-e6d5547a5007",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.3
+        }
+      ]
+    },
+    "cvss_score": 7.3,
+    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-427",
+    "description": "psqlODBC 是 PostgreSQL 官方维护的开源 ODBC 驱动（仓库 postgresql-interfaces/psqlodbc，以 C/C++ 实现），供 Windows 等平台上的应用程序通过 ODBC 接口访问 PostgreSQL 数据库，其 Windows 版本附带 pgenlist.dll，用于 MSDTC 分布式事务登记。\n受影响版本中，应用首次设置 SQL_ATTR_ENLIST_IN_DTC 触发 MSDTC 登记时，loadlib.c 的 CALL_EnlistInDtc 经由延迟加载导入调用 pgenlist.dll 的 EnlistInDtc()，在 Visual C++ 14 及以上构建中 TRY_DLI_HOOK 不安装钩子，延迟加载助手按文件名 pgenlist.dll 加载该库，Windows 依次搜索应用程序目录、当前目录与 PATH，均不包含驱动安装目录，DliErrorHook 亦保留按名 LoadLibrary 回退；可写入上述任一目录的本地低权限用户放置同名 pgenlist.dll 后，应用下次执行 MSDTC 登记即加载该 DLL 并以应用账户权限执行其代码。\n修复版本中通过在首次延迟加载调用前新增 preload_pgenlist()，经 MODULE_load_from_psqlodbc_path() 以驱动安装目录完整路径预载 pgenlist.dll（该函数不再因驱动位于系统目录而跳过加载），并移除 DliErrorHook 的按名加载回退，加载失败时 SQL_ATTR_ENLIST_IN_DTC 直接返回 SQL_ERROR（HYC00），驱动不再搜索应用程序目录、当前目录与 PATH。",
+    "effects": [
+      {
+        "comp_name": "psqlodbc",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,18.00.0008)",
+            "min_fixed_version": "18.00.0008",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "对搜索路径元素未加控制",
+    "kind_en": "Uncontrolled Search Path Element",
+    "last_modified_time": "2026-11-30",
+    "level": "High",
+    "mps_id": "MPS-82vt-yn4s",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-11-30",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-82vt-yn4s",
+        "name": "https://www.oscs1024.com/hd/MPS-82vt-yn4s"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138406",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-138406"
+      },
+      {
+        "url": "https://github.com/postgresql-interfaces/psqlodbc/security/advisories/GHSA-xqhj-2prq-g662",
+        "name": "GHSA-xqhj-2prq-g662"
+      },
+      {
+        "url": "https://odbc.postgresql.org/changelog/",
+        "name": "psqlODBC changelog"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "psqlODBC pgenlist.dll 劫持漏洞"
+  },
+  "first_saved_at": "2026-11-29T19:49:38+00:00"
+}
