@@ -1,0 +1,215 @@
+{
+  "saved_at": "2026-11-29T11:24:18+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-c5e3-de5b",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-126628",
+    "cvss": {},
+    "cvss_score": 9.3,
+    "cvss_vector": "",
+    "cwe": "CWE-306",
+    "description": "Apache Unomi 是 Apache 软件基金会开源的 Java 客户数据平台（CDP），用于统一管理客户档案、行为事件与受众细分，基于 OSGi 容器部署。其 GraphQL 模块在 /graphql 端点对外提供查询与订阅能力，GraphQL 功能默认禁用。\n受影响版本中，GraphQLServlet 对普通 HTTP 请求在 doGet/doPost 中经 GraphQLServletSecurityValidator 校验凭证，而 WebSocket 升级请求在 service() 中仅协商 Sec-WebSocket-Protocol 子协议后直接调用父类 service() 接受升级，升级路径未执行任何身份认证；升级后 SubscriptionWebSocket 收到 connection_init 消息仅回送 connection_ack，收到 start 消息即进入 subscribe()，将消息中的 query、variables、operationName 原样交给 graphQL.execute() 建立订阅。未认证的远程攻击者只要能访问启用的 GraphQL 端点，即可打开 GraphQL 订阅并读取事件流等订阅数据。\n修复版本中通过在升级阶段强制认证消除该风险：GraphQLServlet 对携带 Authorization 头的升级请求先经 validateWebSocketUpgrade 完成 Basic 认证后再接受升级，并拒绝跨域握手；无法携带请求头的浏览器客户端升级后，SubscriptionWebSocket 在认证完成前拒绝除 connection_init 外的所有消息，凭证经 authenticateBasicCredential 校验，超过 10 秒仍未认证的连接被关闭。",
+    "effects": [
+      {
+        "comp_name": "org.apache.unomi:cdp-graphql-api-impl",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[2.0.0,3.1.0)",
+            "min_fixed_version": "3.1.0",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.0.0-rc1,4.0.0)",
+            "min_fixed_version": "4.0.0",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "unomi",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.0.0,3.1.0)",
+            "min_fixed_version": "3.1.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.0.0-rc1,4.0.0)",
+            "min_fixed_version": "4.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "关键功能的认证机制缺失",
+    "kind_en": "缺少关键功能的身份验证",
+    "last_modified_time": "2026-11-29",
+    "level": "Critical",
+    "mps_id": "MPS-c5e3-de5b",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-11-29",
+    "reference_url_list": [
+      {
+        "url": "http://www.mail-archive.com/announce@apache.org/msg12841.html",
+        "name": ""
+      },
+      {
+        "url": "https://unomi.apache.org/security/cve-2026-126628.txt",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/unomi/pull/843",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/unomi/pull/844",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/unomi/commit/4d4d73922d08de2bf9433f8eea3414a5a414b1cb",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/unomi/commit/8a46581084f9a2a90ba6672c83b8cd59187c8566",
+        "name": ""
+      },
+      {
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-126628",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "Apache Unomi GraphQL WebSocket认证缺失漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-126628",
+    "cvss": {},
+    "cvss_score": 9.3,
+    "cvss_vector": "",
+    "cwe": "CWE-306",
+    "description": "Apache Unomi 是 Apache 软件基金会开源的 Java 客户数据平台（CDP），用于统一管理客户档案、行为事件与受众细分，基于 OSGi 容器部署。其 GraphQL 模块在 /graphql 端点对外提供查询与订阅能力，GraphQL 功能默认禁用。\n受影响版本中，GraphQLServlet 对普通 HTTP 请求在 doGet/doPost 中经 GraphQLServletSecurityValidator 校验凭证，而 WebSocket 升级请求在 service() 中仅协商 Sec-WebSocket-Protocol 子协议后直接调用父类 service() 接受升级，升级路径未执行任何身份认证；升级后 SubscriptionWebSocket 收到 connection_init 消息仅回送 connection_ack，收到 start 消息即进入 subscribe()，将消息中的 query、variables、operationName 原样交给 graphQL.execute() 建立订阅。未认证的远程攻击者只要能访问启用的 GraphQL 端点，即可打开 GraphQL 订阅并读取事件流等订阅数据。\n修复版本中通过在升级阶段强制认证消除该风险：GraphQLServlet 对携带 Authorization 头的升级请求先经 validateWebSocketUpgrade 完成 Basic 认证后再接受升级，并拒绝跨域握手；无法携带请求头的浏览器客户端升级后，SubscriptionWebSocket 在认证完成前拒绝除 connection_init 外的所有消息，凭证经 authenticateBasicCredential 校验，超过 10 秒仍未认证的连接被关闭。",
+    "effects": [
+      {
+        "comp_name": "org.apache.unomi:cdp-graphql-api-impl",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[2.0.0,3.1.0)",
+            "min_fixed_version": "3.1.0",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.0.0-rc1,4.0.0)",
+            "min_fixed_version": "4.0.0",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "unomi",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.0.0,3.1.0)",
+            "min_fixed_version": "3.1.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.0.0-rc1,4.0.0)",
+            "min_fixed_version": "4.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "关键功能的认证机制缺失",
+    "kind_en": "Missing Authentication for Critical Function",
+    "last_modified_time": "2026-11-29",
+    "level": "Critical",
+    "mps_id": "MPS-c5e3-de5b",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-11-29",
+    "reference_url_list": [
+      {
+        "url": "http://www.mail-archive.com/announce@apache.org/msg12841.html",
+        "name": ""
+      },
+      {
+        "url": "https://unomi.apache.org/security/cve-2026-126628.txt",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/unomi/pull/843",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/unomi/pull/844",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/unomi/commit/4d4d73922d08de2bf9433f8eea3414a5a414b1cb",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/unomi/commit/8a46581084f9a2a90ba6672c83b8cd59187c8566",
+        "name": ""
+      },
+      {
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-126628",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "Apache Unomi GraphQL WebSocket认证缺失漏洞"
+  },
+  "first_saved_at": "2026-11-29T11:24:18+00:00"
+}
