@@ -1,0 +1,173 @@
+{
+  "saved_at": "2026-11-30T10:54:54+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-egf5-dybl",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-81060",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security_alert@emc.com",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.8
+        }
+      ]
+    },
+    "cvss_score": 7.8,
+    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-22",
+    "description": "Dell Secure Connect Gateway（SCG）Virtual Edition 是戴尔推出的闭源虚拟网关设备，部署在客户数据中心内，用于收集服务器、存储与网络设备的支持遥测数据并通过安全通道回传，同时管理远程支持连接。\n受影响版本中，该虚拟设备对受限目录内文件路径名的限制不完整（CWE-22 路径穿越），具备低权限本地账户的攻击者可借此越过目录边界访问受限目录之外的文件系统资源，获得对设备文件系统的访问能力。\n修复版本中通过官方安全更新消除路径名限制缺陷，戴尔在 Secure Connect Gateway Virtual Edition 5.36.00.16 版本完成修复并随 DSA-2026-507 安全公告发布，受影响用户升级至该版本后攻击者无法再利用该缺陷访问受限目录之外的文件系统资源。",
+    "effects": [
+      {
+        "comp_name": "secure_connect_gateway",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,5.36.00.16)",
+            "min_fixed_version": "5.36.00.16",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "路径遍历",
+    "kind_en": "对受限制目录的路径名的不正确限制（“路径遍历”）",
+    "last_modified_time": "2026-11-30",
+    "level": "High",
+    "mps_id": "MPS-egf5-dybl",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-11-30",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-egf5-dybl",
+        "name": "https://www.oscs1024.com/hd/MPS-egf5-dybl"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-81060",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-81060"
+      },
+      {
+        "url": "https://www.dell.com/support/kbdoc/en-cv/000534756/dsa-2026-507-security-update-for-dell-secure-connect-gateway-virtual-edition-multiple-vulnerabilities-version-2",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Dell SCG 虚拟版路径穿越漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-81060",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security_alert@emc.com",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.8
+        }
+      ]
+    },
+    "cvss_score": 7.8,
+    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-22",
+    "description": "Dell Secure Connect Gateway（SCG）Virtual Edition 是戴尔推出的闭源虚拟网关设备，部署在客户数据中心内，用于收集服务器、存储与网络设备的支持遥测数据并通过安全通道回传，同时管理远程支持连接。\n受影响版本中，该虚拟设备对受限目录内文件路径名的限制不完整（CWE-22 路径穿越），具备低权限本地账户的攻击者可借此越过目录边界访问受限目录之外的文件系统资源，获得对设备文件系统的访问能力。\n修复版本中通过官方安全更新消除路径名限制缺陷，戴尔在 Secure Connect Gateway Virtual Edition 5.36.00.16 版本完成修复并随 DSA-2026-507 安全公告发布，受影响用户升级至该版本后攻击者无法再利用该缺陷访问受限目录之外的文件系统资源。",
+    "effects": [
+      {
+        "comp_name": "secure_connect_gateway",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,5.36.00.16)",
+            "min_fixed_version": "5.36.00.16",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "路径遍历",
+    "kind_en": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+    "last_modified_time": "2026-11-30",
+    "level": "High",
+    "mps_id": "MPS-egf5-dybl",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-11-30",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-egf5-dybl",
+        "name": "https://www.oscs1024.com/hd/MPS-egf5-dybl"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-81060",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-81060"
+      },
+      {
+        "url": "https://www.dell.com/support/kbdoc/en-cv/000534756/dsa-2026-507-security-update-for-dell-secure-connect-gateway-virtual-edition-multiple-vulnerabilities-version-2",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Dell SCG 虚拟版路径穿越漏洞"
+  },
+  "first_saved_at": "2026-11-30T10:54:54+00:00"
+}
