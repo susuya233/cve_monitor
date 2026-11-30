@@ -1,0 +1,207 @@
+{
+  "saved_at": "2026-11-30T01:45:13+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-onk6-w2a9",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-132784",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "cve-coordination@google.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ]
+    },
+    "cvss_score": 7.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-295",
+    "description": "Google Conscrypt 是 Google 开源（Apache-2.0）的 Java 安全提供程序，基于 BoringSSL 为 Android 与 OpenJDK 提供 JSSE TLS 实现，通过 Maven 包 org.conscrypt:conscrypt-openjdk-uber、org.conscrypt:conscrypt-openjdk 与 org.conscrypt:conscrypt-android 分发。\n受影响版本中，ServerSessionContext 构造函数通过 setSesssionIdContext(new byte[]{' '}) 为整个 SSLContext 固定单一静态会话 ID 上下文，同一 SSLContext 创建的全部 SSLEngine/SSLSocket 服务端连接共享该值，NativeSsl.configureServerCertificate 也不会按连接绑定会话上下文；BoringSSL 在会话恢复时只比较会话 ID 上下文且不再发送 Certificate/CertificateVerify 报文，X509ExtendedTrustManager.checkClientTrusted 不会被重新调用，持有任一信任域有效会话的远程客户端可在声明其他租户 SNI 主机名的情况下恢复该会话，未出示目标租户证书或私钥即被服务器当作目标租户的已认证客户端，影响 TLS 1.2 会话 ID/会话票据与 TLS 1.3 会话票据。\n修复版本中通过在 configureServerCertificate 新增 updateServerSessionIdContext，将规范化 SNI 主机名、强制客户端认证模式（NONE/WANT/NEED）与 endpoint identification algorithm 组合后经新增的 NativeCrypto.setSessionIdContextSha256 计算 SHA-256 摘要并写入每连接 SSL_set_session_id_context，使会话恢复仅在信任策略一致时成立，切断跨信任域会话恢复路径。",
+    "effects": [
+      {
+        "comp_name": "org.conscrypt:conscrypt-android",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "(-∞,2.10.0)",
+            "min_fixed_version": "2.10.0",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.conscrypt:conscrypt-openjdk",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "(-∞,2.10.0)",
+            "min_fixed_version": "2.10.0",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.conscrypt:conscrypt-openjdk-uber",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "(-∞,2.10.0)",
+            "min_fixed_version": "2.10.0",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "证书验证不恰当",
+    "kind_en": "证书验证不当",
+    "last_modified_time": "2026-11-30",
+    "level": "High",
+    "mps_id": "MPS-onk6-w2a9",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-11-30",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-onk6-w2a9",
+        "name": "https://www.oscs1024.com/hd/MPS-onk6-w2a9"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-132784",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-132784"
+      },
+      {
+        "url": "https://github.com/google/conscrypt/security/advisories/GHSA-h3wp-2gww-26c4",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/conscrypt/releases/tag/2.10.0",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "Conscrypt TLS会话恢复认证绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-132784",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "cve-coordination@google.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ]
+    },
+    "cvss_score": 7.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-295",
+    "description": "Google Conscrypt 是 Google 开源（Apache-2.0）的 Java 安全提供程序，基于 BoringSSL 为 Android 与 OpenJDK 提供 JSSE TLS 实现，通过 Maven 包 org.conscrypt:conscrypt-openjdk-uber、org.conscrypt:conscrypt-openjdk 与 org.conscrypt:conscrypt-android 分发。\n受影响版本中，ServerSessionContext 构造函数通过 setSesssionIdContext(new byte[]{' '}) 为整个 SSLContext 固定单一静态会话 ID 上下文，同一 SSLContext 创建的全部 SSLEngine/SSLSocket 服务端连接共享该值，NativeSsl.configureServerCertificate 也不会按连接绑定会话上下文；BoringSSL 在会话恢复时只比较会话 ID 上下文且不再发送 Certificate/CertificateVerify 报文，X509ExtendedTrustManager.checkClientTrusted 不会被重新调用，持有任一信任域有效会话的远程客户端可在声明其他租户 SNI 主机名的情况下恢复该会话，未出示目标租户证书或私钥即被服务器当作目标租户的已认证客户端，影响 TLS 1.2 会话 ID/会话票据与 TLS 1.3 会话票据。\n修复版本中通过在 configureServerCertificate 新增 updateServerSessionIdContext，将规范化 SNI 主机名、强制客户端认证模式（NONE/WANT/NEED）与 endpoint identification algorithm 组合后经新增的 NativeCrypto.setSessionIdContextSha256 计算 SHA-256 摘要并写入每连接 SSL_set_session_id_context，使会话恢复仅在信任策略一致时成立，切断跨信任域会话恢复路径。",
+    "effects": [
+      {
+        "comp_name": "org.conscrypt:conscrypt-android",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "(-∞,2.10.0)",
+            "min_fixed_version": "2.10.0",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.conscrypt:conscrypt-openjdk",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "(-∞,2.10.0)",
+            "min_fixed_version": "2.10.0",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.conscrypt:conscrypt-openjdk-uber",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "(-∞,2.10.0)",
+            "min_fixed_version": "2.10.0",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "证书验证不恰当",
+    "kind_en": "Improper Certificate Validation",
+    "last_modified_time": "2026-11-30",
+    "level": "High",
+    "mps_id": "MPS-onk6-w2a9",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-11-30",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-onk6-w2a9",
+        "name": "https://www.oscs1024.com/hd/MPS-onk6-w2a9"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-132784",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-132784"
+      },
+      {
+        "url": "https://github.com/google/conscrypt/security/advisories/GHSA-h3wp-2gww-26c4",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/conscrypt/releases/tag/2.10.0",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "Conscrypt TLS会话恢复认证绕过漏洞"
+  },
+  "first_saved_at": "2026-11-30T01:45:13+00:00"
+}
