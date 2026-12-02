@@ -1,0 +1,165 @@
+{
+  "saved_at": "2026-12-02T12:10:29+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-a6eb-c3c2",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-141862",
+    "cvss": {},
+    "cvss_score": 7.5,
+    "cvss_vector": "",
+    "cwe": "CWE-843",
+    "description": "V8 是 Google 开源的 JavaScript 与 WebAssembly 引擎，是 Chrome 浏览器的脚本执行核心，负责脚本的解析、解释执行与 JIT 优化编译。\n受影响版本中，Maglev 与 Turbolev 编译器在处理 for-in 循环的 VisitForInNext 字节码时，MaglevGraphBuilder::VisitForInNext 从共享枚举缓存读取键元素前未保留枚举器 map（cache_type）的存活引用，该 map 的检查节点被优化消除后，读取前发生的垃圾回收会回收枚举器 map 并原地右收缩共享枚举缓存，随后的无边界检查数组读取会越过收缩后的 FixedArray 范围，越界读出的数据被当作标记值参与后续运算，形成类型混淆，攻击者可通过网页中的恶意 JavaScript 触发该流程。\n修复版本中通过在 VisitForInNext 的枚举缓存读取处新增 maglev::Retain 节点，将 cache_type 的存活范围延伸至读取点之后的安全点，使垃圾回收无法在读取完成前右收缩共享枚举缓存，并在 Turbolev 图构建器与 Maglev 图优化器中接入该节点，消除越界读取路径。",
+    "effects": [
+      {
+        "comp_name": "chrome",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,158.0.8127.107)",
+            "min_fixed_version": "158.0.8127.107",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "v8",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,15.8.62.79)",
+            "min_fixed_version": "15.8.62.79",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "可选修复",
+    "kind": "使用不兼容类型访问资源（类型混淆）",
+    "kind_en": "使用不兼容类型访问资源（“类型混淆”）",
+    "last_modified_time": "2026-12-02",
+    "level": "High",
+    "mps_id": "MPS-a6eb-c3c2",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-02",
+    "reference_url_list": [
+      {
+        "url": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/v8/v8/commit/8a6bd48d9102004767572d8b9af318a5d3470219",
+        "name": ""
+      },
+      {
+        "url": "https://chromium-review.googlesource.com/c/v8/v8/+/8856121",
+        "name": ""
+      },
+      {
+        "url": "https://issues.chromium.org/issues/590253989",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/v8/v8/commit/9e9c536bd18c3e16d56ac63d758e5d413d0de14a",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [],
+    "title": "Chrome V8 类型混淆漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-141862",
+    "cvss": {},
+    "cvss_score": 7.5,
+    "cvss_vector": "",
+    "cwe": "CWE-843",
+    "description": "V8 是 Google 开源的 JavaScript 与 WebAssembly 引擎，是 Chrome 浏览器的脚本执行核心，负责脚本的解析、解释执行与 JIT 优化编译。\n受影响版本中，Maglev 与 Turbolev 编译器在处理 for-in 循环的 VisitForInNext 字节码时，MaglevGraphBuilder::VisitForInNext 从共享枚举缓存读取键元素前未保留枚举器 map（cache_type）的存活引用，该 map 的检查节点被优化消除后，读取前发生的垃圾回收会回收枚举器 map 并原地右收缩共享枚举缓存，随后的无边界检查数组读取会越过收缩后的 FixedArray 范围，越界读出的数据被当作标记值参与后续运算，形成类型混淆，攻击者可通过网页中的恶意 JavaScript 触发该流程。\n修复版本中通过在 VisitForInNext 的枚举缓存读取处新增 maglev::Retain 节点，将 cache_type 的存活范围延伸至读取点之后的安全点，使垃圾回收无法在读取完成前右收缩共享枚举缓存，并在 Turbolev 图构建器与 Maglev 图优化器中接入该节点，消除越界读取路径。",
+    "effects": [
+      {
+        "comp_name": "chrome",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,158.0.8127.107)",
+            "min_fixed_version": "158.0.8127.107",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "v8",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,15.8.62.79)",
+            "min_fixed_version": "15.8.62.79",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Optional",
+    "kind": "使用不兼容类型访问资源（类型混淆）",
+    "kind_en": "Access of Resource Using Incompatible Type ('Type Confusion')",
+    "last_modified_time": "2026-12-02",
+    "level": "High",
+    "mps_id": "MPS-a6eb-c3c2",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-02",
+    "reference_url_list": [
+      {
+        "url": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/v8/v8/commit/8a6bd48d9102004767572d8b9af318a5d3470219",
+        "name": ""
+      },
+      {
+        "url": "https://chromium-review.googlesource.com/c/v8/v8/+/8856121",
+        "name": ""
+      },
+      {
+        "url": "https://issues.chromium.org/issues/590253989",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/v8/v8/commit/9e9c536bd18c3e16d56ac63d758e5d413d0de14a",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [],
+    "title": "Chrome V8 类型混淆漏洞"
+  },
+  "first_saved_at": "2026-12-02T12:10:29+00:00"
+}
