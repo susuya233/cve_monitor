@@ -1,0 +1,203 @@
+{
+  "saved_at": "2026-12-04T17:39:21+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-4sja-30dh",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-144962",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-436",
+    "description": "Nginx UI 是一个开源（AGPL-3.0）的 Nginx 图形化管理面板，提供配置文件在线编辑、站点与 Stream 管理、证书管理和 MCP 工具接口，常用作服务器上 Nginx 的 Web 运维入口，GitHub star 约 1.2 万。\n受影响版本中，internal/config/validation.go 的指令黑名单依赖自定义分词器 nginxConfigLexer 切分配置内容，该分词器与 nginx 的 ngx_conf_read_token 存在分词差异：readUnquotedToken 把 token 中间的 '#' 当作终结符结束当前 token，nextToken 随后将该 '#' 视为注释起点并跳过整行剩余内容，而 nginx 只在 token 起始处才将 '#' 视为注释开始，token 中间的 '#' 属于普通字符且 ';' 仍会结束语句。具备配置写入权限的认证攻击者（管理员账号、api:write 令牌或集群节点凭据）通过配置新增/修改接口、站点或 Stream 保存接口或 MCP 配置工具提交形如 env A#; load_module modules/ngx_http_js_module.so; 的内容，校验器将其归约为 env A 加一段注释，nginx 把 env A# 读作完整 token、由 ';' 结束语句并继续执行其后被禁的指令，黑名单针对的 js_*、perl_*、加载 njs/perl 模块的 load_module、user root、lua_package_path 与 lua_package_cpath 等受限指令全部可借此隐藏并写入配置文件；在官方 Docker 镜像默认内置 njs 模块的标准部署中，攻击者加载模块后在 nginx worker 进程内执行代码，或使 worker 以 root 权限运行。\n修复版本中通过重写 internal/config/validation.go 的 nginxConfigLexer 使其逐条对齐 ngx_conf_read_token 的分词规则：仅在 token 起始处将 '#' 开启为延伸至换行符的注释，未加引号 token 仅在空格、Tab、CR、LF、';' 与 '{' 处结束，token 中间的 '#'、'}' 与引号按普通字符保留，'$' 后跟随的 '{' 连同后续内容保持为同一 token，空白字符限定为空格、Tab、CR 与 LF，并在 '}' 到达且语句尚未结束时对已收集语句同样执行黑名单校验；修复经提交 d1359aa73a560153d9e022136d66f557bed1d1e6 与 417b43eb7c 随 v2.9.2 发布，对配置新增/修改接口、站点与 Stream 保存及 MCP 写工具全部入口生效，并新增三个分词器安全测试文件覆盖隐藏受限指令样例与合法配置回归样例，切断通过分词差异隐藏被禁指令、加载 njs/perl 模块实现代码执行的利用链路。",
+    "effects": [
+      {
+        "comp_name": "github.com/0xJacky/Nginx-UI",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[2.4.1,2.9.2)",
+            "min_fixed_version": "2.9.2",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "解释冲突",
+    "kind_en": "Interpretation Conflict",
+    "last_modified_time": "2026-12-04",
+    "level": "High",
+    "mps_id": "MPS-4sja-30dh",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-04",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-4sja-30dh",
+        "name": "https://www.oscs1024.com/hd/MPS-4sja-30dh"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144962",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-144962"
+      },
+      {
+        "url": "https://github.com/0xJacky/nginx-ui/security/advisories/GHSA-xwxf-xc5j-p7hx",
+        "name": "GitHub Security Advisory (GHSA-xwxf-xc5j-p7hx)"
+      },
+      {
+        "url": "https://github.com/0xJacky/nginx-ui/commit/d1359aa73a560153d9e022136d66f557bed1d1e6",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/0xJacky/nginx-ui/releases/tag/v2.9.2",
+        "name": "Nginx UI v2.9.2 Release Notes"
+      },
+      {
+        "url": "https://github.com/0xJacky/nginx-ui/blob/v2.9.1/internal/config/validation.go#L383-L394",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/0xJacky/nginx-ui/blob/v2.9.1/internal/config/validation.go#L447-L453",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/nginx-ui-2.4.1-before-2.9.2-config-directive-denylist-bypass-via-mid-token",
+        "name": "VulnCheck Advisory: Nginx UI 2.4.1 before 2.9.2 Config Directive Denylist Bypass via Mid-Token '#'"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Nginx UI 配置校验模块指令黑名单绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-144962",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-436",
+    "description": "Nginx UI 是一个开源（AGPL-3.0）的 Nginx 图形化管理面板，提供配置文件在线编辑、站点与 Stream 管理、证书管理和 MCP 工具接口，常用作服务器上 Nginx 的 Web 运维入口，GitHub star 约 1.2 万。\n受影响版本中，internal/config/validation.go 的指令黑名单依赖自定义分词器 nginxConfigLexer 切分配置内容，该分词器与 nginx 的 ngx_conf_read_token 存在分词差异：readUnquotedToken 把 token 中间的 '#' 当作终结符结束当前 token，nextToken 随后将该 '#' 视为注释起点并跳过整行剩余内容，而 nginx 只在 token 起始处才将 '#' 视为注释开始，token 中间的 '#' 属于普通字符且 ';' 仍会结束语句。具备配置写入权限的认证攻击者（管理员账号、api:write 令牌或集群节点凭据）通过配置新增/修改接口、站点或 Stream 保存接口或 MCP 配置工具提交形如 env A#; load_module modules/ngx_http_js_module.so; 的内容，校验器将其归约为 env A 加一段注释，nginx 把 env A# 读作完整 token、由 ';' 结束语句并继续执行其后被禁的指令，黑名单针对的 js_*、perl_*、加载 njs/perl 模块的 load_module、user root、lua_package_path 与 lua_package_cpath 等受限指令全部可借此隐藏并写入配置文件；在官方 Docker 镜像默认内置 njs 模块的标准部署中，攻击者加载模块后在 nginx worker 进程内执行代码，或使 worker 以 root 权限运行。\n修复版本中通过重写 internal/config/validation.go 的 nginxConfigLexer 使其逐条对齐 ngx_conf_read_token 的分词规则：仅在 token 起始处将 '#' 开启为延伸至换行符的注释，未加引号 token 仅在空格、Tab、CR、LF、';' 与 '{' 处结束，token 中间的 '#'、'}' 与引号按普通字符保留，'$' 后跟随的 '{' 连同后续内容保持为同一 token，空白字符限定为空格、Tab、CR 与 LF，并在 '}' 到达且语句尚未结束时对已收集语句同样执行黑名单校验；修复经提交 d1359aa73a560153d9e022136d66f557bed1d1e6 与 417b43eb7c 随 v2.9.2 发布，对配置新增/修改接口、站点与 Stream 保存及 MCP 写工具全部入口生效，并新增三个分词器安全测试文件覆盖隐藏受限指令样例与合法配置回归样例，切断通过分词差异隐藏被禁指令、加载 njs/perl 模块实现代码执行的利用链路。",
+    "effects": [
+      {
+        "comp_name": "github.com/0xJacky/Nginx-UI",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[2.4.1,2.9.2)",
+            "min_fixed_version": "2.9.2",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "解释冲突",
+    "kind_en": "Interpretation Conflict",
+    "last_modified_time": "2026-12-04",
+    "level": "High",
+    "mps_id": "MPS-4sja-30dh",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-04",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-4sja-30dh",
+        "name": "https://www.oscs1024.com/hd/MPS-4sja-30dh"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144962",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-144962"
+      },
+      {
+        "url": "https://github.com/0xJacky/nginx-ui/security/advisories/GHSA-xwxf-xc5j-p7hx",
+        "name": "GitHub Security Advisory (GHSA-xwxf-xc5j-p7hx)"
+      },
+      {
+        "url": "https://github.com/0xJacky/nginx-ui/commit/d1359aa73a560153d9e022136d66f557bed1d1e6",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/0xJacky/nginx-ui/releases/tag/v2.9.2",
+        "name": "Nginx UI v2.9.2 Release Notes"
+      },
+      {
+        "url": "https://github.com/0xJacky/nginx-ui/blob/v2.9.1/internal/config/validation.go#L383-L394",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/0xJacky/nginx-ui/blob/v2.9.1/internal/config/validation.go#L447-L453",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/nginx-ui-2.4.1-before-2.9.2-config-directive-denylist-bypass-via-mid-token",
+        "name": "VulnCheck Advisory: Nginx UI 2.4.1 before 2.9.2 Config Directive Denylist Bypass via Mid-Token '#'"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Nginx UI 配置校验模块指令黑名单绕过漏洞"
+  },
+  "first_saved_at": "2026-12-04T17:39:21+00:00"
+}

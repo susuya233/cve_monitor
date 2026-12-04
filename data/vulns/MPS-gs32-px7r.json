@@ -1,0 +1,195 @@
+{
+  "saved_at": "2026-12-04T17:39:17+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-gs32-px7r",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-144971",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:L/A:N",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-59",
+    "description": "compressing 是 node-modules 组织开源的 Node.js 压缩库，采用 MIT 协议托管在 GitHub，npm 周下载量约 24 万次，提供 tar、tgz、gzip、zip 等格式的压缩与解压 API，被 cnpm 生态工具链及各类文件处理服务用于解压压缩包。\n受影响版本中，makeUncompressFn 在 lib/utils.js 中处理符号链接条目时，先以条目路径的文本父目录通过 path.resolve 解析链接目标，再用 isPathWithinParent 与 isRealPathSafe 判断目标是否落在解压根目录内，两项判断均不解析条目路径中已存在于磁盘的目录符号链接；攻击者在压缩包内先放置 sub/d -> .. 这类指向上级的目录符号链接，再把 sub/d/ 重复串联进后续条目路径并配合足够数量的 .. 片段，文本深度在校验时相互抵消而通过检查，文件系统实际解析时每次经过 sub/d 都回到解压根目录，符号链接实体最终落在解压根目录并向上指向解压目录之外；未授权远程攻击者只需让应用解压其构造的恶意 tar、tgz 或 zip 压缩包即可完成植入，应用后续按构造路径读取或写入文件时跟随该链接，导致解压目录外的任意文件被读取或覆盖。\n修复版本中通过在 makeUncompressFn 的符号链接分支引入 realpathWithMissingDirectories 解析函数，将条目路径中已存在的各级祖先目录按真实文件系统符号链接解析为真实父目录，链接目标改从真实父目录解析，并对文本解压根目录与真实根目录分别复核越界，越界目标直接跳过写盘，相对链接目标改按真实父目录重新计算，切断串联目录符号链接伪造文本深度绕过解压目录限制的利用链路。",
+    "effects": [
+      {
+        "comp_name": "compressing",
+        "ecosystem": "npm",
+        "versions": [
+          {
+            "affected_version": "[1.10.0,2.1.4)",
+            "min_fixed_version": "2.1.4",
+            "repository": "npm",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "在文件访问前对链接解析不恰当（链接跟随）",
+    "kind_en": "文件访问前的链接解析不正确（“链接跟踪”）",
+    "last_modified_time": "2026-12-04",
+    "level": "High",
+    "mps_id": "MPS-gs32-px7r",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-04",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-gs32-px7r",
+        "name": "https://www.oscs1024.com/hd/MPS-gs32-px7r"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144971",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-144971"
+      },
+      {
+        "url": "https://github.com/node-modules/compressing/security/advisories/GHSA-grx6-75c5-f738",
+        "name": "GitHub Security Advisory (GHSA-grx6-75c5-f738)"
+      },
+      {
+        "url": "https://github.com/node-modules/compressing/commit/0495f378bdd17744712e25be48377ead6dd46d73",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/node-modules/compressing/releases/tag/v2.1.4",
+        "name": "compressing v2.1.4 Release Notes"
+      },
+      {
+        "url": "https://github.com/node-modules/compressing/blob/v2.1.3/lib/utils.js#L258-L277",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/compressing-before-2.1.4-symlink-containment-bypass-via-self-referential-directory-link",
+        "name": "VulnCheck Advisory: compressing before 2.1.4 Symlink Containment Bypass via Self-Referential Directory Link"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "npm",
+      "开源"
+    ],
+    "title": "compressing 压缩包解压任意文件读写漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-144971",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:L/A:N",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-59",
+    "description": "compressing 是 node-modules 组织开源的 Node.js 压缩库，采用 MIT 协议托管在 GitHub，npm 周下载量约 24 万次，提供 tar、tgz、gzip、zip 等格式的压缩与解压 API，被 cnpm 生态工具链及各类文件处理服务用于解压压缩包。\n受影响版本中，makeUncompressFn 在 lib/utils.js 中处理符号链接条目时，先以条目路径的文本父目录通过 path.resolve 解析链接目标，再用 isPathWithinParent 与 isRealPathSafe 判断目标是否落在解压根目录内，两项判断均不解析条目路径中已存在于磁盘的目录符号链接；攻击者在压缩包内先放置 sub/d -> .. 这类指向上级的目录符号链接，再把 sub/d/ 重复串联进后续条目路径并配合足够数量的 .. 片段，文本深度在校验时相互抵消而通过检查，文件系统实际解析时每次经过 sub/d 都回到解压根目录，符号链接实体最终落在解压根目录并向上指向解压目录之外；未授权远程攻击者只需让应用解压其构造的恶意 tar、tgz 或 zip 压缩包即可完成植入，应用后续按构造路径读取或写入文件时跟随该链接，导致解压目录外的任意文件被读取或覆盖。\n修复版本中通过在 makeUncompressFn 的符号链接分支引入 realpathWithMissingDirectories 解析函数，将条目路径中已存在的各级祖先目录按真实文件系统符号链接解析为真实父目录，链接目标改从真实父目录解析，并对文本解压根目录与真实根目录分别复核越界，越界目标直接跳过写盘，相对链接目标改按真实父目录重新计算，切断串联目录符号链接伪造文本深度绕过解压目录限制的利用链路。",
+    "effects": [
+      {
+        "comp_name": "compressing",
+        "ecosystem": "npm",
+        "versions": [
+          {
+            "affected_version": "[1.10.0,2.1.4)",
+            "min_fixed_version": "2.1.4",
+            "repository": "npm",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "在文件访问前对链接解析不恰当（链接跟随）",
+    "kind_en": "Improper Link Resolution Before File Access ('Link Following')",
+    "last_modified_time": "2026-12-04",
+    "level": "High",
+    "mps_id": "MPS-gs32-px7r",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-04",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-gs32-px7r",
+        "name": "https://www.oscs1024.com/hd/MPS-gs32-px7r"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144971",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-144971"
+      },
+      {
+        "url": "https://github.com/node-modules/compressing/security/advisories/GHSA-grx6-75c5-f738",
+        "name": "GitHub Security Advisory (GHSA-grx6-75c5-f738)"
+      },
+      {
+        "url": "https://github.com/node-modules/compressing/commit/0495f378bdd17744712e25be48377ead6dd46d73",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/node-modules/compressing/releases/tag/v2.1.4",
+        "name": "compressing v2.1.4 Release Notes"
+      },
+      {
+        "url": "https://github.com/node-modules/compressing/blob/v2.1.3/lib/utils.js#L258-L277",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/compressing-before-2.1.4-symlink-containment-bypass-via-self-referential-directory-link",
+        "name": "VulnCheck Advisory: compressing before 2.1.4 Symlink Containment Bypass via Self-Referential Directory Link"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "npm",
+      "开源"
+    ],
+    "title": "compressing 压缩包解压任意文件读写漏洞"
+  },
+  "first_saved_at": "2026-12-04T17:39:17+00:00"
+}
