@@ -1,0 +1,155 @@
+{
+  "saved_at": "2026-12-05T08:42:17+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-rcoa-wuvk",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "当应用程序接受来自用户的输入，并将其直接拼接到SQL查询语句中，而没有对输入进行充分的验证和转义时，就会发生SQL注入。攻击者可以通过在输入中插入恶意的SQL代码，改变原始查询的意图，从而执行未经授权的操作或访问敏感数据。",
+        "title": "什么是SQL注入"
+      },
+      {
+        "content": "- 基于错误的输入过滤：攻击者通过向输入字段中插入特殊字符或SQL语句片段来破坏应用程序的输入过滤机制。这可能导致应用程序执行意外的SQL查询。\n- 基于布尔盲注：攻击者利用应用程序在查询结果中显示的不同响应来确定SQL语句的真假。通过构造特定的查询，攻击者可以逐步推断出数据库的结构和敏感信息。\n- 基于时间的盲注：攻击者通过在SQL查询中插入延迟语句来测试条件的真假。通过测量响应时间的差异，攻击者可以推断出SQL语句的真假和敏感数据的存在性。",
+        "title": "SQL注入常见的攻击方式"
+      },
+      {
+        "content": "- 使用参数化查询或预编译语句：避免将用户输入直接拼接到SQL查询语句中，而是使用参数化查询或预编译语句。这样可以将用户输入作为参数传递给查询，从而避免了注入攻击。\n- 输入验证和过滤：对用户输入进行充分的验证和过滤，确保输入符合预期的格式和范围。可以使用白名单验证、正则表达式或输入验证库等方法来过滤输入。\n- 最小权限原则：确保数据库用户具有最小的权限，并严格限制其对敏感数据和数据库操作的访问权限。\n- 不透明化敏感数据：对于敏感数据，如密码和信用卡号等，应该使用适当的加密和哈希算法进行存储，以减少数据泄露的风险。\n- 定期更新和维护：及时应用数据库供应商发布的安全补丁和更新，以修复已知的漏洞和弱点。",
+        "title": "如何预防SQL注入"
+      }
+    ],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-89273",
+    "cvss": {},
+    "cvss_score": 8.6,
+    "cvss_vector": "",
+    "cwe": "CWE-89",
+    "description": "WP-BusinessDirectory 是 CMSJunkie 开发的开源 WordPress 商业目录插件，由同厂商的 Joomla 版 J-BusinessDirectory 组件移植而来，用于搭建企业名录、优惠信息与用户点评类商业目录站点，此前经 wordpress.org 官方目录分发，该目录已于 2026-10-02 以安全问题为由将插件下架。\n受影响版本中，site/includes/router.php 在 wp_loaded 钩子中对 task 参数包含 Ajax 字样的任意前端请求直接加载插件 MVC 入口，未做登录校验与 CSRF 令牌校验；未授权远程攻击者可向目标站点发送 task 为 companies.increaseReviewLikeCountAjax 的请求，控制器方法从未认证的 POST 数组取出 reviewId 后未做过滤，经 site/models/companies.php 的 increaseReviewLikeCount 方法传入 admin/tables/review.php 的 increaseReviewLike，该函数将 reviewId 直接拼接进 UPDATE 语句的 WHERE id = 条件执行，攻击者可利用子查询构造布尔盲注或时间盲注，并以控制器回显在响应 XML result 属性中的 SQL 执行布尔结果作为判断依据，逐步读取数据库中的敏感信息；increaseReviewDislikeCountAjax 与 increaseReviewLoveCountAjax 两个入口存在相同缺陷。\n修复版本中通过在 reviewId 进入数据库访问前强制转换为整数并改用参数化查询构造 UPDATE 语句，拦截任意 SQL 片段拼接，从而阻断未授权攻击者追加子查询、读取数据库敏感信息的利用链路；截至 2026-12-05，官方尚未发布包含该修复的版本，wordpress.org 已于 2026-10-02 以安全问题为由下架该插件，受影响站点需以停用并移除插件作为缓解措施。",
+    "effects": [
+      {
+        "comp_name": "wp-businessdirectory",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,4.0.2]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "SQL注入",
+    "kind_en": "SQL 命令中使用的特殊元素的不正确中和（“SQL 注入”）",
+    "last_modified_time": "2026-12-05",
+    "level": "High",
+    "mps_id": "MPS-rcoa-wuvk",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-05",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-rcoa-wuvk",
+        "name": "https://www.oscs1024.com/hd/MPS-rcoa-wuvk"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-89273",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-89273"
+      },
+      {
+        "url": "https://wpscan.com/vulnerability/e723251c-e0d5-4310-8f29-710087d60dd9/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "WP-BusinessDirectory 插件 SQL 注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "当应用程序接受来自用户的输入，并将其直接拼接到SQL查询语句中，而没有对输入进行充分的验证和转义时，就会发生SQL注入。攻击者可以通过在输入中插入恶意的SQL代码，改变原始查询的意图，从而执行未经授权的操作或访问敏感数据。",
+        "title": "什么是SQL注入"
+      },
+      {
+        "content": "- 基于错误的输入过滤：攻击者通过向输入字段中插入特殊字符或SQL语句片段来破坏应用程序的输入过滤机制。这可能导致应用程序执行意外的SQL查询。\n- 基于布尔盲注：攻击者利用应用程序在查询结果中显示的不同响应来确定SQL语句的真假。通过构造特定的查询，攻击者可以逐步推断出数据库的结构和敏感信息。\n- 基于时间的盲注：攻击者通过在SQL查询中插入延迟语句来测试条件的真假。通过测量响应时间的差异，攻击者可以推断出SQL语句的真假和敏感数据的存在性。",
+        "title": "SQL注入常见的攻击方式"
+      },
+      {
+        "content": "- 使用参数化查询或预编译语句：避免将用户输入直接拼接到SQL查询语句中，而是使用参数化查询或预编译语句。这样可以将用户输入作为参数传递给查询，从而避免了注入攻击。\n- 输入验证和过滤：对用户输入进行充分的验证和过滤，确保输入符合预期的格式和范围。可以使用白名单验证、正则表达式或输入验证库等方法来过滤输入。\n- 最小权限原则：确保数据库用户具有最小的权限，并严格限制其对敏感数据和数据库操作的访问权限。\n- 不透明化敏感数据：对于敏感数据，如密码和信用卡号等，应该使用适当的加密和哈希算法进行存储，以减少数据泄露的风险。\n- 定期更新和维护：及时应用数据库供应商发布的安全补丁和更新，以修复已知的漏洞和弱点。",
+        "title": "如何预防SQL注入"
+      }
+    ],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-89273",
+    "cvss": {},
+    "cvss_score": 8.6,
+    "cvss_vector": "",
+    "cwe": "CWE-89",
+    "description": "WP-BusinessDirectory 是 CMSJunkie 开发的开源 WordPress 商业目录插件，由同厂商的 Joomla 版 J-BusinessDirectory 组件移植而来，用于搭建企业名录、优惠信息与用户点评类商业目录站点，此前经 wordpress.org 官方目录分发，该目录已于 2026-10-02 以安全问题为由将插件下架。\n受影响版本中，site/includes/router.php 在 wp_loaded 钩子中对 task 参数包含 Ajax 字样的任意前端请求直接加载插件 MVC 入口，未做登录校验与 CSRF 令牌校验；未授权远程攻击者可向目标站点发送 task 为 companies.increaseReviewLikeCountAjax 的请求，控制器方法从未认证的 POST 数组取出 reviewId 后未做过滤，经 site/models/companies.php 的 increaseReviewLikeCount 方法传入 admin/tables/review.php 的 increaseReviewLike，该函数将 reviewId 直接拼接进 UPDATE 语句的 WHERE id = 条件执行，攻击者可利用子查询构造布尔盲注或时间盲注，并以控制器回显在响应 XML result 属性中的 SQL 执行布尔结果作为判断依据，逐步读取数据库中的敏感信息；increaseReviewDislikeCountAjax 与 increaseReviewLoveCountAjax 两个入口存在相同缺陷。\n修复版本中通过在 reviewId 进入数据库访问前强制转换为整数并改用参数化查询构造 UPDATE 语句，拦截任意 SQL 片段拼接，从而阻断未授权攻击者追加子查询、读取数据库敏感信息的利用链路；截至 2026-12-05，官方尚未发布包含该修复的版本，wordpress.org 已于 2026-10-02 以安全问题为由下架该插件，受影响站点需以停用并移除插件作为缓解措施。",
+    "effects": [
+      {
+        "comp_name": "wp-businessdirectory",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,4.0.2]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "SQL注入",
+    "kind_en": "Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",
+    "last_modified_time": "2026-12-05",
+    "level": "High",
+    "mps_id": "MPS-rcoa-wuvk",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-05",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-rcoa-wuvk",
+        "name": "https://www.oscs1024.com/hd/MPS-rcoa-wuvk"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-89273",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-89273"
+      },
+      {
+        "url": "https://wpscan.com/vulnerability/e723251c-e0d5-4310-8f29-710087d60dd9/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "WP-BusinessDirectory 插件 SQL 注入漏洞"
+  },
+  "first_saved_at": "2026-12-05T08:42:17+00:00"
+}
