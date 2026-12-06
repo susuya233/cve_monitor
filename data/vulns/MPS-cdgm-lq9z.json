@@ -1,0 +1,173 @@
+{
+  "saved_at": "2026-12-06T05:21:24+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-cdgm-lq9z",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145676",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-836",
+    "description": "LiteLLM 是 BerriAI 开源的大模型（LLM）网关与统一代理组件，使用 Python 编写，以统一 API 接入多家模型厂商，提供密钥管理、预算与用量追踪、团队权限体系和管理后台（UI），是 AI 基础设施中常用的模型接入层，在 GitHub 获得超过 6.4 万 star，PyPI 月下载量超过 1.1 亿次。\n受影响版本中，代理将用户口令存储为无盐 SHA-256 哈希，litellm/proxy/management_endpoints/internal_user_endpoints.py 的 user_info（/user/info）与 _update_single_user_helper（/user/update）以及 litellm/proxy/spend_tracking/spend_management_endpoints.py 的 spend_user_fn（/spend/users）将 LiteLLM_UserTable 记录中的 password 哈希字段原样返回给任意已认证用户，不区分角色；拥有任一有效 API key 或 UI 会话的远程攻击者先经上述端点读取目标用户的口令哈希，再向 /v2/login（litellm/proxy/proxy_server.py 的 login_v2）提交该哈希，login_v2 调用 litellm/proxy/auth/login_utils.py 的 authenticate_user，后者以 hash_token 对提交值计算无盐 SHA-256 并与库中哈希做 secrets.compare_digest 恒时比对，提交哈希本身即可通过校验，登录为目标用户（含 PROXY_ADMIN 管理员），三次 HTTP 请求即完成完全权限提升，可接管密钥、预算与模型配置等管理能力；触发前提为目标部署连接数据库且存在已设置密码的用户。\n修复版本中通过修复提交 57c05459ae9b4e607bfb35228ec13a3ee8586ce4（随 1.83.0 发布）在 litellm/proxy/utils.py 新增 hash_password 与 verify_password，改用 scrypt 加随机 16 字节盐（n=16384、r=8、p=1）存储与校验口令，authenticate_user 以 verify_password 替换原恒时比对，登录成功后由 _rehash_password_if_needed 将旧 SHA-256 哈希透明迁移为 scrypt；同一提交在 internal_user_endpoints.py 新增 _strip_password_from_response、在 spend_management_endpoints.py 新增 _strip_password_from_users，剥离 /user/info、/user/update、/spend/users 响应中的 password 字段，并在 proxy_server.py 启动事件调用 migrate_passwords_to_scrypt_async 迁移库内明文口令，切断口令哈希泄露与哈希直传登录的利用链路。",
+    "effects": [
+      {
+        "comp_name": "litellm",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[1.40.4,1.83.0)",
+            "min_fixed_version": "1.83.0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "在认证机制中使用口令哈希代替口令",
+    "kind_en": "Use of Password Hash Instead of Password for Authentication",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-cdgm-lq9z",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-cdgm-lq9z",
+        "name": "https://www.oscs1024.com/hd/MPS-cdgm-lq9z"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145676",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145676"
+      },
+      {
+        "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-69x8-hrgq-fjj8",
+        "name": "GitHub Security Advisory (GHSA-69x8-hrgq-fjj8)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/litellm-before-1.83.0-authentication-bypass-via-password-hash-exposure-and-pass-the-hash",
+        "name": "VulnCheck Advisory: LiteLLM before 1.83.0 Authentication Bypass via Password Hash Exposure and Pass-the-Hash"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "LiteLLM 代理 UI 登录认证绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145676",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-836",
+    "description": "LiteLLM 是 BerriAI 开源的大模型（LLM）网关与统一代理组件，使用 Python 编写，以统一 API 接入多家模型厂商，提供密钥管理、预算与用量追踪、团队权限体系和管理后台（UI），是 AI 基础设施中常用的模型接入层，在 GitHub 获得超过 6.4 万 star，PyPI 月下载量超过 1.1 亿次。\n受影响版本中，代理将用户口令存储为无盐 SHA-256 哈希，litellm/proxy/management_endpoints/internal_user_endpoints.py 的 user_info（/user/info）与 _update_single_user_helper（/user/update）以及 litellm/proxy/spend_tracking/spend_management_endpoints.py 的 spend_user_fn（/spend/users）将 LiteLLM_UserTable 记录中的 password 哈希字段原样返回给任意已认证用户，不区分角色；拥有任一有效 API key 或 UI 会话的远程攻击者先经上述端点读取目标用户的口令哈希，再向 /v2/login（litellm/proxy/proxy_server.py 的 login_v2）提交该哈希，login_v2 调用 litellm/proxy/auth/login_utils.py 的 authenticate_user，后者以 hash_token 对提交值计算无盐 SHA-256 并与库中哈希做 secrets.compare_digest 恒时比对，提交哈希本身即可通过校验，登录为目标用户（含 PROXY_ADMIN 管理员），三次 HTTP 请求即完成完全权限提升，可接管密钥、预算与模型配置等管理能力；触发前提为目标部署连接数据库且存在已设置密码的用户。\n修复版本中通过修复提交 57c05459ae9b4e607bfb35228ec13a3ee8586ce4（随 1.83.0 发布）在 litellm/proxy/utils.py 新增 hash_password 与 verify_password，改用 scrypt 加随机 16 字节盐（n=16384、r=8、p=1）存储与校验口令，authenticate_user 以 verify_password 替换原恒时比对，登录成功后由 _rehash_password_if_needed 将旧 SHA-256 哈希透明迁移为 scrypt；同一提交在 internal_user_endpoints.py 新增 _strip_password_from_response、在 spend_management_endpoints.py 新增 _strip_password_from_users，剥离 /user/info、/user/update、/spend/users 响应中的 password 字段，并在 proxy_server.py 启动事件调用 migrate_passwords_to_scrypt_async 迁移库内明文口令，切断口令哈希泄露与哈希直传登录的利用链路。",
+    "effects": [
+      {
+        "comp_name": "litellm",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[1.40.4,1.83.0)",
+            "min_fixed_version": "1.83.0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "在认证机制中使用口令哈希代替口令",
+    "kind_en": "Use of Password Hash Instead of Password for Authentication",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-cdgm-lq9z",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-cdgm-lq9z",
+        "name": "https://www.oscs1024.com/hd/MPS-cdgm-lq9z"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145676",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145676"
+      },
+      {
+        "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-69x8-hrgq-fjj8",
+        "name": "GitHub Security Advisory (GHSA-69x8-hrgq-fjj8)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/litellm-before-1.83.0-authentication-bypass-via-password-hash-exposure-and-pass-the-hash",
+        "name": "VulnCheck Advisory: LiteLLM before 1.83.0 Authentication Bypass via Password Hash Exposure and Pass-the-Hash"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "LiteLLM 代理 UI 登录认证绕过漏洞"
+  },
+  "first_saved_at": "2026-12-06T05:21:24+00:00"
+}

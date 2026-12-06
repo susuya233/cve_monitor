@@ -1,0 +1,199 @@
+{
+  "saved_at": "2026-12-06T05:21:30+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-k0lq-6yts",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 当攻击者欺骗合法的基于 Web 的应用程序或站点接受来自可信来源的请求时，就会发生跨站点脚本攻击。\r\n- 这是通过转义 Web 应用程序的上下文来完成的； 然后，Web 应用程序将该数据与其他受信任的动态内容一起交付给其用户，而无需对其进行验证。 浏览器不知不觉地在客户端执行恶意脚本（通过客户端语言；通常是 JavaScript 或 HTML）以执行通常被浏览器的同源策略阻止的操作。\r\n- ֿ注入恶意代码是最普遍的XSS利用方式； 因此，转义字符以防止这种操作是保护代码免受此漏洞影响的首要方法。\r\n- 转义意味着应用程序被编码以标记关键字符，特别是用户输入中包含的关键字符，以防止这些字符在危险的上下文中被解释。 例如，在 HTML 中，< 可以编码为 &lt; 并且>可以被编码为&gt; 为了在文本中被解释和显示为它们自己，而在代码本身中，它们被用于 HTML 标记。 如果将恶意内容注入到转义特殊字符的应用程序中，并且该恶意内容使用 < 和 > 作为 HTML 标记，那么如果这些字符在应用程序代码中正确转义，那么这些字符将不会被浏览器解释为 HTML 标记。 转移未遂攻击的方式。\r\n- XSS 最突出的用途是窃取 cookie（来源：OWASP HttpOnly）和劫持用户会话，但 XSS 漏洞已被用于暴露敏感信息、允许访问特权服务和功能以及传播恶意软件。",
+        "title": "什么是XSS"
+      },
+      {
+        "content": "| 类型        | 描述                                                         |\r\n| ----------- | ------------------------------------------------------------ |\r\n| 存储型      | 攻击者将恶意代码插入到应用程序中（通常作为链接）。 每次用户单击链接时，代码都会被激活。 |\r\n| 反射型      | 攻击者从易受攻击的网站应用程序外部向用户提供恶意链接。 单击时，恶意代码将发送到易受攻击的网站，将攻击反映回用户的浏览器。 |\r\n| 基于 DOM 的 | 攻击者强制用户的浏览器呈现恶意页面。 页面中的数据本身提供跨站点脚本数据。 |\r\n| 变异        | 攻击者注入看似安全的代码，但随后在解析标记时被浏览器重写和修改。 一个例子是重新平衡未闭合的引号，甚至为未引用的参数添加引号。 |",
+        "title": "XSS常见的攻击方式"
+      },
+      {
+        "content": "- 在将 HTTP 请求中的数据输入反射回来之前对其进行清理，确保在将任何数据回显给用户之前验证、过滤或转义所有数据，例如搜索期间的查询参数值。\r\n- 将特殊字符（如 ?、&、/、<、> 和空格）转换为其各自的 HTML 或 URL 编码等价物。\r\n- 为用户提供禁用客户端脚本的选项。\r\n- 重定向无效请求。\r\n- 检测同时登录，包括来自两个不同 IP 地址的登录，并使这些会话无效。\r\n- 使用并执行内容安全策略（Content Safe Policy）来禁用可能被 XSS 攻击操纵的任何功能。\r\n- 阅读代码中引用的所有库的文档，了解哪些元素允许嵌入 HTML。",
+        "title": "如何预防XSS"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145674",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:N",
+          "severity": "medium",
+          "base_score": 6.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ]
+    },
+    "cvss_score": 7.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-79",
+    "description": "LiteLLM 是 BerriAI 开源的统一大模型网关与代理组件（Python 编写，PyPI 包名 litellm），将多家模型厂商 API 统一为 OpenAI 兼容接口，并提供 API Key 管理、预算配额与 Admin 控制台；该项目在 GitHub 获得约 6.45 万 star，PyPI 月下载量约 1.13 亿次，被大量企业用作 AI/LLM 基础设施网关。\n受影响版本中，LiteLLM Proxy 默认挂载的调试路由 /sso/debug/callback（litellm/proxy/management_endpoints/ui_sso.py 中 debug_sso_callback，无鉴权依赖）调用 get_generic_sso_response 等处理器获取身份提供商（IdP）在 OAuth/OIDC 回调中返回的 claims，将 CustomOpenID 对象转换为 filtered_result 后经 json.dumps 直接拼接进 jwt_display_template 页面的内联 script 代码块（const userData = ...）；json.dumps 只转义 JSON 语法字符而不转义 HTML 上下文字符，claim 值中的 </script> 序列可提前闭合该 script 块。在所配置 IdP 拥有普通用户账号的攻击者把 displayName 等可回显 claim 设置为含 </script> 的载荷并自行完成一次 SSO 登录，再将得到的回调 URL 发送给已登录控制台的 Proxy 管理员；管理员打开该链接后，攻击者 JavaScript 在 LiteLLM Proxy 同源执行，可读取控制台会话 cookie 并以管理员权限操作，最高可导致管理员账号接管。\n修复版本中通过提交 13a193367f0ae2e7e8b29913e0d23a32d3bb0457（PR #27498，随 1.85.0 发布）修复：debug_sso_callback 改为先用 json.dumps 序列化完整 sso_payload，再把序列化文本中的左尖括号加斜杠序列（</）替换为带反斜杠转义的等价形式后才嵌入模板，使 claim 值中的 </script> 无法闭合内联 script 块，同时新增对原始 claims 中 OAuth token 字段的纵深剥离与端点回归测试，切断了内联脚本块被提前闭合进而执行攻击者代码的利用链路。",
+    "effects": [
+      {
+        "comp_name": "litellm",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[1.65.5,1.85.0)",
+            "min_fixed_version": "1.85.0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "XSS",
+    "kind_en": "网页生成期间输入的不正确中和（“跨站点脚本”）",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-k0lq-6yts",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-k0lq-6yts",
+        "name": "https://www.oscs1024.com/hd/MPS-k0lq-6yts"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145674",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145674"
+      },
+      {
+        "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-hhww-mrg2-969h",
+        "name": "GitHub Security Advisory (GHSA-hhww-mrg2-969h)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/berriai-litellm-1.65.5-before-1.85.0-reflected-xss-via-sso-debug-callback",
+        "name": "VulnCheck Advisory: BerriAI LiteLLM 1.65.5 before 1.85.0 Reflected XSS via /sso/debug/callback"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "LiteLLM SSO 调试回调接口反射型 XSS 漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 当攻击者欺骗合法的基于 Web 的应用程序或站点接受来自可信来源的请求时，就会发生跨站点脚本攻击。\r\n- 这是通过转义 Web 应用程序的上下文来完成的； 然后，Web 应用程序将该数据与其他受信任的动态内容一起交付给其用户，而无需对其进行验证。 浏览器不知不觉地在客户端执行恶意脚本（通过客户端语言；通常是 JavaScript 或 HTML）以执行通常被浏览器的同源策略阻止的操作。\r\n- ֿ注入恶意代码是最普遍的XSS利用方式； 因此，转义字符以防止这种操作是保护代码免受此漏洞影响的首要方法。\r\n- 转义意味着应用程序被编码以标记关键字符，特别是用户输入中包含的关键字符，以防止这些字符在危险的上下文中被解释。 例如，在 HTML 中，< 可以编码为 &lt; 并且>可以被编码为&gt; 为了在文本中被解释和显示为它们自己，而在代码本身中，它们被用于 HTML 标记。 如果将恶意内容注入到转义特殊字符的应用程序中，并且该恶意内容使用 < 和 > 作为 HTML 标记，那么如果这些字符在应用程序代码中正确转义，那么这些字符将不会被浏览器解释为 HTML 标记。 转移未遂攻击的方式。\r\n- XSS 最突出的用途是窃取 cookie（来源：OWASP HttpOnly）和劫持用户会话，但 XSS 漏洞已被用于暴露敏感信息、允许访问特权服务和功能以及传播恶意软件。",
+        "title": "什么是XSS"
+      },
+      {
+        "content": "| 类型        | 描述                                                         |\r\n| ----------- | ------------------------------------------------------------ |\r\n| 存储型      | 攻击者将恶意代码插入到应用程序中（通常作为链接）。 每次用户单击链接时，代码都会被激活。 |\r\n| 反射型      | 攻击者从易受攻击的网站应用程序外部向用户提供恶意链接。 单击时，恶意代码将发送到易受攻击的网站，将攻击反映回用户的浏览器。 |\r\n| 基于 DOM 的 | 攻击者强制用户的浏览器呈现恶意页面。 页面中的数据本身提供跨站点脚本数据。 |\r\n| 变异        | 攻击者注入看似安全的代码，但随后在解析标记时被浏览器重写和修改。 一个例子是重新平衡未闭合的引号，甚至为未引用的参数添加引号。 |",
+        "title": "XSS常见的攻击方式"
+      },
+      {
+        "content": "- 在将 HTTP 请求中的数据输入反射回来之前对其进行清理，确保在将任何数据回显给用户之前验证、过滤或转义所有数据，例如搜索期间的查询参数值。\r\n- 将特殊字符（如 ?、&、/、<、> 和空格）转换为其各自的 HTML 或 URL 编码等价物。\r\n- 为用户提供禁用客户端脚本的选项。\r\n- 重定向无效请求。\r\n- 检测同时登录，包括来自两个不同 IP 地址的登录，并使这些会话无效。\r\n- 使用并执行内容安全策略（Content Safe Policy）来禁用可能被 XSS 攻击操纵的任何功能。\r\n- 阅读代码中引用的所有库的文档，了解哪些元素允许嵌入 HTML。",
+        "title": "如何预防XSS"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145674",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:N",
+          "severity": "medium",
+          "base_score": 6.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ]
+    },
+    "cvss_score": 7.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-79",
+    "description": "LiteLLM 是 BerriAI 开源的统一大模型网关与代理组件（Python 编写，PyPI 包名 litellm），将多家模型厂商 API 统一为 OpenAI 兼容接口，并提供 API Key 管理、预算配额与 Admin 控制台；该项目在 GitHub 获得约 6.45 万 star，PyPI 月下载量约 1.13 亿次，被大量企业用作 AI/LLM 基础设施网关。\n受影响版本中，LiteLLM Proxy 默认挂载的调试路由 /sso/debug/callback（litellm/proxy/management_endpoints/ui_sso.py 中 debug_sso_callback，无鉴权依赖）调用 get_generic_sso_response 等处理器获取身份提供商（IdP）在 OAuth/OIDC 回调中返回的 claims，将 CustomOpenID 对象转换为 filtered_result 后经 json.dumps 直接拼接进 jwt_display_template 页面的内联 script 代码块（const userData = ...）；json.dumps 只转义 JSON 语法字符而不转义 HTML 上下文字符，claim 值中的 </script> 序列可提前闭合该 script 块。在所配置 IdP 拥有普通用户账号的攻击者把 displayName 等可回显 claim 设置为含 </script> 的载荷并自行完成一次 SSO 登录，再将得到的回调 URL 发送给已登录控制台的 Proxy 管理员；管理员打开该链接后，攻击者 JavaScript 在 LiteLLM Proxy 同源执行，可读取控制台会话 cookie 并以管理员权限操作，最高可导致管理员账号接管。\n修复版本中通过提交 13a193367f0ae2e7e8b29913e0d23a32d3bb0457（PR #27498，随 1.85.0 发布）修复：debug_sso_callback 改为先用 json.dumps 序列化完整 sso_payload，再把序列化文本中的左尖括号加斜杠序列（</）替换为带反斜杠转义的等价形式后才嵌入模板，使 claim 值中的 </script> 无法闭合内联 script 块，同时新增对原始 claims 中 OAuth token 字段的纵深剥离与端点回归测试，切断了内联脚本块被提前闭合进而执行攻击者代码的利用链路。",
+    "effects": [
+      {
+        "comp_name": "litellm",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[1.65.5,1.85.0)",
+            "min_fixed_version": "1.85.0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "XSS",
+    "kind_en": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-k0lq-6yts",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-k0lq-6yts",
+        "name": "https://www.oscs1024.com/hd/MPS-k0lq-6yts"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145674",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145674"
+      },
+      {
+        "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-hhww-mrg2-969h",
+        "name": "GitHub Security Advisory (GHSA-hhww-mrg2-969h)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/berriai-litellm-1.65.5-before-1.85.0-reflected-xss-via-sso-debug-callback",
+        "name": "VulnCheck Advisory: BerriAI LiteLLM 1.65.5 before 1.85.0 Reflected XSS via /sso/debug/callback"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "LiteLLM SSO 调试回调接口反射型 XSS 漏洞"
+  },
+  "first_saved_at": "2026-12-06T05:21:30+00:00"
+}

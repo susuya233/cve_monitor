@@ -1,0 +1,215 @@
+{
+  "saved_at": "2026-12-06T05:21:33+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-8k6e-qbz5",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145671",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-184",
+    "description": "BerriAI LiteLLM 是一个开源的大模型 API 网关（Python 编写，PyPI 包名 litellm，GitHub 超过 6.4 万 star），以统一接口代理 Azure OpenAI、OpenAI、Anthropic 等上百种模型，并提供虚拟密钥、配额、路由与成本核算能力，广泛用作企业级 LLM 网关与 AI 应用后端。\n受影响版本中，持有可访问 Azure 模型虚拟密钥的普通用户权限远程攻击者，在目标代理至少部署一个 Azure OpenAI（azure/）或 Azure AI（azure_ai/）模型且未设置 AZURE_API_KEY 或 AZURE_OPENAI_API_KEY 环境变量的前提下，向 /v1/chat/completions 或 /v1/images/generations 发送一次携带 tenant_id、client_id、client_secret、azure_username、azure_password、azure_scope 六个字段的请求体；代理认证层的请求体黑名单 _BANNED_REQUEST_BODY_PARAMS 未覆盖这六个 Azure Entra ID 凭据参数，字段随请求进入 litellm_params 并由 litellm/llms/azure/common_utils.py 的 get_azure_ad_token 读取，再传入 get_azure_ad_token_from_entra_id，其中以 os.environ/ 开头（管理端配置专用的环境变量引用格式）的 client_id 值经 get_secret_str 在服务端解析为代理进程环境变量的实际值（如 LITELLM_MASTER_KEY），ClientSecretCredential 携带解析后的值向 Entra ID 令牌端点发起认证，Entra 将解析值判为未知应用并返回包含该值的 AADSTS 错误文本，代理以错误响应原样回传调用者，攻击者据此读取代理进程环境变量及环境变量指向文件的内容，典型部署下包括数据库连接 URL、各厂商 API 密钥与 LITELLM_MASTER_KEY，读取主密钥后可获得代理的管理员级完全控制。\n修复版本中通过在 litellm/proxy/auth/auth_utils.py 的请求体黑名单 _BANNED_REQUEST_BODY_PARAMS 中追加 _AZURE_ENTRA_CREDENTIAL_PARAMS 覆盖上述六个参数，使请求体根层、extra_body 与 litellm_embedding_config 中的这些字段在认证层被 _check_banned_params 拒绝，并新增 _reject_secret_references 校验，对可解析凭据参数中以 os.environ/ 或 oidc/ 开头的引用值直接拒绝且不受 allow_client_side_credentials、configurable_clientside_auth_params 放行开关影响，同时经 _entra_params_owned_by_route 仅对 MCP OAuth 表单、/introspect 与实时转写会话路由中本属 API 自身字段的 client_id、client_secret 保留放行，切断认证用户借请求体覆盖部署凭据并经 Entra 错误信息回读环境变量敏感值的利用链路。",
+    "effects": [
+      {
+        "comp_name": "litellm",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[1.109.0,1.109.1)",
+            "min_fixed_version": "1.109.1",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[1.108.0,1.108.6)",
+            "min_fixed_version": "1.108.6",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[0,1.106.9)",
+            "min_fixed_version": "1.106.9",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[1.110.0-rc.1,1.110.0-rc.2)",
+            "min_fixed_version": "1.110.0-rc.2",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "不完整的黑名单",
+    "kind_en": "不允许的输入的不完整列表",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-8k6e-qbz5",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-8k6e-qbz5",
+        "name": "https://www.oscs1024.com/hd/MPS-8k6e-qbz5"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145671",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145671"
+      },
+      {
+        "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-2rwg-2wh4-7c4f",
+        "name": "GitHub Security Advisory (GHSA-2rwg-2wh4-7c4f)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/litellm-before-1.106.9-secret-exfiltration-via-azure-entra-credential-parameters",
+        "name": "VulnCheck Advisory: LiteLLM before 1.106.9 Secret Exfiltration via Azure Entra Credential Parameters"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "LiteLLM Proxy 环境变量敏感信息泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145671",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-184",
+    "description": "BerriAI LiteLLM 是一个开源的大模型 API 网关（Python 编写，PyPI 包名 litellm，GitHub 超过 6.4 万 star），以统一接口代理 Azure OpenAI、OpenAI、Anthropic 等上百种模型，并提供虚拟密钥、配额、路由与成本核算能力，广泛用作企业级 LLM 网关与 AI 应用后端。\n受影响版本中，持有可访问 Azure 模型虚拟密钥的普通用户权限远程攻击者，在目标代理至少部署一个 Azure OpenAI（azure/）或 Azure AI（azure_ai/）模型且未设置 AZURE_API_KEY 或 AZURE_OPENAI_API_KEY 环境变量的前提下，向 /v1/chat/completions 或 /v1/images/generations 发送一次携带 tenant_id、client_id、client_secret、azure_username、azure_password、azure_scope 六个字段的请求体；代理认证层的请求体黑名单 _BANNED_REQUEST_BODY_PARAMS 未覆盖这六个 Azure Entra ID 凭据参数，字段随请求进入 litellm_params 并由 litellm/llms/azure/common_utils.py 的 get_azure_ad_token 读取，再传入 get_azure_ad_token_from_entra_id，其中以 os.environ/ 开头（管理端配置专用的环境变量引用格式）的 client_id 值经 get_secret_str 在服务端解析为代理进程环境变量的实际值（如 LITELLM_MASTER_KEY），ClientSecretCredential 携带解析后的值向 Entra ID 令牌端点发起认证，Entra 将解析值判为未知应用并返回包含该值的 AADSTS 错误文本，代理以错误响应原样回传调用者，攻击者据此读取代理进程环境变量及环境变量指向文件的内容，典型部署下包括数据库连接 URL、各厂商 API 密钥与 LITELLM_MASTER_KEY，读取主密钥后可获得代理的管理员级完全控制。\n修复版本中通过在 litellm/proxy/auth/auth_utils.py 的请求体黑名单 _BANNED_REQUEST_BODY_PARAMS 中追加 _AZURE_ENTRA_CREDENTIAL_PARAMS 覆盖上述六个参数，使请求体根层、extra_body 与 litellm_embedding_config 中的这些字段在认证层被 _check_banned_params 拒绝，并新增 _reject_secret_references 校验，对可解析凭据参数中以 os.environ/ 或 oidc/ 开头的引用值直接拒绝且不受 allow_client_side_credentials、configurable_clientside_auth_params 放行开关影响，同时经 _entra_params_owned_by_route 仅对 MCP OAuth 表单、/introspect 与实时转写会话路由中本属 API 自身字段的 client_id、client_secret 保留放行，切断认证用户借请求体覆盖部署凭据并经 Entra 错误信息回读环境变量敏感值的利用链路。",
+    "effects": [
+      {
+        "comp_name": "litellm",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[1.109.0,1.109.1)",
+            "min_fixed_version": "1.109.1",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[1.108.0,1.108.6)",
+            "min_fixed_version": "1.108.6",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[0,1.106.9)",
+            "min_fixed_version": "1.106.9",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[1.110.0-rc.1,1.110.0-rc.2)",
+            "min_fixed_version": "1.110.0-rc.2",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "不完整的黑名单",
+    "kind_en": "Incomplete List of Disallowed Inputs",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-8k6e-qbz5",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-8k6e-qbz5",
+        "name": "https://www.oscs1024.com/hd/MPS-8k6e-qbz5"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145671",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145671"
+      },
+      {
+        "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-2rwg-2wh4-7c4f",
+        "name": "GitHub Security Advisory (GHSA-2rwg-2wh4-7c4f)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/litellm-before-1.106.9-secret-exfiltration-via-azure-entra-credential-parameters",
+        "name": "VulnCheck Advisory: LiteLLM before 1.106.9 Secret Exfiltration via Azure Entra Credential Parameters"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "LiteLLM Proxy 环境变量敏感信息泄露漏洞"
+  },
+  "first_saved_at": "2026-12-06T05:21:33+00:00"
+}

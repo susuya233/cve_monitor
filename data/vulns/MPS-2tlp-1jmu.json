@@ -1,0 +1,173 @@
+{
+  "saved_at": "2026-12-06T05:21:40+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-2tlp-1jmu",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145667",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ]
+    },
+    "cvss_score": 7.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-276",
+    "description": "pyLoad（发行包名 pyload-ng）是一个使用 Python 编写的开源网络下载管理器，提供 Web 界面远程管理下载任务，并在下载完成后通过插件对压缩包自动解压，常以 Docker 镜像或 NAS 自托管方式部署在服务器上。\n受影响版本中，启用 ExtractArchive 插件后，拥有 pyLoad WebUI 普通用户权限的远程攻击者向下载队列添加指向恶意 tar 归档的下载任务，归档下载完成后 ExtractArchive 插件按扩展名分派 UnTar.extract 处理，其前置校验 _validate_archive_entries 与 _validate_symlink_target 仅覆盖路径穿越和符号链接目标，不检查成员 mode 权限位，UnTar._safe_extractall 随后在 Python 3.9 至 3.13 上调用未传 filter 参数的 tarfile.extractall，隐式使用 fully_trusted 提取过滤器，常规文件成员在归档头部记录的 setuid/setgid 权限位被原样保留到落地文件；默认配置 permission/change_file 为 False 时解压后不会修正文件权限，以 root 运行的 pyLoad 实例上该落地文件成为 setuid-root 二进制，本机低权限账户执行该文件即可获得 root 权限，造成本地权限提升。\n修复版本中通过在 UnTar._safe_extractall 中新增 _filter_tar_member 数据过滤逻辑，对每个成员复制 TarInfo 后剥离绝对路径与越界路径，将 mode 与 0o755 按位与并按成员类型重设为 0o600、0o644 或 0o755，剥离 setuid/setgid 位，同时清除 uid、gid、uname、gname 归属信息，拒绝常规文件与链接以外的特殊成员并校验路径与链接目标位于解压目录内，过滤后的成员再交给 tarfile.extractall 解包，切断借恶意 tar 归档落地 setuid-root 文件实现本地权限提升的利用链路。",
+    "effects": [
+      {
+        "comp_name": "pyload-ng",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.5.0a5.dev528,0.5.0b3.dev102)",
+            "min_fixed_version": "0.5.0b3.dev102",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "缺省权限不正确",
+    "kind_en": "Incorrect Default Permissions",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-2tlp-1jmu",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-2tlp-1jmu",
+        "name": "https://www.oscs1024.com/hd/MPS-2tlp-1jmu"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145667",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145667"
+      },
+      {
+        "url": "https://github.com/pyload/pyload/security/advisories/GHSA-5jwq-cx34-fx6v",
+        "name": "GitHub Security Advisory (GHSA-5jwq-cx34-fx6v)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/pyload-before-0.5-0b3-dev102-privilege-escalation-via-tar-setuid-bit-preservation",
+        "name": "VulnCheck Advisory: pyLoad before 0.5.0b3.dev102 Privilege Escalation via Tar Setuid Bit Preservation"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源",
+      "终端软件"
+    ],
+    "title": "pyLoad UnTar 归档解压本地权限提升漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145667",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ]
+    },
+    "cvss_score": 7.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-276",
+    "description": "pyLoad（发行包名 pyload-ng）是一个使用 Python 编写的开源网络下载管理器，提供 Web 界面远程管理下载任务，并在下载完成后通过插件对压缩包自动解压，常以 Docker 镜像或 NAS 自托管方式部署在服务器上。\n受影响版本中，启用 ExtractArchive 插件后，拥有 pyLoad WebUI 普通用户权限的远程攻击者向下载队列添加指向恶意 tar 归档的下载任务，归档下载完成后 ExtractArchive 插件按扩展名分派 UnTar.extract 处理，其前置校验 _validate_archive_entries 与 _validate_symlink_target 仅覆盖路径穿越和符号链接目标，不检查成员 mode 权限位，UnTar._safe_extractall 随后在 Python 3.9 至 3.13 上调用未传 filter 参数的 tarfile.extractall，隐式使用 fully_trusted 提取过滤器，常规文件成员在归档头部记录的 setuid/setgid 权限位被原样保留到落地文件；默认配置 permission/change_file 为 False 时解压后不会修正文件权限，以 root 运行的 pyLoad 实例上该落地文件成为 setuid-root 二进制，本机低权限账户执行该文件即可获得 root 权限，造成本地权限提升。\n修复版本中通过在 UnTar._safe_extractall 中新增 _filter_tar_member 数据过滤逻辑，对每个成员复制 TarInfo 后剥离绝对路径与越界路径，将 mode 与 0o755 按位与并按成员类型重设为 0o600、0o644 或 0o755，剥离 setuid/setgid 位，同时清除 uid、gid、uname、gname 归属信息，拒绝常规文件与链接以外的特殊成员并校验路径与链接目标位于解压目录内，过滤后的成员再交给 tarfile.extractall 解包，切断借恶意 tar 归档落地 setuid-root 文件实现本地权限提升的利用链路。",
+    "effects": [
+      {
+        "comp_name": "pyload-ng",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.5.0a5.dev528,0.5.0b3.dev102)",
+            "min_fixed_version": "0.5.0b3.dev102",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "缺省权限不正确",
+    "kind_en": "Incorrect Default Permissions",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-2tlp-1jmu",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-2tlp-1jmu",
+        "name": "https://www.oscs1024.com/hd/MPS-2tlp-1jmu"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145667",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145667"
+      },
+      {
+        "url": "https://github.com/pyload/pyload/security/advisories/GHSA-5jwq-cx34-fx6v",
+        "name": "GitHub Security Advisory (GHSA-5jwq-cx34-fx6v)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/pyload-before-0.5-0b3-dev102-privilege-escalation-via-tar-setuid-bit-preservation",
+        "name": "VulnCheck Advisory: pyLoad before 0.5.0b3.dev102 Privilege Escalation via Tar Setuid Bit Preservation"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源",
+      "终端软件"
+    ],
+    "title": "pyLoad UnTar 归档解压本地权限提升漏洞"
+  },
+  "first_saved_at": "2026-12-06T05:21:40+00:00"
+}

@@ -1,0 +1,199 @@
+{
+  "saved_at": "2026-12-06T05:21:34+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-f42a-c7ly",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中的访问控制机制未正确实现，这种缺陷通常会导致未授权的用户或资源可以访问程序中的重要数据或资源，从而导致程序崩溃或出现其他错误。",
+        "title": "什么是授权检查错误"
+      },
+      {
+        "content": "- 特权提升攻击：攻击者可以通过利用此缺陷，绕过应用程序的访问控制机制，获取系统管理员权限，从而完全控制系统。\n- 数据泄露攻击：攻击者可以通过利用此缺陷，获取系统中敏感数据，如用户凭证、信用卡信息等。\n- 拒绝服务攻击：攻击者可以通过利用此缺陷，对系统进行拒绝服务攻击，从而使系统无法正常工作。\n- 恶意软件传播：攻击者可以通过利用此缺陷，将恶意软件传播到系统中，从而控制系统或窃取敏感数据。\n",
+        "title": "授权检查错误常见的攻击方式"
+      },
+      {
+        "content": "- 使用访问控制列表 (ACL):使用 ACL 可以限制用户对程序中的不同资源的访问权限。ACL 通常由用户名、权限和资源地址组成，可以确保只有授权用户才能访问程序中的重要数据或资源。\n- 使用访问令牌：使用访问令牌可以确保只有授权用户才能访问程序中的不同资源。令牌通常由用户 ID、权限和资源地址组成，可以确保只有授权用户才能更改令牌的权限。\n- 使用安全审计：在程序中记录安全审计日志，可以确保管理员可以追踪未授权用户的活动。同时，定期审查安全审计日志，可以及时发现未授权的活动并采取相应的措施。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查错误"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145668",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-863",
+    "description": "pyLoad（PyPI 包名 pyload-ng）是一个用纯 Python 编写的开源下载管理器，常部署在 NAS 与服务器上托管 HTTP 等下载任务，并通过 WebUI 与 JSON API 进行控制。\n受影响版本中，持有任意已登录普通用户账号（permission 位为 0 的最低权限账号）的远程攻击者，可直接请求 WebUI 暴露的 /api/getUserData 与 /api/get_userdata 接口：两个旧版方法以 @permission(Perms.ANY) 声明，而 Perms.ANY 取值为 0，Api.is_authorized 经 has_permission 计算 required_perms == (user_perms & required_perms) 在要求权限为 0 时恒为真，权限门控形同虚设；两个方法内部转调仅管理员可达的 check_auth 校验请求参数中的 username 与 password，密码正确时返回包含角色 role 与权限位 permission 的完整用户对象，密码错误时返回空对象，构成对管理员密码的在线判定预言机；系统全库不存在登录失败锁定，/api 路由的 rate_limit(count=100, period=60) 以客户端完全可控的 X-Forwarded-For 首个值作为限流分桶键，攻击者逐请求轮换该头部绕过每分钟 100 次的限制，以每秒数十次的速率在线爆破管理员密码，成功后登录管理员账户并完全接管目标实例。\n修复版本中通过移除 getUserData 与 get_userdata 的 @permission(Perms.ANY) 装饰器，使两个接口与 check_auth 一致进入未注册 perm_map 即拒绝非管理员的默认授权路径，非管理员请求被 Api.is_authorized 直接拒绝，并配合口令比对改用 hmac.compare_digest 防止时序侧信道，切断任意登录用户在线爆破管理员密码并接管管理员账户的利用链路。",
+    "effects": [
+      {
+        "comp_name": "pyload-ng",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.5.0b3.dev1,0.5.0b3.dev102)",
+            "min_fixed_version": "0.5.0b3.dev102",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "授权检查错误",
+    "kind_en": "授权错误",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-f42a-c7ly",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-f42a-c7ly",
+        "name": "https://www.oscs1024.com/hd/MPS-f42a-c7ly"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145668",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145668"
+      },
+      {
+        "url": "https://github.com/pyload/pyload/security/advisories/GHSA-68w4-83fh-f2w8",
+        "name": "GitHub Security Advisory (GHSA-68w4-83fh-f2w8)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/pyload-0.5-0b3-dev1-before-0.5-0b3-dev102-admin-password-brute-force-via-getuserdata",
+        "name": "VulnCheck Advisory: pyLoad 0.5.0b3.dev1 before 0.5.0b3.dev102 Admin Password Brute-Force via getUserData"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源",
+      "终端软件"
+    ],
+    "title": "pyLoad Web API 管理员密码爆破漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中的访问控制机制未正确实现，这种缺陷通常会导致未授权的用户或资源可以访问程序中的重要数据或资源，从而导致程序崩溃或出现其他错误。",
+        "title": "什么是授权检查错误"
+      },
+      {
+        "content": "- 特权提升攻击：攻击者可以通过利用此缺陷，绕过应用程序的访问控制机制，获取系统管理员权限，从而完全控制系统。\n- 数据泄露攻击：攻击者可以通过利用此缺陷，获取系统中敏感数据，如用户凭证、信用卡信息等。\n- 拒绝服务攻击：攻击者可以通过利用此缺陷，对系统进行拒绝服务攻击，从而使系统无法正常工作。\n- 恶意软件传播：攻击者可以通过利用此缺陷，将恶意软件传播到系统中，从而控制系统或窃取敏感数据。\n",
+        "title": "授权检查错误常见的攻击方式"
+      },
+      {
+        "content": "- 使用访问控制列表 (ACL):使用 ACL 可以限制用户对程序中的不同资源的访问权限。ACL 通常由用户名、权限和资源地址组成，可以确保只有授权用户才能访问程序中的重要数据或资源。\n- 使用访问令牌：使用访问令牌可以确保只有授权用户才能访问程序中的不同资源。令牌通常由用户 ID、权限和资源地址组成，可以确保只有授权用户才能更改令牌的权限。\n- 使用安全审计：在程序中记录安全审计日志，可以确保管理员可以追踪未授权用户的活动。同时，定期审查安全审计日志，可以及时发现未授权的活动并采取相应的措施。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查错误"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145668",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-863",
+    "description": "pyLoad（PyPI 包名 pyload-ng）是一个用纯 Python 编写的开源下载管理器，常部署在 NAS 与服务器上托管 HTTP 等下载任务，并通过 WebUI 与 JSON API 进行控制。\n受影响版本中，持有任意已登录普通用户账号（permission 位为 0 的最低权限账号）的远程攻击者，可直接请求 WebUI 暴露的 /api/getUserData 与 /api/get_userdata 接口：两个旧版方法以 @permission(Perms.ANY) 声明，而 Perms.ANY 取值为 0，Api.is_authorized 经 has_permission 计算 required_perms == (user_perms & required_perms) 在要求权限为 0 时恒为真，权限门控形同虚设；两个方法内部转调仅管理员可达的 check_auth 校验请求参数中的 username 与 password，密码正确时返回包含角色 role 与权限位 permission 的完整用户对象，密码错误时返回空对象，构成对管理员密码的在线判定预言机；系统全库不存在登录失败锁定，/api 路由的 rate_limit(count=100, period=60) 以客户端完全可控的 X-Forwarded-For 首个值作为限流分桶键，攻击者逐请求轮换该头部绕过每分钟 100 次的限制，以每秒数十次的速率在线爆破管理员密码，成功后登录管理员账户并完全接管目标实例。\n修复版本中通过移除 getUserData 与 get_userdata 的 @permission(Perms.ANY) 装饰器，使两个接口与 check_auth 一致进入未注册 perm_map 即拒绝非管理员的默认授权路径，非管理员请求被 Api.is_authorized 直接拒绝，并配合口令比对改用 hmac.compare_digest 防止时序侧信道，切断任意登录用户在线爆破管理员密码并接管管理员账户的利用链路。",
+    "effects": [
+      {
+        "comp_name": "pyload-ng",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.5.0b3.dev1,0.5.0b3.dev102)",
+            "min_fixed_version": "0.5.0b3.dev102",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "授权检查错误",
+    "kind_en": "Incorrect Authorization",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-f42a-c7ly",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-f42a-c7ly",
+        "name": "https://www.oscs1024.com/hd/MPS-f42a-c7ly"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145668",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145668"
+      },
+      {
+        "url": "https://github.com/pyload/pyload/security/advisories/GHSA-68w4-83fh-f2w8",
+        "name": "GitHub Security Advisory (GHSA-68w4-83fh-f2w8)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/pyload-0.5-0b3-dev1-before-0.5-0b3-dev102-admin-password-brute-force-via-getuserdata",
+        "name": "VulnCheck Advisory: pyLoad 0.5.0b3.dev1 before 0.5.0b3.dev102 Admin Password Brute-Force via getUserData"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源",
+      "终端软件"
+    ],
+    "title": "pyLoad Web API 管理员密码爆破漏洞"
+  },
+  "first_saved_at": "2026-12-06T05:21:34+00:00"
+}

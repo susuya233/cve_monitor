@@ -1,0 +1,145 @@
+{
+  "saved_at": "2026-12-06T05:21:28+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-jny8-wrbm",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145673",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-20",
+    "description": "BerriAI LiteLLM 是一个广泛使用的开源大模型网关（LLM Proxy），PyPI 包 litellm 月下载量超过 1.1 亿次。其 /utils/transform_request 接口用于把客户端请求转换为厂商原生请求：端点在虚拟密钥鉴权通过后调用 is_request_body_safe 对请求体做黑名单校验，随后经 return_raw_request 进入厂商转换链，转换期间按请求体中的参数加载厂商凭据。该黑名单仅收录 vertex_credentials，遗漏了等价别名 vertex_ai_credentials，使外部可控的凭据内容能够进入 Vertex AI 凭据加载流程。\n受影响版本中，持有任意低权限凭据（internal_user_viewer 角色账号或普通虚拟密钥均可）的攻击者向 /utils/transform_request 发送 model 指向 Vertex AI 模型的请求，并在请求体携带 type 为 external_account 的 Google 凭据 JSON：VertexBase.load_auth 按 credential_source.file 读取代理进程可访问的本地文件（例如 /proc/self/environ），并把文件内容作为 subject_token 发送到攻击者控制的 token_url，从而窃取 LITELLM_MASTER_KEY 与各厂商 API Key，接管整个网关；当运行环境允许 executable 凭据源（GOOGLE_EXTERNAL_ACCOUNT_ALLOW_EXECUTABLES=1）时，可进一步执行任意命令。\n修复版本中通过在 litellm/proxy/auth/auth_utils.py 的请求体黑名单 _build_banned_observability_params 中补充 vertex_ai_credentials 条目完成修复：携带该别名的请求体在进入厂商转换链前被 400 拒绝，并新增 TestIsRequestBodySafeBlocksVertexCredentialAlias 单元测试覆盖默认拒绝与管理员放行场景；修复随主线 v1.95.0 发布，并回传至 1.88.6、1.89.7、1.90.7、1.91.5、1.92.2、1.93.2、1.94.3 各稳定维护分支。",
+    "effects": [],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "输入验证不恰当",
+    "kind_en": "输入验证不当",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-jny8-wrbm",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-jny8-wrbm",
+        "name": "https://www.oscs1024.com/hd/MPS-jny8-wrbm"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145673",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145673"
+      },
+      {
+        "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-g5ff-637f-6q2m",
+        "name": "GitHub Security Advisory (GHSA-g5ff-637f-6q2m)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/berriai-litellm-before-1.88.6-file-read-and-rce-via-utils-transform-request",
+        "name": "VulnCheck Advisory: BerriAI LiteLLM before 1.88.6 File Read and RCE via /utils/transform_request"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "BerriAI LiteLLM /utils/transform_request 任意本地文件读取漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145673",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-20",
+    "description": "BerriAI LiteLLM 是一个广泛使用的开源大模型网关（LLM Proxy），PyPI 包 litellm 月下载量超过 1.1 亿次。其 /utils/transform_request 接口用于把客户端请求转换为厂商原生请求：端点在虚拟密钥鉴权通过后调用 is_request_body_safe 对请求体做黑名单校验，随后经 return_raw_request 进入厂商转换链，转换期间按请求体中的参数加载厂商凭据。该黑名单仅收录 vertex_credentials，遗漏了等价别名 vertex_ai_credentials，使外部可控的凭据内容能够进入 Vertex AI 凭据加载流程。\n受影响版本中，持有任意低权限凭据（internal_user_viewer 角色账号或普通虚拟密钥均可）的攻击者向 /utils/transform_request 发送 model 指向 Vertex AI 模型的请求，并在请求体携带 type 为 external_account 的 Google 凭据 JSON：VertexBase.load_auth 按 credential_source.file 读取代理进程可访问的本地文件（例如 /proc/self/environ），并把文件内容作为 subject_token 发送到攻击者控制的 token_url，从而窃取 LITELLM_MASTER_KEY 与各厂商 API Key，接管整个网关；当运行环境允许 executable 凭据源（GOOGLE_EXTERNAL_ACCOUNT_ALLOW_EXECUTABLES=1）时，可进一步执行任意命令。\n修复版本中通过在 litellm/proxy/auth/auth_utils.py 的请求体黑名单 _build_banned_observability_params 中补充 vertex_ai_credentials 条目完成修复：携带该别名的请求体在进入厂商转换链前被 400 拒绝，并新增 TestIsRequestBodySafeBlocksVertexCredentialAlias 单元测试覆盖默认拒绝与管理员放行场景；修复随主线 v1.95.0 发布，并回传至 1.88.6、1.89.7、1.90.7、1.91.5、1.92.2、1.93.2、1.94.3 各稳定维护分支。",
+    "effects": [],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "输入验证不恰当",
+    "kind_en": "Improper Input Validation",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-jny8-wrbm",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-jny8-wrbm",
+        "name": "https://www.oscs1024.com/hd/MPS-jny8-wrbm"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145673",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145673"
+      },
+      {
+        "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-g5ff-637f-6q2m",
+        "name": "GitHub Security Advisory (GHSA-g5ff-637f-6q2m)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/berriai-litellm-before-1.88.6-file-read-and-rce-via-utils-transform-request",
+        "name": "VulnCheck Advisory: BerriAI LiteLLM before 1.88.6 File Read and RCE via /utils/transform_request"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "BerriAI LiteLLM /utils/transform_request 任意本地文件读取漏洞"
+  },
+  "first_saved_at": "2026-12-06T05:21:28+00:00"
+}
