@@ -1,0 +1,171 @@
+{
+  "saved_at": "2026-12-06T15:02:10+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-17rk-6cp5",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "跨站点请求伪造 (CSRF)通过利用网站对用户请求的信任进行攻击。当用户在网站A登录并在同一浏览器会话中访问网站B时，攻击者可以构造特制的请求并诱使用户执行，以使网站B误以为这些请求是用户合法发起的。\n攻击者通常通过欺骗用户点击恶意链接、在受信任的网站中植入恶意代码或通过钓鱼等手段来实施CSRF攻击，一旦用户执行了恶意请求，攻击者可以以用户的身份执行任意操作，包括更改用户密码、发起资金转账或删除重要数据等。",
+        "title": "什么是CSRF"
+      },
+      {
+        "content": "- 链接欺骗：攻击者通过向用户发送包含恶意链接的电子邮件或社交媒体消息，诱使用户点击并执行恶意请求。\n- 图片引用攻击：攻击者通过在恶意网站上包含指向目标网站的图片引用，以触发用户浏览器自动发送目标网站的请求。\n- XSS利用：如果目标网站存在XSS漏洞，攻击者可以注入恶意脚本，以使用户在浏览器中执行恶意请求。",
+        "title": "CSRF常见的攻击方式"
+      },
+      {
+        "content": "- 随机令牌：网站可以在每个请求中包含一个随机生成的令牌（CSRF Token），并验证该令牌的有效性，以确认请求的来源是合法的。\n- SameSite Cookie：使用SameSite属性来限制跨站点请求，将Cookie的发送限制在同一站点上，减少了跨站请求伪造的风险。\n- 双重验证：对于敏感操作，网站可以要求用户进行额外的验证，例如输入验证码、提供第二个因素的身份验证等。\n- 强化浏览器策略：网站可以设置Content-Security-Policy（CSP）头，限制浏览器执行恶意脚本的能力，减少CSRF攻击的风险。\n- 限制用户操作：网站可以要求用户在执行敏感操作之前进行明确的确认或授权，防止恶意请求被误触发。\n- 安全编码实践：开发人员应遵循安全编码实践，对用户输入进行适当的验证和过滤，防止恶意请求的注入。",
+        "title": "如何预防CSRF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-144007",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "audit@patchstack.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-352",
+    "description": "EventPrime 是 Metagauss 开发并发布在 WordPress.org 官方插件仓库的开源活动日历与订票管理插件（插件目录名 eventprime-event-calendar-management），提供活动发布、票务销售、订座、组织者与场地管理、前端活动提交等能力，官方仓库显示约 7,000 个站点活跃安装。\n受影响版本中，插件 REST 桥接入口 Eventprime_Rest_Api::handle_ajax_api()（注册于 wp_ajax_eventprime_api 动作与 parse_request 钩子，可经 /wp-admin/admin-ajax.php?action=eventprime_api、/?rest_route=/eventprime/... 等普通固定链接入口访问）把 $_GET、$_POST 与请求体 JSON 合并为 WP_REST_Request 后直接调用 rest_do_request()，绕过 WordPress 核心针对 Cookie 认证请求强制校验 wp_rest nonce 的 rest_cookie_check_errors() 环节；插件自带的 permission_callback() 对写请求仅要求当前存在已登录会话（默认策略限定 administrator/editor 角色），未校验任何 CSRF 令牌，事件、票种、订单、场地、表演者与组织者等写处理函数亦缺少针对具体对象 ID 的能力检查。未授权远程攻击者可诱导已登录的管理员或编辑访问恶意页面，使其浏览器携带 Cookie 跨站提交 action=delete_event、update_ticket、update_booking 等写请求，以受害者身份在无 CSRF 令牌校验的情况下创建、修改、删除活动与票种或篡改订单状态，破坏站点业务数据完整性。\n修复版本中通过在 handle_ajax_api() 调用 rest_do_request() 前新增 Eventprime_Rest_Api::ep_bridge_write_is_authorised() 校验完成拦截：GET/HEAD/OPTIONS 之外的桥接请求若携带 Bearer、X-EP-TOKEN、X-API-KEY、access_token 或 api_key 凭据则交由该凭据认证，否则对已登录 Cookie 会话强制校验 X-WP-Nonce 头或 _wpnonce 参数中的 wp_rest nonce，缺失或无效时返回 403 并终止请求；同版本还为事件、票种、订单、场地、表演者与组织者等写处理函数补充 edit_post、manage_options 等针对具体对象的能力校验，切断跨站伪造请求冒用登录会话执行写操作的利用链路。",
+    "effects": [
+      {
+        "comp_name": "eventprime",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.2.4.0,4.4.1.0)",
+            "min_fixed_version": "4.4.1.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "CSRF",
+    "kind_en": "跨站请求伪造 (CSRF)",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-17rk-6cp5",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-17rk-6cp5",
+        "name": "https://www.oscs1024.com/hd/MPS-17rk-6cp5"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144007",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-144007"
+      },
+      {
+        "url": "https://patchstack.com/database/wordpress/plugin/eventprime-event-calendar-management/vulnerability/wordpress-eventprime-plugin-4-4-1-0-cross-site-request-forgery-csrf-vulnerability?_s_id=cve",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "EventPrime REST 桥接接口跨站请求伪造漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "跨站点请求伪造 (CSRF)通过利用网站对用户请求的信任进行攻击。当用户在网站A登录并在同一浏览器会话中访问网站B时，攻击者可以构造特制的请求并诱使用户执行，以使网站B误以为这些请求是用户合法发起的。\n攻击者通常通过欺骗用户点击恶意链接、在受信任的网站中植入恶意代码或通过钓鱼等手段来实施CSRF攻击，一旦用户执行了恶意请求，攻击者可以以用户的身份执行任意操作，包括更改用户密码、发起资金转账或删除重要数据等。",
+        "title": "什么是CSRF"
+      },
+      {
+        "content": "- 链接欺骗：攻击者通过向用户发送包含恶意链接的电子邮件或社交媒体消息，诱使用户点击并执行恶意请求。\n- 图片引用攻击：攻击者通过在恶意网站上包含指向目标网站的图片引用，以触发用户浏览器自动发送目标网站的请求。\n- XSS利用：如果目标网站存在XSS漏洞，攻击者可以注入恶意脚本，以使用户在浏览器中执行恶意请求。",
+        "title": "CSRF常见的攻击方式"
+      },
+      {
+        "content": "- 随机令牌：网站可以在每个请求中包含一个随机生成的令牌（CSRF Token），并验证该令牌的有效性，以确认请求的来源是合法的。\n- SameSite Cookie：使用SameSite属性来限制跨站点请求，将Cookie的发送限制在同一站点上，减少了跨站请求伪造的风险。\n- 双重验证：对于敏感操作，网站可以要求用户进行额外的验证，例如输入验证码、提供第二个因素的身份验证等。\n- 强化浏览器策略：网站可以设置Content-Security-Policy（CSP）头，限制浏览器执行恶意脚本的能力，减少CSRF攻击的风险。\n- 限制用户操作：网站可以要求用户在执行敏感操作之前进行明确的确认或授权，防止恶意请求被误触发。\n- 安全编码实践：开发人员应遵循安全编码实践，对用户输入进行适当的验证和过滤，防止恶意请求的注入。",
+        "title": "如何预防CSRF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-144007",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "audit@patchstack.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-352",
+    "description": "EventPrime 是 Metagauss 开发并发布在 WordPress.org 官方插件仓库的开源活动日历与订票管理插件（插件目录名 eventprime-event-calendar-management），提供活动发布、票务销售、订座、组织者与场地管理、前端活动提交等能力，官方仓库显示约 7,000 个站点活跃安装。\n受影响版本中，插件 REST 桥接入口 Eventprime_Rest_Api::handle_ajax_api()（注册于 wp_ajax_eventprime_api 动作与 parse_request 钩子，可经 /wp-admin/admin-ajax.php?action=eventprime_api、/?rest_route=/eventprime/... 等普通固定链接入口访问）把 $_GET、$_POST 与请求体 JSON 合并为 WP_REST_Request 后直接调用 rest_do_request()，绕过 WordPress 核心针对 Cookie 认证请求强制校验 wp_rest nonce 的 rest_cookie_check_errors() 环节；插件自带的 permission_callback() 对写请求仅要求当前存在已登录会话（默认策略限定 administrator/editor 角色），未校验任何 CSRF 令牌，事件、票种、订单、场地、表演者与组织者等写处理函数亦缺少针对具体对象 ID 的能力检查。未授权远程攻击者可诱导已登录的管理员或编辑访问恶意页面，使其浏览器携带 Cookie 跨站提交 action=delete_event、update_ticket、update_booking 等写请求，以受害者身份在无 CSRF 令牌校验的情况下创建、修改、删除活动与票种或篡改订单状态，破坏站点业务数据完整性。\n修复版本中通过在 handle_ajax_api() 调用 rest_do_request() 前新增 Eventprime_Rest_Api::ep_bridge_write_is_authorised() 校验完成拦截：GET/HEAD/OPTIONS 之外的桥接请求若携带 Bearer、X-EP-TOKEN、X-API-KEY、access_token 或 api_key 凭据则交由该凭据认证，否则对已登录 Cookie 会话强制校验 X-WP-Nonce 头或 _wpnonce 参数中的 wp_rest nonce，缺失或无效时返回 403 并终止请求；同版本还为事件、票种、订单、场地、表演者与组织者等写处理函数补充 edit_post、manage_options 等针对具体对象的能力校验，切断跨站伪造请求冒用登录会话执行写操作的利用链路。",
+    "effects": [
+      {
+        "comp_name": "eventprime",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.2.4.0,4.4.1.0)",
+            "min_fixed_version": "4.4.1.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "CSRF",
+    "kind_en": "Cross-Site Request Forgery (CSRF)",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-17rk-6cp5",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-17rk-6cp5",
+        "name": "https://www.oscs1024.com/hd/MPS-17rk-6cp5"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144007",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-144007"
+      },
+      {
+        "url": "https://patchstack.com/database/wordpress/plugin/eventprime-event-calendar-management/vulnerability/wordpress-eventprime-plugin-4-4-1-0-cross-site-request-forgery-csrf-vulnerability?_s_id=cve",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "EventPrime REST 桥接接口跨站请求伪造漏洞"
+  },
+  "first_saved_at": "2026-12-06T15:02:10+00:00"
+}

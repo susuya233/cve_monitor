@@ -1,0 +1,171 @@
+{
+  "saved_at": "2026-12-06T15:01:52+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-z6md-basf",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "跨站点请求伪造 (CSRF)通过利用网站对用户请求的信任进行攻击。当用户在网站A登录并在同一浏览器会话中访问网站B时，攻击者可以构造特制的请求并诱使用户执行，以使网站B误以为这些请求是用户合法发起的。\n攻击者通常通过欺骗用户点击恶意链接、在受信任的网站中植入恶意代码或通过钓鱼等手段来实施CSRF攻击，一旦用户执行了恶意请求，攻击者可以以用户的身份执行任意操作，包括更改用户密码、发起资金转账或删除重要数据等。",
+        "title": "什么是CSRF"
+      },
+      {
+        "content": "- 链接欺骗：攻击者通过向用户发送包含恶意链接的电子邮件或社交媒体消息，诱使用户点击并执行恶意请求。\n- 图片引用攻击：攻击者通过在恶意网站上包含指向目标网站的图片引用，以触发用户浏览器自动发送目标网站的请求。\n- XSS利用：如果目标网站存在XSS漏洞，攻击者可以注入恶意脚本，以使用户在浏览器中执行恶意请求。",
+        "title": "CSRF常见的攻击方式"
+      },
+      {
+        "content": "- 随机令牌：网站可以在每个请求中包含一个随机生成的令牌（CSRF Token），并验证该令牌的有效性，以确认请求的来源是合法的。\n- SameSite Cookie：使用SameSite属性来限制跨站点请求，将Cookie的发送限制在同一站点上，减少了跨站请求伪造的风险。\n- 双重验证：对于敏感操作，网站可以要求用户进行额外的验证，例如输入验证码、提供第二个因素的身份验证等。\n- 强化浏览器策略：网站可以设置Content-Security-Policy（CSP）头，限制浏览器执行恶意脚本的能力，减少CSRF攻击的风险。\n- 限制用户操作：网站可以要求用户在执行敏感操作之前进行明确的确认或授权，防止恶意请求被误触发。\n- 安全编码实践：开发人员应遵循安全编码实践，对用户输入进行适当的验证和过滤，防止恶意请求的注入。",
+        "title": "如何预防CSRF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-144026",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "audit@patchstack.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-352",
+    "description": "WP Travel Engine（插件目录名 wp-travel-engine）是在 WordPress.org 官方目录发行的开源（GPL）旅游线路预订插件，提供行程管理、在线预订结账、支付网关对接与旅客账户中心等能力，官方目录统计约 2 万个站点在用，插件源码托管于 WordPress.org SVN。\n受影响版本中，CNA Patchstack 判定插件存在跨站请求伪造（CWE-352），官方 CVSS 3.1 向量含 UI:R，需诱导已登录用户交互方可触发；经官方 6.9.1 与 6.9.2 发布包逐文件比对核实，该版本的安全修复集中在客户资料与结账自动建号链路：结账流程 BookingProcess::process_customer() 在自动创建账号后调用 Customer::maybe_login()，把提交请求的浏览器登录到按邮箱匹配的账号，邮箱命中既有客户记录时新建账号会继承该记录的全部历史订单；客户资料更新入口 Customer::save() 更新分支未校验操作权限；客户明细字段经 CustomerModel::set_customer_details() 未净化入库。未授权远程攻击者可构造恶意页面，诱导目标站点的已登录用户（如管理员或可管理客户的用户）访问，使其浏览器在既有会话下伪造客户资料修改等状态变更请求，导致客户资料与订单数据被未授权篡改，相邻的自动建号缺陷还可造成既有客户订单信息泄露。\n修复版本中通过官方 2026-12-02 发布的 6.9.2 完成加固：BookingProcess::process_customer() 仅为当次结账新建的客户记录排队登录，改由 Customer::queue_login() 下发 HttpOnly 一次性令牌 Cookie、订单侧仅存 wp_hash 哈希并在 thank-you 页经 Customer::login_queued() 以 hash_equals 校验后登录；PostTypes\\Customer::save() 更新分支新增 manage_wte_customer 或 edit_post 权限校验；CustomerModel::set_customer_details() 对键名执行 sanitize_key、对值执行 sanitize_text_field 净化后入库，REST 客户名称输出经 wp_strip_all_tags、CSV 导出启用 fputcsv 转义参数，由此切断跨站请求伪造与相邻链路的利用路径。",
+    "effects": [
+      {
+        "comp_name": "wp_travel_engine",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,6.9.2)",
+            "min_fixed_version": "6.9.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "CSRF",
+    "kind_en": "跨站请求伪造 (CSRF)",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-z6md-basf",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-z6md-basf",
+        "name": "https://www.oscs1024.com/hd/MPS-z6md-basf"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144026",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-144026"
+      },
+      {
+        "url": "https://patchstack.com/database/wordpress/plugin/wp-travel-engine/vulnerability/wordpress-wp-travel-engine-plugin-6-9-2-cross-site-request-forgery-csrf-vulnerability?_s_id=cve",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "WP Travel Engine 跨站请求伪造漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "跨站点请求伪造 (CSRF)通过利用网站对用户请求的信任进行攻击。当用户在网站A登录并在同一浏览器会话中访问网站B时，攻击者可以构造特制的请求并诱使用户执行，以使网站B误以为这些请求是用户合法发起的。\n攻击者通常通过欺骗用户点击恶意链接、在受信任的网站中植入恶意代码或通过钓鱼等手段来实施CSRF攻击，一旦用户执行了恶意请求，攻击者可以以用户的身份执行任意操作，包括更改用户密码、发起资金转账或删除重要数据等。",
+        "title": "什么是CSRF"
+      },
+      {
+        "content": "- 链接欺骗：攻击者通过向用户发送包含恶意链接的电子邮件或社交媒体消息，诱使用户点击并执行恶意请求。\n- 图片引用攻击：攻击者通过在恶意网站上包含指向目标网站的图片引用，以触发用户浏览器自动发送目标网站的请求。\n- XSS利用：如果目标网站存在XSS漏洞，攻击者可以注入恶意脚本，以使用户在浏览器中执行恶意请求。",
+        "title": "CSRF常见的攻击方式"
+      },
+      {
+        "content": "- 随机令牌：网站可以在每个请求中包含一个随机生成的令牌（CSRF Token），并验证该令牌的有效性，以确认请求的来源是合法的。\n- SameSite Cookie：使用SameSite属性来限制跨站点请求，将Cookie的发送限制在同一站点上，减少了跨站请求伪造的风险。\n- 双重验证：对于敏感操作，网站可以要求用户进行额外的验证，例如输入验证码、提供第二个因素的身份验证等。\n- 强化浏览器策略：网站可以设置Content-Security-Policy（CSP）头，限制浏览器执行恶意脚本的能力，减少CSRF攻击的风险。\n- 限制用户操作：网站可以要求用户在执行敏感操作之前进行明确的确认或授权，防止恶意请求被误触发。\n- 安全编码实践：开发人员应遵循安全编码实践，对用户输入进行适当的验证和过滤，防止恶意请求的注入。",
+        "title": "如何预防CSRF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-144026",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "audit@patchstack.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-352",
+    "description": "WP Travel Engine（插件目录名 wp-travel-engine）是在 WordPress.org 官方目录发行的开源（GPL）旅游线路预订插件，提供行程管理、在线预订结账、支付网关对接与旅客账户中心等能力，官方目录统计约 2 万个站点在用，插件源码托管于 WordPress.org SVN。\n受影响版本中，CNA Patchstack 判定插件存在跨站请求伪造（CWE-352），官方 CVSS 3.1 向量含 UI:R，需诱导已登录用户交互方可触发；经官方 6.9.1 与 6.9.2 发布包逐文件比对核实，该版本的安全修复集中在客户资料与结账自动建号链路：结账流程 BookingProcess::process_customer() 在自动创建账号后调用 Customer::maybe_login()，把提交请求的浏览器登录到按邮箱匹配的账号，邮箱命中既有客户记录时新建账号会继承该记录的全部历史订单；客户资料更新入口 Customer::save() 更新分支未校验操作权限；客户明细字段经 CustomerModel::set_customer_details() 未净化入库。未授权远程攻击者可构造恶意页面，诱导目标站点的已登录用户（如管理员或可管理客户的用户）访问，使其浏览器在既有会话下伪造客户资料修改等状态变更请求，导致客户资料与订单数据被未授权篡改，相邻的自动建号缺陷还可造成既有客户订单信息泄露。\n修复版本中通过官方 2026-12-02 发布的 6.9.2 完成加固：BookingProcess::process_customer() 仅为当次结账新建的客户记录排队登录，改由 Customer::queue_login() 下发 HttpOnly 一次性令牌 Cookie、订单侧仅存 wp_hash 哈希并在 thank-you 页经 Customer::login_queued() 以 hash_equals 校验后登录；PostTypes\\Customer::save() 更新分支新增 manage_wte_customer 或 edit_post 权限校验；CustomerModel::set_customer_details() 对键名执行 sanitize_key、对值执行 sanitize_text_field 净化后入库，REST 客户名称输出经 wp_strip_all_tags、CSV 导出启用 fputcsv 转义参数，由此切断跨站请求伪造与相邻链路的利用路径。",
+    "effects": [
+      {
+        "comp_name": "wp_travel_engine",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,6.9.2)",
+            "min_fixed_version": "6.9.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "CSRF",
+    "kind_en": "Cross-Site Request Forgery (CSRF)",
+    "last_modified_time": "2026-12-06",
+    "level": "High",
+    "mps_id": "MPS-z6md-basf",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-06",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-z6md-basf",
+        "name": "https://www.oscs1024.com/hd/MPS-z6md-basf"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144026",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-144026"
+      },
+      {
+        "url": "https://patchstack.com/database/wordpress/plugin/wp-travel-engine/vulnerability/wordpress-wp-travel-engine-plugin-6-9-2-cross-site-request-forgery-csrf-vulnerability?_s_id=cve",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "WP Travel Engine 跨站请求伪造漏洞"
+  },
+  "first_saved_at": "2026-12-06T15:01:52+00:00"
+}
