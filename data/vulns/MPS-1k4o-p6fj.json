@@ -1,0 +1,179 @@
+{
+  "saved_at": "2026-12-06T22:34:53+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-1k4o-p6fj",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145830",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-59",
+    "description": "Jupyter nbconvert 是 Jupyter 生态中开源的笔记本格式转换组件（Python 编写，BSD-3-Clause 许可证），负责将 Jupyter Notebook 导出为 HTML、PDF、Markdown 等格式，是 Jupyter Notebook、JupyterLab 以及大量数据科学工具链的核心依赖。\n受影响版本中，HTMLExporter 开启 embed_images 选项后，markdown 单元格中形如 ![alt](img.png) 的图片引用与 HTML 单元格中的 img 标签都会交给 IPythonRenderer 渲染器处理，图片路径由 nbconvert/exporters/html.py 的 HTMLExporter.markdown2html 以笔记本目录 resources[metadata][path] 作为基路径传入 nbconvert/filters/markdown_mistune.py 的 IPythonRenderer._src_to_base64；该方法仅使用 os.path.abspath 对拼接后的图片路径做词法规范化并校验其位于笔记本目录之下，未解析符号链接的真实指向，而后续的 os.path.exists 与 open 操作均会跟随符号链接打开文件；未授权远程攻击者将笔记本目录中的图片文件替换为指向目录外敏感文件的符号链接，并让对该目录具备读取权限的目标用户执行一次 HTML 导出，便可使目录包含校验失效，转换用户可读的任意文件内容以 base64 形式内嵌进导出的 HTML，造成任意文件读取，导出结果在分享或发布时把敏感文件内容带出目标环境。\n修复版本中通过在读取文件前对图片路径执行符号链接真实路径解析并对解析结果重新校验目录包含关系的方式拦截越界图片引用；截至 2026-12-07 上游尚未发布包含该修正的正式版本，最新版 7.17.2 与 main 分支仍存在上述缺陷，过渡阶段建议保持 embed_images 默认关闭并在转换前清理笔记本目录内的符号链接，以阻断符号链接图片绕过目录包含校验读取任意文件的利用链路。",
+    "effects": [
+      {
+        "comp_name": "nbconvert",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[7.17.1,7.17.2]",
+            "min_fixed_version": "",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "在文件访问前对链接解析不恰当（链接跟随）",
+    "kind_en": "文件访问前的链接解析不正确（“链接跟踪”）",
+    "last_modified_time": "2026-12-07",
+    "level": "High",
+    "mps_id": "MPS-1k4o-p6fj",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-07",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-1k4o-p6fj",
+        "name": "https://www.oscs1024.com/hd/MPS-1k4o-p6fj"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145830",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145830"
+      },
+      {
+        "url": "https://github.com/jupyter/nbconvert/blob/v7.17.2/nbconvert/filters/markdown_mistune.py#L433-L449",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jupyter/nbconvert/security/advisories/GHSA-7jqv-fw35-gmx9",
+        "name": "GitHub Security Advisory (GHSA-7jqv-fw35-gmx9)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/jupyter-nbconvert-7.17.1-through-7.17.2-arbitrary-file-read-via-embed-images-symlink-bypass",
+        "name": "VulnCheck Advisory: Jupyter nbconvert 7.17.1 through 7.17.2 Arbitrary File Read via embed_images Symlink Bypass"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "Jupyter nbconvert 任意文件读取漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145830",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-59",
+    "description": "Jupyter nbconvert 是 Jupyter 生态中开源的笔记本格式转换组件（Python 编写，BSD-3-Clause 许可证），负责将 Jupyter Notebook 导出为 HTML、PDF、Markdown 等格式，是 Jupyter Notebook、JupyterLab 以及大量数据科学工具链的核心依赖。\n受影响版本中，HTMLExporter 开启 embed_images 选项后，markdown 单元格中形如 ![alt](img.png) 的图片引用与 HTML 单元格中的 img 标签都会交给 IPythonRenderer 渲染器处理，图片路径由 nbconvert/exporters/html.py 的 HTMLExporter.markdown2html 以笔记本目录 resources[metadata][path] 作为基路径传入 nbconvert/filters/markdown_mistune.py 的 IPythonRenderer._src_to_base64；该方法仅使用 os.path.abspath 对拼接后的图片路径做词法规范化并校验其位于笔记本目录之下，未解析符号链接的真实指向，而后续的 os.path.exists 与 open 操作均会跟随符号链接打开文件；未授权远程攻击者将笔记本目录中的图片文件替换为指向目录外敏感文件的符号链接，并让对该目录具备读取权限的目标用户执行一次 HTML 导出，便可使目录包含校验失效，转换用户可读的任意文件内容以 base64 形式内嵌进导出的 HTML，造成任意文件读取，导出结果在分享或发布时把敏感文件内容带出目标环境。\n修复版本中通过在读取文件前对图片路径执行符号链接真实路径解析并对解析结果重新校验目录包含关系的方式拦截越界图片引用；截至 2026-12-07 上游尚未发布包含该修正的正式版本，最新版 7.17.2 与 main 分支仍存在上述缺陷，过渡阶段建议保持 embed_images 默认关闭并在转换前清理笔记本目录内的符号链接，以阻断符号链接图片绕过目录包含校验读取任意文件的利用链路。",
+    "effects": [
+      {
+        "comp_name": "nbconvert",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[7.17.1,7.17.2]",
+            "min_fixed_version": "",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "在文件访问前对链接解析不恰当（链接跟随）",
+    "kind_en": "Improper Link Resolution Before File Access ('Link Following')",
+    "last_modified_time": "2026-12-07",
+    "level": "High",
+    "mps_id": "MPS-1k4o-p6fj",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-07",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-1k4o-p6fj",
+        "name": "https://www.oscs1024.com/hd/MPS-1k4o-p6fj"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145830",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145830"
+      },
+      {
+        "url": "https://github.com/jupyter/nbconvert/blob/v7.17.2/nbconvert/filters/markdown_mistune.py#L433-L449",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jupyter/nbconvert/security/advisories/GHSA-7jqv-fw35-gmx9",
+        "name": "GitHub Security Advisory (GHSA-7jqv-fw35-gmx9)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/jupyter-nbconvert-7.17.1-through-7.17.2-arbitrary-file-read-via-embed-images-symlink-bypass",
+        "name": "VulnCheck Advisory: Jupyter nbconvert 7.17.1 through 7.17.2 Arbitrary File Read via embed_images Symlink Bypass"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "Jupyter nbconvert 任意文件读取漏洞"
+  },
+  "first_saved_at": "2026-12-06T22:34:53+00:00"
+}

@@ -1,0 +1,197 @@
+{
+  "saved_at": "2026-12-06T22:34:55+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-grxv-jc92",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145822",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.5
+        }
+      ]
+    },
+    "cvss_score": 8.5,
+    "cvss_vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-78",
+    "description": "Red Star OS（红星操作系统）是朝鲜计算机中心（Korea Computer Center）开发的闭源桌面操作系统，基于 Fedora/RHEL 深度定制，配发于朝鲜政府机构并内置文件完整性监控、内容水印、USB 追踪等监控组件；/usr/bin/imagemount 是该系统自带的磁盘镜像挂载命令行工具。\n受影响版本中，系统 /etc/sudoers 预置 ALL ALL=NOPASSWD: /usr/bin/imagemount 条目，任意本地普通用户账户可免密以 root 身份运行该工具；本地普通用户攻击者通过 sudo 运行 imagemount 并经 -d 选项传入含分号等 shell 元字符的目录值后，imagemount 的 main 函数（0x8049230）将该目录参数 argv[4] 未经任何过滤复制进 520 字节 IPC 缓冲区偏移 264 处，缓冲区经授权框架（/etc/authorization 中 redstar.app.imagemount 条目加载插件 libImgSecurity.so）传递至 sub_580 函数，该函数用 sprintf 按 /usr/bin/imgmountapp %s \"%s\" %s 拼接命令，文件名带双引号而目录字段未加引号亦未转义，拼接结果交由 popen 以 root 权限执行，目录字段中的分号被解释为命令分隔符，攻击者借此以 root 身份复制 bash 并设置 SUID 位，获取 root shell 完全控制系统。\n修复版本中通过官方补丁消除该风险的途径暂不存在，截至 2026-12-07 朝鲜计算机中心（Korea Computer Center）未发布任何修复版本、安全公告或公开修复提交，Red Star OS 作为闭源系统亦无公开代码仓库可供核对；在官方修复发布前，可通过从 /etc/sudoers 移除 ALL ALL=NOPASSWD: /usr/bin/imagemount 免密授权条目、限制可登录本地账户范围并审计 imagemount 调用记录进行缓解，阻断本地普通用户经免密 sudo 入口向 popen 注入 root 命令的利用链路。",
+    "effects": [
+      {
+        "comp_name": "red star os",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,3.0]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "高",
+    "fix_suggestion": "建议修复",
+    "kind": "OS命令注入",
+    "kind_en": "操作系统命令中使用的特殊元素的不正确中和（“操作系统命令注入”）",
+    "last_modified_time": "2026-12-07",
+    "level": "High",
+    "mps_id": "MPS-grxv-jc92",
+    "poc": true,
+    "poc_url": [],
+    "published_time": "2026-12-07",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-grxv-jc92",
+        "name": "https://www.oscs1024.com/hd/MPS-grxv-jc92"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145822",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145822"
+      },
+      {
+        "url": "https://dreadsec.co/p/exploiting-the-fuck-out-of-north-korea-s-redstar-os.html",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/red-star-os-3.0-os-command-injection-via-imagemount-privilege-escalation",
+        "name": "VulnCheck Advisory: Red Star OS 3.0 OS Command Injection via imagemount Privilege Escalation"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "poc",
+      "应用软件"
+    ],
+    "title": "Red Star OS imagemount 本地提权漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145822",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.5
+        }
+      ]
+    },
+    "cvss_score": 8.5,
+    "cvss_vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-78",
+    "description": "Red Star OS（红星操作系统）是朝鲜计算机中心（Korea Computer Center）开发的闭源桌面操作系统，基于 Fedora/RHEL 深度定制，配发于朝鲜政府机构并内置文件完整性监控、内容水印、USB 追踪等监控组件；/usr/bin/imagemount 是该系统自带的磁盘镜像挂载命令行工具。\n受影响版本中，系统 /etc/sudoers 预置 ALL ALL=NOPASSWD: /usr/bin/imagemount 条目，任意本地普通用户账户可免密以 root 身份运行该工具；本地普通用户攻击者通过 sudo 运行 imagemount 并经 -d 选项传入含分号等 shell 元字符的目录值后，imagemount 的 main 函数（0x8049230）将该目录参数 argv[4] 未经任何过滤复制进 520 字节 IPC 缓冲区偏移 264 处，缓冲区经授权框架（/etc/authorization 中 redstar.app.imagemount 条目加载插件 libImgSecurity.so）传递至 sub_580 函数，该函数用 sprintf 按 /usr/bin/imgmountapp %s \"%s\" %s 拼接命令，文件名带双引号而目录字段未加引号亦未转义，拼接结果交由 popen 以 root 权限执行，目录字段中的分号被解释为命令分隔符，攻击者借此以 root 身份复制 bash 并设置 SUID 位，获取 root shell 完全控制系统。\n修复版本中通过官方补丁消除该风险的途径暂不存在，截至 2026-12-07 朝鲜计算机中心（Korea Computer Center）未发布任何修复版本、安全公告或公开修复提交，Red Star OS 作为闭源系统亦无公开代码仓库可供核对；在官方修复发布前，可通过从 /etc/sudoers 移除 ALL ALL=NOPASSWD: /usr/bin/imagemount 免密授权条目、限制可登录本地账户范围并审计 imagemount 调用记录进行缓解，阻断本地普通用户经免密 sudo 入口向 popen 注入 root 命令的利用链路。",
+    "effects": [
+      {
+        "comp_name": "red star os",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,3.0]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "高",
+    "fix_suggestion": "Recommend",
+    "kind": "OS命令注入",
+    "kind_en": "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+    "last_modified_time": "2026-12-07",
+    "level": "High",
+    "mps_id": "MPS-grxv-jc92",
+    "poc": true,
+    "poc_url": [],
+    "published_time": "2026-12-07",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-grxv-jc92",
+        "name": "https://www.oscs1024.com/hd/MPS-grxv-jc92"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145822",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145822"
+      },
+      {
+        "url": "https://dreadsec.co/p/exploiting-the-fuck-out-of-north-korea-s-redstar-os.html",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/red-star-os-3.0-os-command-injection-via-imagemount-privilege-escalation",
+        "name": "VulnCheck Advisory: Red Star OS 3.0 OS Command Injection via imagemount Privilege Escalation"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "poc",
+      "应用软件"
+    ],
+    "title": "Red Star OS imagemount 本地提权漏洞"
+  },
+  "first_saved_at": "2026-12-06T22:34:55+00:00"
+}

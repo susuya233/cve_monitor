@@ -1,0 +1,187 @@
+{
+  "saved_at": "2026-12-06T22:34:51+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-qdst-yaim",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145829",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 7.4
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ]
+    },
+    "cvss_score": 9.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-346",
+    "description": "Edgeless Systems Contrast 是 Edgeless Systems 公司源码公开（BUSL-1.1 许可）的 Kubernetes 机密容器编排工具，基于 Kata Containers 在 AMD SEV-SNP、Intel TDX 等可信执行环境（TEE）的机密微虚机中运行未经修改的容器，通过 Coordinator、manifest 与远程证明将基础设施层排除在信任基之外；其组件与工作负载间的 gRPC 连接默认采用内置证明 TLS（attested TLS，下称 aTLS），把硬件远程证明绑定到 TLS 身份上。\n受影响版本中，aTLS 在握手内交换一次性 nonce（连接发起方经 ALPN 或 SNI 传递，服务端经 CertificateRequest 的 AcceptableCAs 传递），对端证书扩展内嵌硬件签名的证明文档；internal/atls/reportdata 包的 Construct 函数按 SHA512(公钥与 nonce 拼接) 生成证明报告数据，internal/atls/atls.go 的 getCertificate 用该值向 TEE 申请证明、verifyEmbeddedReport 按同一公式重算期望值后交由 validator 比对，证明证据既不覆盖 TLS 握手转录也未与会话唯一绑定；未授权远程攻击者在通过侧信道攻击或其他 TEE 漏洞提取 enclave 的 TLS 私钥后，可以让先前会话的证明证据在新握手中复用或转发（研究者已用形式化工具证明该类中继场景），向依赖方冒充已通过远程证明的可信 Coordinator 或工作负载，导致证明信道的机密性与完整性被破坏。\n修复版本中通过将证明证据与 TLS 握手上下文绑定、使同一份证据无法在新握手中通过的构造与校验改动，才能阻断证明证据跨会话复用的利用链路；截至 2026-12-07，上游尚未发布包含此类修复的版本，最新正式版 v1.28.1（2026-12-04 发布）与 main 分支源码中的 Construct 仍按公钥与 nonce 拼接构造证明数据，官方公告未提供修复版本，过渡期可参照上游先例配置 AllowedChipIDs/AllowedPIIDs 机器标识钉选并加强 TEE 侧信道防护，但上述措施只能缩小攻击面，无法替代握手绑定修复。",
+    "effects": [
+      {
+        "comp_name": "github.com/edgelesssys/contrast",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[0,1.28.1]",
+            "min_fixed_version": "",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "源验证错误",
+    "kind_en": "来源验证错误",
+    "last_modified_time": "2026-12-07",
+    "level": "Critical",
+    "mps_id": "MPS-qdst-yaim",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-07",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-qdst-yaim",
+        "name": "https://www.oscs1024.com/hd/MPS-qdst-yaim"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145829",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145829"
+      },
+      {
+        "url": "https://github.com/edgelesssys/contrast/blob/2e8d73ca82532ff2f9bf5ce812cb51d89a4a2501/internal/atls/reportdata/reportdata.go#L8-L10",
+        "name": ""
+      },
+      {
+        "url": "https://www.researchgate.net/publication/417343302_EarlyAttestationTschuss_EAT",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/CCC-Attestation/attested-tls-poc/pull/58",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/contrast-through-1.28.1-attestation-evidence-not-bound-to-tls-handshake",
+        "name": "VulnCheck Advisory: Contrast through 1.28.1 Attestation Evidence Not Bound to TLS Handshake"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Contrast aTLS 工作负载身份冒充漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145829",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 7.4
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ]
+    },
+    "cvss_score": 9.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-346",
+    "description": "Edgeless Systems Contrast 是 Edgeless Systems 公司源码公开（BUSL-1.1 许可）的 Kubernetes 机密容器编排工具，基于 Kata Containers 在 AMD SEV-SNP、Intel TDX 等可信执行环境（TEE）的机密微虚机中运行未经修改的容器，通过 Coordinator、manifest 与远程证明将基础设施层排除在信任基之外；其组件与工作负载间的 gRPC 连接默认采用内置证明 TLS（attested TLS，下称 aTLS），把硬件远程证明绑定到 TLS 身份上。\n受影响版本中，aTLS 在握手内交换一次性 nonce（连接发起方经 ALPN 或 SNI 传递，服务端经 CertificateRequest 的 AcceptableCAs 传递），对端证书扩展内嵌硬件签名的证明文档；internal/atls/reportdata 包的 Construct 函数按 SHA512(公钥与 nonce 拼接) 生成证明报告数据，internal/atls/atls.go 的 getCertificate 用该值向 TEE 申请证明、verifyEmbeddedReport 按同一公式重算期望值后交由 validator 比对，证明证据既不覆盖 TLS 握手转录也未与会话唯一绑定；未授权远程攻击者在通过侧信道攻击或其他 TEE 漏洞提取 enclave 的 TLS 私钥后，可以让先前会话的证明证据在新握手中复用或转发（研究者已用形式化工具证明该类中继场景），向依赖方冒充已通过远程证明的可信 Coordinator 或工作负载，导致证明信道的机密性与完整性被破坏。\n修复版本中通过将证明证据与 TLS 握手上下文绑定、使同一份证据无法在新握手中通过的构造与校验改动，才能阻断证明证据跨会话复用的利用链路；截至 2026-12-07，上游尚未发布包含此类修复的版本，最新正式版 v1.28.1（2026-12-04 发布）与 main 分支源码中的 Construct 仍按公钥与 nonce 拼接构造证明数据，官方公告未提供修复版本，过渡期可参照上游先例配置 AllowedChipIDs/AllowedPIIDs 机器标识钉选并加强 TEE 侧信道防护，但上述措施只能缩小攻击面，无法替代握手绑定修复。",
+    "effects": [
+      {
+        "comp_name": "github.com/edgelesssys/contrast",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[0,1.28.1]",
+            "min_fixed_version": "",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "源验证错误",
+    "kind_en": "Origin Validation Error",
+    "last_modified_time": "2026-12-07",
+    "level": "Critical",
+    "mps_id": "MPS-qdst-yaim",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-07",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-qdst-yaim",
+        "name": "https://www.oscs1024.com/hd/MPS-qdst-yaim"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145829",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145829"
+      },
+      {
+        "url": "https://github.com/edgelesssys/contrast/blob/2e8d73ca82532ff2f9bf5ce812cb51d89a4a2501/internal/atls/reportdata/reportdata.go#L8-L10",
+        "name": ""
+      },
+      {
+        "url": "https://www.researchgate.net/publication/417343302_EarlyAttestationTschuss_EAT",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/CCC-Attestation/attested-tls-poc/pull/58",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/contrast-through-1.28.1-attestation-evidence-not-bound-to-tls-handshake",
+        "name": "VulnCheck Advisory: Contrast through 1.28.1 Attestation Evidence Not Bound to TLS Handshake"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Contrast aTLS 工作负载身份冒充漏洞"
+  },
+  "first_saved_at": "2026-12-06T22:34:51+00:00"
+}

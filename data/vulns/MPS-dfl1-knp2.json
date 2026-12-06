@@ -1,0 +1,203 @@
+{
+  "saved_at": "2026-12-06T22:34:50+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-dfl1-knp2",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145831",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-22",
+    "description": "Tbed（Hellohao 图床）是 Hello-hao 团队开源的 Java 图床与云存储系统，GitHub 仓库 Hello-hao/Tbed（约 1451 stars、236 forks），基于 Spring Boot 构建，提供图片上传、外链展示、本地存储及多家对象存储后端适配，主要面向个人与中小站点的自建部署。\n受影响版本中，未授权远程攻击者向 POST /upload 提交 multipart 请求，在文件名中携带 ../ 路径遍历序列，并附带值为站点前端域名（HELLOHAO_WEB_HOST，默认 http://127.0.0.1:8080）MD5 的 usersOrigin 请求头；IndexController.upimg 在执行任何上传权限校验之前先调用 SetFiles.changeFile_new，该方法直接使用 multipartFile.getOriginalFilename() 返回的客户端文件名拼接临时上传路径（System.getProperty(\"java.io.tmpdir\") + \"hellohao_tmp_upload\" + File.separator + fileName），缺少任何路径规范化校验，../ 序列被 java.io.File 解析到临时目录之外，FileUtils.copyInputStreamToFile 先将请求体内容覆盖写入该路径；随后 UploadServicel.uploadForLoc 在游客上传被禁用、IP 黑名单、空间不足、文件类型不符等全部结果分支中都对同一遍历路径执行 file.delete()，攻击者以应用进程权限覆盖并静默删除服务器上任意可写文件，导致配置文件、业务数据与程序文件被破坏、应用不可用，且删除动作不会向前端返回任何成功标识；此外 /client/upload 别名路径在 SubjectFilter 中被排除在前端域名校验之外，连 usersOrigin 请求头也无需携带。\n修复版本中通过在 SetFiles.changeFile_new 改用系统生成的随机临时文件名、仅将客户端文件名保留为元数据，并在写入与删除前校验 file.getCanonicalPath() 必须位于临时上传目录的规范路径之下，阻断 ../ 序列逃逸临时目录，切断路径遍历覆盖与删除任意文件的利用链路；截至 2026-12-07 上游尚未发布任何修复版本，最新正式版仍为 20240319（2024-03-19 发布），master 分支源码（HEAD f157a90a74fde483d59f7eb2654bb48e79ff5eda，2026-11-26 推送）仍保留缺陷实现，官方也未发布安全公告，部署方需自行按上述思路修复或采取缓解措施。",
+    "effects": [
+      {
+        "comp_name": "tbed",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[20240319,20240319]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "路径遍历",
+    "kind_en": "对受限制目录的路径名的不正确限制（“路径遍历”）",
+    "last_modified_time": "2026-12-07",
+    "level": "High",
+    "mps_id": "MPS-dfl1-knp2",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-07",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-dfl1-knp2",
+        "name": "https://www.oscs1024.com/hd/MPS-dfl1-knp2"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145831",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145831"
+      },
+      {
+        "url": "https://github.com/carfeii/oss/blob/main/Tbed.md",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/Hello-hao/Tbed/blob/f157a90a74fde483d59f7eb2654bb48e79ff5eda/src/main/java/cn/hellohao/utils/SetFiles.java#L54-L67",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/tbed-through-20240319-path-traversal-file-deletion-via-upload-filename",
+        "name": "VulnCheck Advisory: Tbed through 20240319 Path Traversal File Deletion via Upload Filename"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Tbed 任意文件删除漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145831",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-22",
+    "description": "Tbed（Hellohao 图床）是 Hello-hao 团队开源的 Java 图床与云存储系统，GitHub 仓库 Hello-hao/Tbed（约 1451 stars、236 forks），基于 Spring Boot 构建，提供图片上传、外链展示、本地存储及多家对象存储后端适配，主要面向个人与中小站点的自建部署。\n受影响版本中，未授权远程攻击者向 POST /upload 提交 multipart 请求，在文件名中携带 ../ 路径遍历序列，并附带值为站点前端域名（HELLOHAO_WEB_HOST，默认 http://127.0.0.1:8080）MD5 的 usersOrigin 请求头；IndexController.upimg 在执行任何上传权限校验之前先调用 SetFiles.changeFile_new，该方法直接使用 multipartFile.getOriginalFilename() 返回的客户端文件名拼接临时上传路径（System.getProperty(\"java.io.tmpdir\") + \"hellohao_tmp_upload\" + File.separator + fileName），缺少任何路径规范化校验，../ 序列被 java.io.File 解析到临时目录之外，FileUtils.copyInputStreamToFile 先将请求体内容覆盖写入该路径；随后 UploadServicel.uploadForLoc 在游客上传被禁用、IP 黑名单、空间不足、文件类型不符等全部结果分支中都对同一遍历路径执行 file.delete()，攻击者以应用进程权限覆盖并静默删除服务器上任意可写文件，导致配置文件、业务数据与程序文件被破坏、应用不可用，且删除动作不会向前端返回任何成功标识；此外 /client/upload 别名路径在 SubjectFilter 中被排除在前端域名校验之外，连 usersOrigin 请求头也无需携带。\n修复版本中通过在 SetFiles.changeFile_new 改用系统生成的随机临时文件名、仅将客户端文件名保留为元数据，并在写入与删除前校验 file.getCanonicalPath() 必须位于临时上传目录的规范路径之下，阻断 ../ 序列逃逸临时目录，切断路径遍历覆盖与删除任意文件的利用链路；截至 2026-12-07 上游尚未发布任何修复版本，最新正式版仍为 20240319（2024-03-19 发布），master 分支源码（HEAD f157a90a74fde483d59f7eb2654bb48e79ff5eda，2026-11-26 推送）仍保留缺陷实现，官方也未发布安全公告，部署方需自行按上述思路修复或采取缓解措施。",
+    "effects": [
+      {
+        "comp_name": "tbed",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[20240319,20240319]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "路径遍历",
+    "kind_en": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+    "last_modified_time": "2026-12-07",
+    "level": "High",
+    "mps_id": "MPS-dfl1-knp2",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-07",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-dfl1-knp2",
+        "name": "https://www.oscs1024.com/hd/MPS-dfl1-knp2"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145831",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145831"
+      },
+      {
+        "url": "https://github.com/carfeii/oss/blob/main/Tbed.md",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/Hello-hao/Tbed/blob/f157a90a74fde483d59f7eb2654bb48e79ff5eda/src/main/java/cn/hellohao/utils/SetFiles.java#L54-L67",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/tbed-through-20240319-path-traversal-file-deletion-via-upload-filename",
+        "name": "VulnCheck Advisory: Tbed through 20240319 Path Traversal File Deletion via Upload Filename"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Tbed 任意文件删除漏洞"
+  },
+  "first_saved_at": "2026-12-06T22:34:50+00:00"
+}

@@ -1,0 +1,193 @@
+{
+  "saved_at": "2026-12-06T22:34:56+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-8l7y-2wu1",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145825",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-1392",
+    "description": "Memphis 是 Memphis.dev（现并入 Superstream 团队）开源的消息与事件流平台，提供 Web 管理界面、REST 管理接口与多语言 SDK，常通过 Docker Compose 或 Kubernetes Helm 部署，官方已在项目 README 中声明停止维护。\n受影响版本中，conf/config.go 的 GetConfig 函数在配置文件与环境变量均未提供 ROOT_PASSWORD 时将其回退为固定口令 memphis，服务首次启动时 server/memphis_cloud.go 的 CreateRootUserOnFirstSystemLoad 函数以该口令生成 root 账号的 bcrypt 哈希写入用户表，而 middlewares/auth.go 将 /api/usermgmt/login 列入免认证路由；未授权远程攻击者只需向管理接口提交 POST /api/usermgmt/login 请求，携带用户名 root 与默认口令 memphis，通过 authenticateUser 函数的 bcrypt 口令比对后即获得 root 权限的 JWT 会话，进而控制用户、租户、站点与消息代理数据；官方 Docker Compose 编排文件亦将 ROOT_PASSWORD 显式设为 memphis 并默认发布 9000 管理端口，未修改口令的默认部署与未设置该配置的部署同样处于暴露状态。\n修复版本中通过在 GetConfig 配置初始化环节移除 ROOT_PASSWORD 为空时回退固定口令 memphis 的默认值逻辑，改为在缺失显式强口令时拒绝启动，切断攻击者以已知默认口令登录 root 账号的利用链路；由于上游已停止官方维护且截至 2026-12-07 未发布任何修复版本，受影响部署需在配置中显式设置强随机 ROOT_PASSWORD、轮换历史默认口令并限制管理端口 9000 的可达范围，阻断默认口令登录的利用链路。",
+    "effects": [
+      {
+        "comp_name": "memphis",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.0.0,1.4.4]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "",
+    "kind_en": "",
+    "last_modified_time": "2026-12-07",
+    "level": "Critical",
+    "mps_id": "MPS-8l7y-2wu1",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-07",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-8l7y-2wu1",
+        "name": "https://www.oscs1024.com/hd/MPS-8l7y-2wu1"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145825",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145825"
+      },
+      {
+        "url": "https://github.com/superstreamlabs/memphis/blob/v1.4.4/conf/config.go#L81-L83",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/superstreamlabs/memphis/blob/v1.4.4/server/memphis_cloud.go#L160-L168",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/superstreamlabs/memphis/issues/335",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/memphisdev/memphis-docker",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/memphis-through-1.4.4-default-root-password-authentication-bypass",
+        "name": "VulnCheck Advisory: Memphis through 1.4.4 Default Root Password Authentication Bypass"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Memphis 管理端默认口令未授权登录漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145825",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-1392",
+    "description": "Memphis 是 Memphis.dev（现并入 Superstream 团队）开源的消息与事件流平台，提供 Web 管理界面、REST 管理接口与多语言 SDK，常通过 Docker Compose 或 Kubernetes Helm 部署，官方已在项目 README 中声明停止维护。\n受影响版本中，conf/config.go 的 GetConfig 函数在配置文件与环境变量均未提供 ROOT_PASSWORD 时将其回退为固定口令 memphis，服务首次启动时 server/memphis_cloud.go 的 CreateRootUserOnFirstSystemLoad 函数以该口令生成 root 账号的 bcrypt 哈希写入用户表，而 middlewares/auth.go 将 /api/usermgmt/login 列入免认证路由；未授权远程攻击者只需向管理接口提交 POST /api/usermgmt/login 请求，携带用户名 root 与默认口令 memphis，通过 authenticateUser 函数的 bcrypt 口令比对后即获得 root 权限的 JWT 会话，进而控制用户、租户、站点与消息代理数据；官方 Docker Compose 编排文件亦将 ROOT_PASSWORD 显式设为 memphis 并默认发布 9000 管理端口，未修改口令的默认部署与未设置该配置的部署同样处于暴露状态。\n修复版本中通过在 GetConfig 配置初始化环节移除 ROOT_PASSWORD 为空时回退固定口令 memphis 的默认值逻辑，改为在缺失显式强口令时拒绝启动，切断攻击者以已知默认口令登录 root 账号的利用链路；由于上游已停止官方维护且截至 2026-12-07 未发布任何修复版本，受影响部署需在配置中显式设置强随机 ROOT_PASSWORD、轮换历史默认口令并限制管理端口 9000 的可达范围，阻断默认口令登录的利用链路。",
+    "effects": [
+      {
+        "comp_name": "memphis",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.0.0,1.4.4]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "",
+    "kind_en": "",
+    "last_modified_time": "2026-12-07",
+    "level": "Critical",
+    "mps_id": "MPS-8l7y-2wu1",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-07",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-8l7y-2wu1",
+        "name": "https://www.oscs1024.com/hd/MPS-8l7y-2wu1"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145825",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-145825"
+      },
+      {
+        "url": "https://github.com/superstreamlabs/memphis/blob/v1.4.4/conf/config.go#L81-L83",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/superstreamlabs/memphis/blob/v1.4.4/server/memphis_cloud.go#L160-L168",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/superstreamlabs/memphis/issues/335",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/memphisdev/memphis-docker",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/memphis-through-1.4.4-default-root-password-authentication-bypass",
+        "name": "VulnCheck Advisory: Memphis through 1.4.4 Default Root Password Authentication Bypass"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Memphis 管理端默认口令未授权登录漏洞"
+  },
+  "first_saved_at": "2026-12-06T22:34:56+00:00"
+}
