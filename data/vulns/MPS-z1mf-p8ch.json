@@ -1,0 +1,197 @@
+{
+  "saved_at": "2026-12-08T03:56:23+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-z1mf-p8ch",
+  "detail": {
+    "analysis_status": 3,
+    "articles": [
+      {
+        "content": "- 攻击者通过向受信任的数据序列化过程中添加恶意数据，从而在序列化和反序列化过程中执行恶意代码的攻击漏洞。这种漏洞通常存在于使用序列化 (serialization) 机制存储和传输数据的程序中。\n",
+        "title": "什么是反序列化"
+      },
+      {
+        "content": "- 注入攻击：攻击者通过在序列化过程中注入恶意数据，将恶意代码注入到程序中，从而实现代码执行的目的。\n- 反射攻击：攻击者使用反射机制，在序列化过程中动态生成恶意数据，并将恶意代码注入到程序中，从而实现代码执行的目的。\n- 缓冲区溢出攻击：攻击者通过在序列化过程中向缓冲区输入恶意数据，导致缓冲区溢出，从而破坏程序的内存管理，实现代码执行的目的。\n- 格式字符串攻击：攻击者通过在序列化过程中输入恶意数据，导致程序使用错误的格式字符串，从而实现代码执行的目的。\n- 数据流攻击：攻击者通过在序列化过程中注入恶意数据，将恶意代码作为一个数据流传递给程序，从而实现代码执行的目的。\n",
+        "title": "反序列化常见的攻击方式"
+      },
+      {
+        "content": "- 不信任输入数据：程序应该严格检查输入数据的有效性，并避免使用不受信任的数据。\n- 使用安全的序列化机制：程序应该使用安全的序列化机制，如 JSON 或 XML 序列化，而不是第三方序列化库。\n- 最小特权原则：程序应该限制对受信任数据的处理权限，并避免在运行时修改数据。\n- 代码审查和漏洞扫描：程序应该进行代码审查和漏洞扫描，以发现和修复潜在的安全漏洞。\n",
+        "title": "如何预防反序列化"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-126195",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security-advisories@github.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8
+        },
+        {
+          "source": "murphysec",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8
+        }
+      ]
+    },
+    "cvss_score": 8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-502",
+    "description": "Ray 是开源分布式计算与人工智能框架，广泛用于大模型训练、模型推理服务以及大规模分布式数据处理（Ray Data）。\n受影响版本中，对外读取接口 python/ray/data/read_api.py 的 read_numpy() 函数在构造 NumPy 数据源类 NumpyDatasource 时将关键字参数 numpy_load_args 透传至内部读取方法 NumpyDatasource._read_stream()，而该方法在调用 NumPy 加载函数 np.load(buf, allow_pickle=True, self.numpy_load_args) 时将反序列化开关参数 allow_pickle 硬编码为 True 且置于动态关键字参数之前，导致调用方无法通过公开接口传入 allow_pickle=False 恢复安全默认行为（传入该参数会直接触发 TypeError 异常）；具备共享文件系统、多租户对象存储桶或上游 ETL 数据产生物写入权限的普通用户攻击者可投递包含恶意 Python pickle 反序列化载荷的对象类型 .npy 文件，当目标 Ray Data 管道经由 read_numpy() 读取该文件时，恶意代码将在执行 ReadTask 的 Ray Worker 或 Driver 进程内直接运行，可导致远程代码执行并窃取进程文件系统、环境变量、云凭证及在途数据集内容，且网络隔离与 Ray 集群令牌认证均无法阻断该攻击路径。\n修复版本中通过在公开接口 read_numpy() 与数据源类 NumpyDatasource.__init__() 中新增默认值为 False 的显式参数 allow_pickle，在初始化阶段过滤并告警忽略 numpy_load_args 中传入的同名键以消除关键字冲突，并在 NumpyDatasource._read_stream() 中改为传递 allow_pickle=self.allow_pickle，默认拒绝反序列化对象类型 .npy 文件中的 pickle 数据流，从而彻底阻断经由恶意 .npy 文件触发任意代码执行的利用链路。",
+    "effects": [
+      {
+        "comp_name": "ray",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[1.8.0,2.57.0)",
+            "min_fixed_version": "2.57.0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "反序列化",
+    "kind_en": "不可信数据的反序列化",
+    "last_modified_time": "2026-12-08",
+    "level": "High",
+    "mps_id": "MPS-z1mf-p8ch",
+    "poc": true,
+    "poc_url": [],
+    "published_time": "2026-12-08",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-z1mf-p8ch",
+        "name": "https://www.oscs1024.com/hd/MPS-z1mf-p8ch"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126195",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-126195"
+      },
+      {
+        "url": "https://github.com/ray-project/ray/security/advisories/GHSA-3pfc-79r8-p8r7",
+        "name": "https://github.com/ray-project/ray/security/advisories/GHSA-3pfc-79r8-p8r7"
+      },
+      {
+        "url": "https://github.com/ray-project/ray/commit/82b9e44af1bb2e104da499ec8866d53540a0d637",
+        "name": "https://github.com/ray-project/ray/commit/82b9e44af1bb2e104da499ec8866d53540a0d637"
+      }
+    ],
+    "scope_influence": "广",
+    "tags": [
+      "AI",
+      "python",
+      "开源",
+      "终端软件"
+    ],
+    "title": "Ray Data read_numpy 远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 3,
+    "articles": [
+      {
+        "content": "- 攻击者通过向受信任的数据序列化过程中添加恶意数据，从而在序列化和反序列化过程中执行恶意代码的攻击漏洞。这种漏洞通常存在于使用序列化 (serialization) 机制存储和传输数据的程序中。\n",
+        "title": "什么是反序列化"
+      },
+      {
+        "content": "- 注入攻击：攻击者通过在序列化过程中注入恶意数据，将恶意代码注入到程序中，从而实现代码执行的目的。\n- 反射攻击：攻击者使用反射机制，在序列化过程中动态生成恶意数据，并将恶意代码注入到程序中，从而实现代码执行的目的。\n- 缓冲区溢出攻击：攻击者通过在序列化过程中向缓冲区输入恶意数据，导致缓冲区溢出，从而破坏程序的内存管理，实现代码执行的目的。\n- 格式字符串攻击：攻击者通过在序列化过程中输入恶意数据，导致程序使用错误的格式字符串，从而实现代码执行的目的。\n- 数据流攻击：攻击者通过在序列化过程中注入恶意数据，将恶意代码作为一个数据流传递给程序，从而实现代码执行的目的。\n",
+        "title": "反序列化常见的攻击方式"
+      },
+      {
+        "content": "- 不信任输入数据：程序应该严格检查输入数据的有效性，并避免使用不受信任的数据。\n- 使用安全的序列化机制：程序应该使用安全的序列化机制，如 JSON 或 XML 序列化，而不是第三方序列化库。\n- 最小特权原则：程序应该限制对受信任数据的处理权限，并避免在运行时修改数据。\n- 代码审查和漏洞扫描：程序应该进行代码审查和漏洞扫描，以发现和修复潜在的安全漏洞。\n",
+        "title": "如何预防反序列化"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-126195",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security-advisories@github.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8
+        },
+        {
+          "source": "murphysec",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8
+        }
+      ]
+    },
+    "cvss_score": 8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-502",
+    "description": "Ray 是开源分布式计算与人工智能框架，广泛用于大模型训练、模型推理服务以及大规模分布式数据处理（Ray Data）。\n受影响版本中，对外读取接口 python/ray/data/read_api.py 的 read_numpy() 函数在构造 NumPy 数据源类 NumpyDatasource 时将关键字参数 numpy_load_args 透传至内部读取方法 NumpyDatasource._read_stream()，而该方法在调用 NumPy 加载函数 np.load(buf, allow_pickle=True, self.numpy_load_args) 时将反序列化开关参数 allow_pickle 硬编码为 True 且置于动态关键字参数之前，导致调用方无法通过公开接口传入 allow_pickle=False 恢复安全默认行为（传入该参数会直接触发 TypeError 异常）；具备共享文件系统、多租户对象存储桶或上游 ETL 数据产生物写入权限的普通用户攻击者可投递包含恶意 Python pickle 反序列化载荷的对象类型 .npy 文件，当目标 Ray Data 管道经由 read_numpy() 读取该文件时，恶意代码将在执行 ReadTask 的 Ray Worker 或 Driver 进程内直接运行，可导致远程代码执行并窃取进程文件系统、环境变量、云凭证及在途数据集内容，且网络隔离与 Ray 集群令牌认证均无法阻断该攻击路径。\n修复版本中通过在公开接口 read_numpy() 与数据源类 NumpyDatasource.__init__() 中新增默认值为 False 的显式参数 allow_pickle，在初始化阶段过滤并告警忽略 numpy_load_args 中传入的同名键以消除关键字冲突，并在 NumpyDatasource._read_stream() 中改为传递 allow_pickle=self.allow_pickle，默认拒绝反序列化对象类型 .npy 文件中的 pickle 数据流，从而彻底阻断经由恶意 .npy 文件触发任意代码执行的利用链路。",
+    "effects": [
+      {
+        "comp_name": "ray",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[1.8.0,2.57.0)",
+            "min_fixed_version": "2.57.0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "反序列化",
+    "kind_en": "Deserialization of Untrusted Data",
+    "last_modified_time": "2026-12-08",
+    "level": "High",
+    "mps_id": "MPS-z1mf-p8ch",
+    "poc": true,
+    "poc_url": [],
+    "published_time": "2026-12-08",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-z1mf-p8ch",
+        "name": "https://www.oscs1024.com/hd/MPS-z1mf-p8ch"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126195",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-126195"
+      },
+      {
+        "url": "https://github.com/ray-project/ray/security/advisories/GHSA-3pfc-79r8-p8r7",
+        "name": "https://github.com/ray-project/ray/security/advisories/GHSA-3pfc-79r8-p8r7"
+      },
+      {
+        "url": "https://github.com/ray-project/ray/commit/82b9e44af1bb2e104da499ec8866d53540a0d637",
+        "name": "https://github.com/ray-project/ray/commit/82b9e44af1bb2e104da499ec8866d53540a0d637"
+      }
+    ],
+    "scope_influence": "广",
+    "tags": [
+      "AI",
+      "python",
+      "开源",
+      "终端软件"
+    ],
+    "title": "Ray Data read_numpy 远程代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-08T03:56:23+00:00"
+}
