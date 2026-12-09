@@ -1,0 +1,127 @@
+{
+  "saved_at": "2026-12-09T14:04:45+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-4039-0c7e",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-146709",
+    "cvss": {},
+    "cvss_score": 7.5,
+    "cvss_vector": "",
+    "cwe": "CWE-306",
+    "description": "librelp 是 rsyslog 项目维护的 C 语言 RELP（Reliable Event Logging Protocol）协议库，以开源方式发布，被 rsyslog 的 imrelp 输入模块和 omrelp 输出模块用于可靠传输日志。\n受影响版本中，服务端在 relpTcpAcceptConnReqInitTLS_ossl 中依据 isAnonAuth 的判断把 authmode 设为 None 并调用 SSL_set_verify(SSL_VERIFY_NONE)，relpTcpChkPeerAuth_ossl 在 authmode 为 None 时即使对端没有提供证书也按匿名模式放行，permittedPeers 列表仅在 fingerprint 模式下由 relpTcpChkPeerFingerprint_ossl 比对；GnuTLS 后端在检查方没有自有证书时使用 ANON-DH 匿名参数并跳过白名单校验。未认证远程攻击者只需能够访问启用 TLS、设置 tls.permittedPeer 但未设置 tls.authMode 的 RELP 端口，即可使用任意证书或不带证书完成握手并提交日志，接收端会按可信对端确认并处理这些消息，攻击者还能自选主机名伪造日志来源；在发送端，处于中间人位置的攻击者可被当作配置的服务器接受，读取并吞掉转发的日志流。\n修复版本中通过新增 relpTcpEnforcePermittedPeers 函数，在 relpTcpLstnInitTLS 和 relpTcpConnectTLSInit 的 TLS 初始化入口检查 permittedPeers 非空且 authmode 为 None 的组合：监听端没有自有证书时以 RELP_RET_ERR_TLS_SETUP 拒绝启动，其余情况把 authmode 切换为 fingerprint，使握手阶段按对端证书指纹与白名单逐项比对，切断未认证对端绕过 tls.permittedPeer 白名单提交或接收日志的利用链路。",
+    "effects": [
+      {
+        "comp_name": "librelp",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.1.2,2.0.0)",
+            "min_fixed_version": "2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "关键功能的认证机制缺失",
+    "kind_en": "缺少关键功能的身份验证",
+    "last_modified_time": "2026-12-09",
+    "level": "High",
+    "mps_id": "MPS-4039-0c7e",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-09",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/08/5",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/rsyslog/librelp/security/advisories/GHSA-8pw7-jx9p-rrp7",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/rsyslog/librelp/commit/52f5f8691ebdfc15bca43ee91ffb5353c1046d1b",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "开源"
+    ],
+    "title": "librelp TLS 对端白名单绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-146709",
+    "cvss": {},
+    "cvss_score": 7.5,
+    "cvss_vector": "",
+    "cwe": "CWE-306",
+    "description": "librelp 是 rsyslog 项目维护的 C 语言 RELP（Reliable Event Logging Protocol）协议库，以开源方式发布，被 rsyslog 的 imrelp 输入模块和 omrelp 输出模块用于可靠传输日志。\n受影响版本中，服务端在 relpTcpAcceptConnReqInitTLS_ossl 中依据 isAnonAuth 的判断把 authmode 设为 None 并调用 SSL_set_verify(SSL_VERIFY_NONE)，relpTcpChkPeerAuth_ossl 在 authmode 为 None 时即使对端没有提供证书也按匿名模式放行，permittedPeers 列表仅在 fingerprint 模式下由 relpTcpChkPeerFingerprint_ossl 比对；GnuTLS 后端在检查方没有自有证书时使用 ANON-DH 匿名参数并跳过白名单校验。未认证远程攻击者只需能够访问启用 TLS、设置 tls.permittedPeer 但未设置 tls.authMode 的 RELP 端口，即可使用任意证书或不带证书完成握手并提交日志，接收端会按可信对端确认并处理这些消息，攻击者还能自选主机名伪造日志来源；在发送端，处于中间人位置的攻击者可被当作配置的服务器接受，读取并吞掉转发的日志流。\n修复版本中通过新增 relpTcpEnforcePermittedPeers 函数，在 relpTcpLstnInitTLS 和 relpTcpConnectTLSInit 的 TLS 初始化入口检查 permittedPeers 非空且 authmode 为 None 的组合：监听端没有自有证书时以 RELP_RET_ERR_TLS_SETUP 拒绝启动，其余情况把 authmode 切换为 fingerprint，使握手阶段按对端证书指纹与白名单逐项比对，切断未认证对端绕过 tls.permittedPeer 白名单提交或接收日志的利用链路。",
+    "effects": [
+      {
+        "comp_name": "librelp",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.1.2,2.0.0)",
+            "min_fixed_version": "2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "关键功能的认证机制缺失",
+    "kind_en": "Missing Authentication for Critical Function",
+    "last_modified_time": "2026-12-09",
+    "level": "High",
+    "mps_id": "MPS-4039-0c7e",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-09",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/08/5",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/rsyslog/librelp/security/advisories/GHSA-8pw7-jx9p-rrp7",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/rsyslog/librelp/commit/52f5f8691ebdfc15bca43ee91ffb5353c1046d1b",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "开源"
+    ],
+    "title": "librelp TLS 对端白名单绕过漏洞"
+  },
+  "first_saved_at": "2026-12-09T14:04:45+00:00"
+}
