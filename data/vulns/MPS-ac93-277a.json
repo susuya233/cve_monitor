@@ -1,0 +1,155 @@
+{
+  "saved_at": "2026-12-10T21:48:25+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-ac93-277a",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-126983",
+    "cvss": {},
+    "cvss_score": 8.1,
+    "cvss_vector": "",
+    "cwe": "CWE-323",
+    "description": "Samba 是一个实现 SMB/CIFS 协议与 Active Directory 域控制器的开源套件，作为 Linux 发行版、NAS 设备与企业文件服务器中跨平台文件共享、打印与域服务的基础组件被广泛部署。\n受影响版本中，4.15.0 及以上版本的 SMB 3.1.1 协商默认优先选择 AES-128-GMAC 消息签名算法，libcli/smb/smb2_signing.c 的 smb2_signing_calc_signature() 函数将 SMB2 报文的 MessageId 与标志位写入 12 字节 IV 后经 GHASH 计算签名，而 MessageId 仅在单条连接内保证唯一：同一会话通过多通道绑定到新连接时，绑定用的 SESSION_SETUP 请求与响应仍以原会话签名密钥计算签名，新连接的 MessageId 却重新从低值开始，使相同密钥与 nonce 被用于不同消息；与此同时，Samba 服务器对签名校验失败的 SESSION_SETUP 请求会以请求中指定会话的签名密钥签署错误响应，即使该请求来自不属于目标会话的连接，攻击者可自行指定 MessageId，无需多通道亦可控制 nonce；处于 SMB 客户端与服务器之间网络路径上的未授权中间人攻击者可利用此类 nonce 重用恢复 AES-GMAC 的 GHASH 认证子密钥，进而伪造该会话任意已签名请求与响应，使强制签名保护失效，以会话用户权限读取与篡改文件，还可通过重置次要连接诱发客户端重连制造更多可利用的会话绑定事件。\n修复版本中通过整体移除 AES-128-GMAC 签名算法消除该缺陷：libcli/smb/smb2_signing.c 删除 smb2_signing_gmac() 函数、smb2_signing_calc_signature() 中的 GMAC 分支与 smb2_signing_key_create() 中的 GMAC 密钥派生分支，libcli/smb/util.c 与 lib/param/loadparm.h 将 client smb3 signing algorithms 和 server smb3 signing algorithms 的默认值改为 AES-128-CMAC 与 HMAC-SHA256，不再对外提供或协商 AES-128-GMAC，存量配置中列出的 AES-128-GMAC 被忽略并由 testparm 告警；由于 AES-128-CMAC 与 HMAC-SHA256 的签名计算不依赖 nonce，攻击者无法再从签名中恢复密钥，切断了中间人伪造 SMB 会话签名的利用链路。",
+    "effects": [
+      {
+        "comp_name": "samba",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.15.0,4.25.3)",
+            "min_fixed_version": "4.25.3",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.15.0,4.23.14)",
+            "min_fixed_version": "4.23.14",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.15.0,4.24.10)",
+            "min_fixed_version": "4.24.10",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "在加密中重用Nonce与密钥对",
+    "kind_en": "Reusing a Nonce, Key Pair in Encryption",
+    "last_modified_time": "2026-12-11",
+    "level": "High",
+    "mps_id": "MPS-ac93-277a",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-11",
+    "reference_url_list": [
+      {
+        "url": "https://seclists.org/oss-sec/2026/q4/1079",
+        "name": ""
+      },
+      {
+        "url": "https://www.samba.org/samba/security/CVE-2026-126983.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/samba-team/samba/commit/d2778b87114a7062c29d8b1327645e044aa0fbb2",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Samba SMB3 AES-128-GMAC 会话签名伪造漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-126983",
+    "cvss": {},
+    "cvss_score": 8.1,
+    "cvss_vector": "",
+    "cwe": "CWE-323",
+    "description": "Samba 是一个实现 SMB/CIFS 协议与 Active Directory 域控制器的开源套件，作为 Linux 发行版、NAS 设备与企业文件服务器中跨平台文件共享、打印与域服务的基础组件被广泛部署。\n受影响版本中，4.15.0 及以上版本的 SMB 3.1.1 协商默认优先选择 AES-128-GMAC 消息签名算法，libcli/smb/smb2_signing.c 的 smb2_signing_calc_signature() 函数将 SMB2 报文的 MessageId 与标志位写入 12 字节 IV 后经 GHASH 计算签名，而 MessageId 仅在单条连接内保证唯一：同一会话通过多通道绑定到新连接时，绑定用的 SESSION_SETUP 请求与响应仍以原会话签名密钥计算签名，新连接的 MessageId 却重新从低值开始，使相同密钥与 nonce 被用于不同消息；与此同时，Samba 服务器对签名校验失败的 SESSION_SETUP 请求会以请求中指定会话的签名密钥签署错误响应，即使该请求来自不属于目标会话的连接，攻击者可自行指定 MessageId，无需多通道亦可控制 nonce；处于 SMB 客户端与服务器之间网络路径上的未授权中间人攻击者可利用此类 nonce 重用恢复 AES-GMAC 的 GHASH 认证子密钥，进而伪造该会话任意已签名请求与响应，使强制签名保护失效，以会话用户权限读取与篡改文件，还可通过重置次要连接诱发客户端重连制造更多可利用的会话绑定事件。\n修复版本中通过整体移除 AES-128-GMAC 签名算法消除该缺陷：libcli/smb/smb2_signing.c 删除 smb2_signing_gmac() 函数、smb2_signing_calc_signature() 中的 GMAC 分支与 smb2_signing_key_create() 中的 GMAC 密钥派生分支，libcli/smb/util.c 与 lib/param/loadparm.h 将 client smb3 signing algorithms 和 server smb3 signing algorithms 的默认值改为 AES-128-CMAC 与 HMAC-SHA256，不再对外提供或协商 AES-128-GMAC，存量配置中列出的 AES-128-GMAC 被忽略并由 testparm 告警；由于 AES-128-CMAC 与 HMAC-SHA256 的签名计算不依赖 nonce，攻击者无法再从签名中恢复密钥，切断了中间人伪造 SMB 会话签名的利用链路。",
+    "effects": [
+      {
+        "comp_name": "samba",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.15.0,4.25.3)",
+            "min_fixed_version": "4.25.3",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.15.0,4.23.14)",
+            "min_fixed_version": "4.23.14",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.15.0,4.24.10)",
+            "min_fixed_version": "4.24.10",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "在加密中重用Nonce与密钥对",
+    "kind_en": "Reusing a Nonce, Key Pair in Encryption",
+    "last_modified_time": "2026-12-11",
+    "level": "High",
+    "mps_id": "MPS-ac93-277a",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-11",
+    "reference_url_list": [
+      {
+        "url": "https://seclists.org/oss-sec/2026/q4/1079",
+        "name": ""
+      },
+      {
+        "url": "https://www.samba.org/samba/security/CVE-2026-126983.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/samba-team/samba/commit/d2778b87114a7062c29d8b1327645e044aa0fbb2",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Samba SMB3 AES-128-GMAC 会话签名伪造漏洞"
+  },
+  "first_saved_at": "2026-12-10T21:48:25+00:00"
+}

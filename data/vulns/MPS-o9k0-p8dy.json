@@ -1,0 +1,205 @@
+{
+  "saved_at": "2026-12-10T21:48:28+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-o9k0-p8dy",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-149693",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-1284",
+    "description": "SGLang 是面向大语言模型与多模态模型的高吞吐推理服务框架，采用 Apache-2.0 协议开源，默认通过 HTTP 接口提供 /generate 生成与嵌入服务，并支持用 input_embeds 直接提交预计算嵌入向量作为输入。\n受影响版本中，未授权远程攻击者可以向 POST /generate 提交 input_embeds，服务端在 TokenizerManager._tokenize_one_request 中只校验 radix cache 与投机解码开关，未校验每一行嵌入向量的宽度是否等于模型 hidden_size；这些行随后在 ScheduleBatch.prepare_for_extend 中堆叠为张量，各行宽度不一致时张量构建直接抛出异常，宽度一致但与模型不符时在模型 RMSNorm 处因归一化维度与权重形状不匹配抛出 ValueError；异常向上进入调度器进程的异常处理分支，记录错误后向父进程发送 SIGQUIT，服务进程退出并中断全部在途请求；触发前提是服务以 --disable-radix-cache 启动，畸形行可以是宽度不足的单行，也可以是各行宽度不一致的锯齿状输入。\n修复版本中通过 TokenizerManager._tokenize_one_request 的 input_embeds 分支新增逐行宽度校验，要求每个嵌入行的长度等于 model_config.hidden_size，不满足时抛出 ValueError 并由现有错误处理返回 HTTP 400，使畸形请求在分发到调度器之前被拒绝，切断畸形嵌入行触发调度器异常的利用链路；截至 2026-12-11 该补丁仍停留在未合并的上游 PR #43681 与 #56878，尚无包含修复的正式版本。",
+    "effects": [
+      {
+        "comp_name": "sglang",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.0.0]",
+            "min_fixed_version": "",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "输入中指定数量的验证不当",
+    "kind_en": "输入中指定数量的验证不正确",
+    "last_modified_time": "2026-12-11",
+    "level": "High",
+    "mps_id": "MPS-o9k0-p8dy",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-11",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-o9k0-p8dy",
+        "name": "https://www.oscs1024.com/hd/MPS-o9k0-p8dy"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-149693",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-149693"
+      },
+      {
+        "url": "https://github.com/sgl-project/sglang/pull/43681",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sgl-project/sglang/pull/56878",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/managers/tokenizer_manager.py#L1241-L1249",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/managers/schedule_batch.py#L2573-L2579",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/managers/scheduler.py#L7177-L7182",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/sglang-through-1.0.0-denial-of-service-via-malformed-input-embeds-shape",
+        "name": "VulnCheck Advisory: SGLang through 1.0.0 Denial of Service via Malformed input_embeds Shape"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "SGLang input_embeds 畸形嵌入行拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-149693",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-1284",
+    "description": "SGLang 是面向大语言模型与多模态模型的高吞吐推理服务框架，采用 Apache-2.0 协议开源，默认通过 HTTP 接口提供 /generate 生成与嵌入服务，并支持用 input_embeds 直接提交预计算嵌入向量作为输入。\n受影响版本中，未授权远程攻击者可以向 POST /generate 提交 input_embeds，服务端在 TokenizerManager._tokenize_one_request 中只校验 radix cache 与投机解码开关，未校验每一行嵌入向量的宽度是否等于模型 hidden_size；这些行随后在 ScheduleBatch.prepare_for_extend 中堆叠为张量，各行宽度不一致时张量构建直接抛出异常，宽度一致但与模型不符时在模型 RMSNorm 处因归一化维度与权重形状不匹配抛出 ValueError；异常向上进入调度器进程的异常处理分支，记录错误后向父进程发送 SIGQUIT，服务进程退出并中断全部在途请求；触发前提是服务以 --disable-radix-cache 启动，畸形行可以是宽度不足的单行，也可以是各行宽度不一致的锯齿状输入。\n修复版本中通过 TokenizerManager._tokenize_one_request 的 input_embeds 分支新增逐行宽度校验，要求每个嵌入行的长度等于 model_config.hidden_size，不满足时抛出 ValueError 并由现有错误处理返回 HTTP 400，使畸形请求在分发到调度器之前被拒绝，切断畸形嵌入行触发调度器异常的利用链路；截至 2026-12-11 该补丁仍停留在未合并的上游 PR #43681 与 #56878，尚无包含修复的正式版本。",
+    "effects": [
+      {
+        "comp_name": "sglang",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.0.0]",
+            "min_fixed_version": "",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "输入中指定数量的验证不当",
+    "kind_en": "Improper Validation of Specified Quantity in Input",
+    "last_modified_time": "2026-12-11",
+    "level": "High",
+    "mps_id": "MPS-o9k0-p8dy",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-11",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-o9k0-p8dy",
+        "name": "https://www.oscs1024.com/hd/MPS-o9k0-p8dy"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-149693",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-149693"
+      },
+      {
+        "url": "https://github.com/sgl-project/sglang/pull/43681",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sgl-project/sglang/pull/56878",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/managers/tokenizer_manager.py#L1241-L1249",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/managers/schedule_batch.py#L2573-L2579",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/managers/scheduler.py#L7177-L7182",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/sglang-through-1.0.0-denial-of-service-via-malformed-input-embeds-shape",
+        "name": "VulnCheck Advisory: SGLang through 1.0.0 Denial of Service via Malformed input_embeds Shape"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "SGLang input_embeds 畸形嵌入行拒绝服务漏洞"
+  },
+  "first_saved_at": "2026-12-10T21:48:28+00:00"
+}
