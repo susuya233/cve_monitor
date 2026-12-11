@@ -1,0 +1,195 @@
+{
+  "saved_at": "2026-12-11T11:20:03+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-pxwf-2507",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序在处理用户输入时的不完善或缺乏验证机制，所以攻击者能够通过向应用程序发送恶意输入，利用应用程序对输入数据的错误处理方式来注入自己的恶意代码。这些恶意代码会被应用程序误认为是合法的指令或数据，并在执行过程中被执行。",
+        "title": "什么是代码注入"
+      },
+      {
+        "content": "应用程序使用可执行动态代码的函数来执行用户可控的参数，当应用程序对于用户输入过滤不完全时，攻击者可以注入恶意代码并控制代码执行流程。",
+        "title": "代码注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对所有用户输入进行验证和过滤，确保只接受预期的有效输入。这包括对输入数据进行输入长度验证、类型检查和格式验证等。\r\n- 使用参数化查询或预编译语句：对于数据库查询操作，应该使用参数化查询或预编译语句，确保输入数据不会被误认为是执行代码。\r\n- 最小特权原则：应用程序在执行操作系统命令或动态代码时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。\r\n- 安全编码实践：开发人员应该采用安全编码实践，包括避免使用eval函数、避免拼接用户输入的字符串作为代码执行等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止代码注入攻击。",
+        "title": "如何预防代码注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150085",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "twcert@cert.org.tw",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "twcert@cert.org.tw",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-94",
+    "description": "XOOPS Tad Assignment（tad_assignment）是台南市政府教育局资讯中心为 XOOPS 内容管理系统开发的作业上传展示模块，使用 PHP 编写，并在 GitHub 以开源仓库形式维护，用于教师发布作业、学生上传文件及前台展示。\n受影响版本中，具备 XOOPS 模块管理权限的远程攻击者可在后台允许上传类型页面上传文件并伪造 Content-Type，add_type() 直接读取 $_FILES['file']['type'] 并以 REPLACE INTO 写入 tad_assignment_types 表，mk_type() 随后取出该字段，用 $all[] = \"$type\" 的写法拼入 <?php $all_types=array(...); ?> 文本并写入 uploads/tad_assignment/allow_types.php，拼接过程未对双引号、括号和分号转义，攻击者提交 text/plain\");system($_GET['c']);// 一类取值即可闭合数组字面量并追加任意 PHP 语句，访问该文件后以 Web 服务器进程权限执行任意代码。\n修复版本中通过 add_type() 改用 finfo 在服务器端检测上传文件的真实 MIME 类型，并以 ^[A-Za-z0-9_.+-]+/[A-Za-z0-9_.+-]+$ 正则校验格式，mk_type() 改为 json_encode 写入 allow_types.json 且删除旧版 allow_types.php，同时上传链路启用 MIME 白名单、内置危险扩展名黑名单和上传目录 .htaccess 拒绝访问，切断外部输入写入可执行 PHP 文件的利用链路。",
+    "effects": [
+      {
+        "comp_name": "tad_assignment",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[3.2,3.3)",
+            "min_fixed_version": "3.3",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "代码注入",
+    "kind_en": "代码生成控制不当（“代码注入”）",
+    "last_modified_time": "2026-12-11",
+    "level": "High",
+    "mps_id": "MPS-pxwf-2507",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-11",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-pxwf-2507",
+        "name": "https://www.oscs1024.com/hd/MPS-pxwf-2507"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150085",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150085"
+      },
+      {
+        "url": "https://www.twcert.org.tw/tw/cp-132-11576-86225-1.html",
+        "name": ""
+      },
+      {
+        "url": "https://www.twcert.org.tw/en/cp-139-11577-fbe61-2.html",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "XOOPS Tad Assignment 上传类型设置代码注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序在处理用户输入时的不完善或缺乏验证机制，所以攻击者能够通过向应用程序发送恶意输入，利用应用程序对输入数据的错误处理方式来注入自己的恶意代码。这些恶意代码会被应用程序误认为是合法的指令或数据，并在执行过程中被执行。",
+        "title": "什么是代码注入"
+      },
+      {
+        "content": "应用程序使用可执行动态代码的函数来执行用户可控的参数，当应用程序对于用户输入过滤不完全时，攻击者可以注入恶意代码并控制代码执行流程。",
+        "title": "代码注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对所有用户输入进行验证和过滤，确保只接受预期的有效输入。这包括对输入数据进行输入长度验证、类型检查和格式验证等。\r\n- 使用参数化查询或预编译语句：对于数据库查询操作，应该使用参数化查询或预编译语句，确保输入数据不会被误认为是执行代码。\r\n- 最小特权原则：应用程序在执行操作系统命令或动态代码时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。\r\n- 安全编码实践：开发人员应该采用安全编码实践，包括避免使用eval函数、避免拼接用户输入的字符串作为代码执行等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止代码注入攻击。",
+        "title": "如何预防代码注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150085",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "twcert@cert.org.tw",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "twcert@cert.org.tw",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-94",
+    "description": "XOOPS Tad Assignment（tad_assignment）是台南市政府教育局资讯中心为 XOOPS 内容管理系统开发的作业上传展示模块，使用 PHP 编写，并在 GitHub 以开源仓库形式维护，用于教师发布作业、学生上传文件及前台展示。\n受影响版本中，具备 XOOPS 模块管理权限的远程攻击者可在后台允许上传类型页面上传文件并伪造 Content-Type，add_type() 直接读取 $_FILES['file']['type'] 并以 REPLACE INTO 写入 tad_assignment_types 表，mk_type() 随后取出该字段，用 $all[] = \"$type\" 的写法拼入 <?php $all_types=array(...); ?> 文本并写入 uploads/tad_assignment/allow_types.php，拼接过程未对双引号、括号和分号转义，攻击者提交 text/plain\");system($_GET['c']);// 一类取值即可闭合数组字面量并追加任意 PHP 语句，访问该文件后以 Web 服务器进程权限执行任意代码。\n修复版本中通过 add_type() 改用 finfo 在服务器端检测上传文件的真实 MIME 类型，并以 ^[A-Za-z0-9_.+-]+/[A-Za-z0-9_.+-]+$ 正则校验格式，mk_type() 改为 json_encode 写入 allow_types.json 且删除旧版 allow_types.php，同时上传链路启用 MIME 白名单、内置危险扩展名黑名单和上传目录 .htaccess 拒绝访问，切断外部输入写入可执行 PHP 文件的利用链路。",
+    "effects": [
+      {
+        "comp_name": "tad_assignment",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[3.2,3.3)",
+            "min_fixed_version": "3.3",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "代码注入",
+    "kind_en": "Improper Control of Generation of Code ('Code Injection')",
+    "last_modified_time": "2026-12-11",
+    "level": "High",
+    "mps_id": "MPS-pxwf-2507",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-11",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-pxwf-2507",
+        "name": "https://www.oscs1024.com/hd/MPS-pxwf-2507"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150085",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150085"
+      },
+      {
+        "url": "https://www.twcert.org.tw/tw/cp-132-11576-86225-1.html",
+        "name": ""
+      },
+      {
+        "url": "https://www.twcert.org.tw/en/cp-139-11577-fbe61-2.html",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "XOOPS Tad Assignment 上传类型设置代码注入漏洞"
+  },
+  "first_saved_at": "2026-12-11T11:20:03+00:00"
+}

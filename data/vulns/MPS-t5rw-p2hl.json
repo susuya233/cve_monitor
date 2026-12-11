@@ -1,0 +1,171 @@
+{
+  "saved_at": "2026-12-11T11:20:06+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-t5rw-p2hl",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 当攻击者欺骗合法的基于 Web 的应用程序或站点接受来自可信来源的请求时，就会发生跨站点脚本攻击。\r\n- 这是通过转义 Web 应用程序的上下文来完成的； 然后，Web 应用程序将该数据与其他受信任的动态内容一起交付给其用户，而无需对其进行验证。 浏览器不知不觉地在客户端执行恶意脚本（通过客户端语言；通常是 JavaScript 或 HTML）以执行通常被浏览器的同源策略阻止的操作。\r\n- ֿ注入恶意代码是最普遍的XSS利用方式； 因此，转义字符以防止这种操作是保护代码免受此漏洞影响的首要方法。\r\n- 转义意味着应用程序被编码以标记关键字符，特别是用户输入中包含的关键字符，以防止这些字符在危险的上下文中被解释。 例如，在 HTML 中，< 可以编码为 &lt; 并且>可以被编码为&gt; 为了在文本中被解释和显示为它们自己，而在代码本身中，它们被用于 HTML 标记。 如果将恶意内容注入到转义特殊字符的应用程序中，并且该恶意内容使用 < 和 > 作为 HTML 标记，那么如果这些字符在应用程序代码中正确转义，那么这些字符将不会被浏览器解释为 HTML 标记。 转移未遂攻击的方式。\r\n- XSS 最突出的用途是窃取 cookie（来源：OWASP HttpOnly）和劫持用户会话，但 XSS 漏洞已被用于暴露敏感信息、允许访问特权服务和功能以及传播恶意软件。",
+        "title": "什么是XSS"
+      },
+      {
+        "content": "| 类型        | 描述                                                         |\r\n| ----------- | ------------------------------------------------------------ |\r\n| 存储型      | 攻击者将恶意代码插入到应用程序中（通常作为链接）。 每次用户单击链接时，代码都会被激活。 |\r\n| 反射型      | 攻击者从易受攻击的网站应用程序外部向用户提供恶意链接。 单击时，恶意代码将发送到易受攻击的网站，将攻击反映回用户的浏览器。 |\r\n| 基于 DOM 的 | 攻击者强制用户的浏览器呈现恶意页面。 页面中的数据本身提供跨站点脚本数据。 |\r\n| 变异        | 攻击者注入看似安全的代码，但随后在解析标记时被浏览器重写和修改。 一个例子是重新平衡未闭合的引号，甚至为未引用的参数添加引号。 |",
+        "title": "XSS常见的攻击方式"
+      },
+      {
+        "content": "- 在将 HTTP 请求中的数据输入反射回来之前对其进行清理，确保在将任何数据回显给用户之前验证、过滤或转义所有数据，例如搜索期间的查询参数值。\r\n- 将特殊字符（如 ?、&、/、<、> 和空格）转换为其各自的 HTML 或 URL 编码等价物。\r\n- 为用户提供禁用客户端脚本的选项。\r\n- 重定向无效请求。\r\n- 检测同时登录，包括来自两个不同 IP 地址的登录，并使这些会话无效。\r\n- 使用并执行内容安全策略（Content Safe Policy）来禁用可能被 XSS 攻击操纵的任何功能。\r\n- 阅读代码中引用的所有库的文档，了解哪些元素允许嵌入 HTML。",
+        "title": "如何预防XSS"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-147309",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "audit@patchstack.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:L",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:L",
+    "cwe": "CWE-79",
+    "description": "GS Team Members（插件标识 gs-team-members）是 WordPress 官方插件目录中的开源团队展示插件，由 GS Plugins 维护，用于以网格、轮播、列表等版式展示团队成员，并提供带实时预览的短代码构建器，wordpress.org 实查约 2000 个站点启用。\n受影响版本中，任何携带 gsteam_shortcode_preview 参数的前端请求都会经 GSTEAM\\Builder::populate_shortcode_preview() 渲染短代码预览页并加载 assets/admin/js/preview.min.js，该预览页无需登录即可访问；preview.min.js 通过 window.addEventListener(\"message\") 接收构建器下发的排版配置，既不校验消息的 origin 与 source，又把 color、font_family、hover_color 等字段未经校验地拼接进 style 元素的 HTML 字符串，再经 jQuery(\"head\").append() 按 HTML 解析插入文档头部；未授权远程攻击者可在恶意页面中以 iframe 嵌入目标站点预览地址，并向该窗口 postMessage 携带闭合 style 标签与内联事件属性（如 onerror）的排版对象，使任意 HTML 与 JavaScript 在目标站点源下执行，形成 DOM 型跨站脚本，可窃取被诱导访问者（含已登录管理员）在目标站点的 Cookie、会话与页面数据。\n修复版本中通过前端入口收敛与消息双重校验切断该利用链路：2.8.6 在 includes/functions.php 新增 is_shortcode_preview_request()，预览路由要求登录且具备 publish_pages 权限，匿名请求回落到普通前端页面；preview.min.js 的消息监听器先将事件 origin 与站点源及构建器 admin 源白名单比对并要求 e.source 为父窗口，再把 color、hover_color 限定为颜色正则白名单，font_family 限定为字母数字白名单，数值字段经 parseFloat 与 Number.isFinite 校验，枚举字段按固定列表比对，最终以 document.createElement(\"style\") 加 textContent 写入纯 CSS，不再解析任何 HTML 字符串，阻断未授权跨窗口消息注入任意代码的利用链路。",
+    "effects": [
+      {
+        "comp_name": "gs-team-members",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,2.8.6)",
+            "min_fixed_version": "2.8.6",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "XSS",
+    "kind_en": "网页生成期间输入的不正确中和（“跨站点脚本”）",
+    "last_modified_time": "2026-12-11",
+    "level": "High",
+    "mps_id": "MPS-t5rw-p2hl",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-11",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-t5rw-p2hl",
+        "name": "https://www.oscs1024.com/hd/MPS-t5rw-p2hl"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147309",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-147309"
+      },
+      {
+        "url": "https://patchstack.com/database/wordpress/plugin/gs-team-members/vulnerability/wordpress-wordpress-team-members-gs-plugins-plugin-2-8-6-cross-site-scripting-xss-vulnerability?_s_id=cve",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "GS Team Members 短代码预览 DOM 型 XSS 漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 当攻击者欺骗合法的基于 Web 的应用程序或站点接受来自可信来源的请求时，就会发生跨站点脚本攻击。\r\n- 这是通过转义 Web 应用程序的上下文来完成的； 然后，Web 应用程序将该数据与其他受信任的动态内容一起交付给其用户，而无需对其进行验证。 浏览器不知不觉地在客户端执行恶意脚本（通过客户端语言；通常是 JavaScript 或 HTML）以执行通常被浏览器的同源策略阻止的操作。\r\n- ֿ注入恶意代码是最普遍的XSS利用方式； 因此，转义字符以防止这种操作是保护代码免受此漏洞影响的首要方法。\r\n- 转义意味着应用程序被编码以标记关键字符，特别是用户输入中包含的关键字符，以防止这些字符在危险的上下文中被解释。 例如，在 HTML 中，< 可以编码为 &lt; 并且>可以被编码为&gt; 为了在文本中被解释和显示为它们自己，而在代码本身中，它们被用于 HTML 标记。 如果将恶意内容注入到转义特殊字符的应用程序中，并且该恶意内容使用 < 和 > 作为 HTML 标记，那么如果这些字符在应用程序代码中正确转义，那么这些字符将不会被浏览器解释为 HTML 标记。 转移未遂攻击的方式。\r\n- XSS 最突出的用途是窃取 cookie（来源：OWASP HttpOnly）和劫持用户会话，但 XSS 漏洞已被用于暴露敏感信息、允许访问特权服务和功能以及传播恶意软件。",
+        "title": "什么是XSS"
+      },
+      {
+        "content": "| 类型        | 描述                                                         |\r\n| ----------- | ------------------------------------------------------------ |\r\n| 存储型      | 攻击者将恶意代码插入到应用程序中（通常作为链接）。 每次用户单击链接时，代码都会被激活。 |\r\n| 反射型      | 攻击者从易受攻击的网站应用程序外部向用户提供恶意链接。 单击时，恶意代码将发送到易受攻击的网站，将攻击反映回用户的浏览器。 |\r\n| 基于 DOM 的 | 攻击者强制用户的浏览器呈现恶意页面。 页面中的数据本身提供跨站点脚本数据。 |\r\n| 变异        | 攻击者注入看似安全的代码，但随后在解析标记时被浏览器重写和修改。 一个例子是重新平衡未闭合的引号，甚至为未引用的参数添加引号。 |",
+        "title": "XSS常见的攻击方式"
+      },
+      {
+        "content": "- 在将 HTTP 请求中的数据输入反射回来之前对其进行清理，确保在将任何数据回显给用户之前验证、过滤或转义所有数据，例如搜索期间的查询参数值。\r\n- 将特殊字符（如 ?、&、/、<、> 和空格）转换为其各自的 HTML 或 URL 编码等价物。\r\n- 为用户提供禁用客户端脚本的选项。\r\n- 重定向无效请求。\r\n- 检测同时登录，包括来自两个不同 IP 地址的登录，并使这些会话无效。\r\n- 使用并执行内容安全策略（Content Safe Policy）来禁用可能被 XSS 攻击操纵的任何功能。\r\n- 阅读代码中引用的所有库的文档，了解哪些元素允许嵌入 HTML。",
+        "title": "如何预防XSS"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-147309",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "audit@patchstack.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:L",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:L",
+    "cwe": "CWE-79",
+    "description": "GS Team Members（插件标识 gs-team-members）是 WordPress 官方插件目录中的开源团队展示插件，由 GS Plugins 维护，用于以网格、轮播、列表等版式展示团队成员，并提供带实时预览的短代码构建器，wordpress.org 实查约 2000 个站点启用。\n受影响版本中，任何携带 gsteam_shortcode_preview 参数的前端请求都会经 GSTEAM\\Builder::populate_shortcode_preview() 渲染短代码预览页并加载 assets/admin/js/preview.min.js，该预览页无需登录即可访问；preview.min.js 通过 window.addEventListener(\"message\") 接收构建器下发的排版配置，既不校验消息的 origin 与 source，又把 color、font_family、hover_color 等字段未经校验地拼接进 style 元素的 HTML 字符串，再经 jQuery(\"head\").append() 按 HTML 解析插入文档头部；未授权远程攻击者可在恶意页面中以 iframe 嵌入目标站点预览地址，并向该窗口 postMessage 携带闭合 style 标签与内联事件属性（如 onerror）的排版对象，使任意 HTML 与 JavaScript 在目标站点源下执行，形成 DOM 型跨站脚本，可窃取被诱导访问者（含已登录管理员）在目标站点的 Cookie、会话与页面数据。\n修复版本中通过前端入口收敛与消息双重校验切断该利用链路：2.8.6 在 includes/functions.php 新增 is_shortcode_preview_request()，预览路由要求登录且具备 publish_pages 权限，匿名请求回落到普通前端页面；preview.min.js 的消息监听器先将事件 origin 与站点源及构建器 admin 源白名单比对并要求 e.source 为父窗口，再把 color、hover_color 限定为颜色正则白名单，font_family 限定为字母数字白名单，数值字段经 parseFloat 与 Number.isFinite 校验，枚举字段按固定列表比对，最终以 document.createElement(\"style\") 加 textContent 写入纯 CSS，不再解析任何 HTML 字符串，阻断未授权跨窗口消息注入任意代码的利用链路。",
+    "effects": [
+      {
+        "comp_name": "gs-team-members",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,2.8.6)",
+            "min_fixed_version": "2.8.6",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "XSS",
+    "kind_en": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
+    "last_modified_time": "2026-12-11",
+    "level": "High",
+    "mps_id": "MPS-t5rw-p2hl",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-11",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-t5rw-p2hl",
+        "name": "https://www.oscs1024.com/hd/MPS-t5rw-p2hl"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147309",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-147309"
+      },
+      {
+        "url": "https://patchstack.com/database/wordpress/plugin/gs-team-members/vulnerability/wordpress-wordpress-team-members-gs-plugins-plugin-2-8-6-cross-site-scripting-xss-vulnerability?_s_id=cve",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "GS Team Members 短代码预览 DOM 型 XSS 漏洞"
+  },
+  "first_saved_at": "2026-12-11T11:20:06+00:00"
+}

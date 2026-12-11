@@ -1,0 +1,171 @@
+{
+  "saved_at": "2026-12-11T11:20:12+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-oz9e-d4qu",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 攻击者通过向受信任的数据序列化过程中添加恶意数据，从而在序列化和反序列化过程中执行恶意代码的攻击漏洞。这种漏洞通常存在于使用序列化 (serialization) 机制存储和传输数据的程序中。\n",
+        "title": "什么是反序列化"
+      },
+      {
+        "content": "- 注入攻击：攻击者通过在序列化过程中注入恶意数据，将恶意代码注入到程序中，从而实现代码执行的目的。\n- 反射攻击：攻击者使用反射机制，在序列化过程中动态生成恶意数据，并将恶意代码注入到程序中，从而实现代码执行的目的。\n- 缓冲区溢出攻击：攻击者通过在序列化过程中向缓冲区输入恶意数据，导致缓冲区溢出，从而破坏程序的内存管理，实现代码执行的目的。\n- 格式字符串攻击：攻击者通过在序列化过程中输入恶意数据，导致程序使用错误的格式字符串，从而实现代码执行的目的。\n- 数据流攻击：攻击者通过在序列化过程中注入恶意数据，将恶意代码作为一个数据流传递给程序，从而实现代码执行的目的。\n",
+        "title": "反序列化常见的攻击方式"
+      },
+      {
+        "content": "- 不信任输入数据：程序应该严格检查输入数据的有效性，并避免使用不受信任的数据。\n- 使用安全的序列化机制：程序应该使用安全的序列化机制，如 JSON 或 XML 序列化，而不是第三方序列化库。\n- 最小特权原则：程序应该限制对受信任数据的处理权限，并避免在运行时修改数据。\n- 代码审查和漏洞扫描：程序应该进行代码审查和漏洞扫描，以发现和修复潜在的安全漏洞。\n",
+        "title": "如何预防反序列化"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-144056",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "audit@patchstack.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-502",
+    "description": "miniOrange SAML Single Sign On – SSO Login 是 WordPress 的 SAML 2.0 单点登录插件，让站点作为服务提供商接入 Okta、Entra ID 等身份提供方，插件通过 WordPress 官方目录分发且为闭源商业产品，没有公开代码仓库。\n受影响版本中，未授权远程攻击者向站点 SAML 登录入口 /?option=saml_user_login 提交 POST 请求，把 RelayState 设为 testValidate，并在 SAMLResponse 中放入 PHP 序列化字符串；插件仅凭未签名的 RelayState 判定测试配置流程，请求在校验失败后进入 mo_saml_display_test_config_error_page()，该函数调用 mo_saml_download_logs()，把 $_POST['SAMLResponse'] 经 sanitize_text_field() 处理后原样写入 MO_SAML_RESPONSE 选项；管理员随后在插件设置页点击下载日志或导出配置时，mo_saml_get_configuration_array() 对全部插件选项执行 maybe_unserialize()，MO_SAML_RESPONSE 中的序列化字符串被反序列化并实例化攻击者指定的类，触发 __wakeup、__destruct 等魔术方法，可导致远程代码执行或敏感数据泄露，具体后果取决于站点已安装的类与可用的 POP 链。\n修复版本中通过 6.4.0 收紧两处关键逻辑完成修复：mo_saml_download_logs() 只接受长度受限的严格 Base64 字符串写入 MO_SAML_RESPONSE，非 Base64 内容一律不落库，保证该选项无法保存 PHP 序列化值；mo_saml_get_configuration_array()、mo_saml_get_configured_idp_certificates() 与属性列表渲染改用新增的 Mo_SAML_Utilities::mo_saml_safe_unserialize()，以 allowed_classes => false 执行反序列化，同时测试配置流程改为校验管理员签发的一次性 testValidate_<token>，阻断未授权请求写入可控序列化数据并经导出反序列化的利用链路。",
+    "effects": [
+      {
+        "comp_name": "miniorange-saml-20-single-sign-on",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,6.4.0)",
+            "min_fixed_version": "6.4.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "反序列化",
+    "kind_en": "不可信数据的反序列化",
+    "last_modified_time": "2026-12-11",
+    "level": "High",
+    "mps_id": "MPS-oz9e-d4qu",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-11",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-oz9e-d4qu",
+        "name": "https://www.oscs1024.com/hd/MPS-oz9e-d4qu"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144056",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-144056"
+      },
+      {
+        "url": "https://patchstack.com/database/wordpress/plugin/miniorange-saml-20-single-sign-on/vulnerability/wordpress-saml-single-sign-on-sso-login-plugin-6-4-0-php-object-injection-vulnerability?_s_id=cve",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "miniOrange SAML SSO 插件测试配置流程 PHP 对象注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 攻击者通过向受信任的数据序列化过程中添加恶意数据，从而在序列化和反序列化过程中执行恶意代码的攻击漏洞。这种漏洞通常存在于使用序列化 (serialization) 机制存储和传输数据的程序中。\n",
+        "title": "什么是反序列化"
+      },
+      {
+        "content": "- 注入攻击：攻击者通过在序列化过程中注入恶意数据，将恶意代码注入到程序中，从而实现代码执行的目的。\n- 反射攻击：攻击者使用反射机制，在序列化过程中动态生成恶意数据，并将恶意代码注入到程序中，从而实现代码执行的目的。\n- 缓冲区溢出攻击：攻击者通过在序列化过程中向缓冲区输入恶意数据，导致缓冲区溢出，从而破坏程序的内存管理，实现代码执行的目的。\n- 格式字符串攻击：攻击者通过在序列化过程中输入恶意数据，导致程序使用错误的格式字符串，从而实现代码执行的目的。\n- 数据流攻击：攻击者通过在序列化过程中注入恶意数据，将恶意代码作为一个数据流传递给程序，从而实现代码执行的目的。\n",
+        "title": "反序列化常见的攻击方式"
+      },
+      {
+        "content": "- 不信任输入数据：程序应该严格检查输入数据的有效性，并避免使用不受信任的数据。\n- 使用安全的序列化机制：程序应该使用安全的序列化机制，如 JSON 或 XML 序列化，而不是第三方序列化库。\n- 最小特权原则：程序应该限制对受信任数据的处理权限，并避免在运行时修改数据。\n- 代码审查和漏洞扫描：程序应该进行代码审查和漏洞扫描，以发现和修复潜在的安全漏洞。\n",
+        "title": "如何预防反序列化"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-144056",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "audit@patchstack.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-502",
+    "description": "miniOrange SAML Single Sign On – SSO Login 是 WordPress 的 SAML 2.0 单点登录插件，让站点作为服务提供商接入 Okta、Entra ID 等身份提供方，插件通过 WordPress 官方目录分发且为闭源商业产品，没有公开代码仓库。\n受影响版本中，未授权远程攻击者向站点 SAML 登录入口 /?option=saml_user_login 提交 POST 请求，把 RelayState 设为 testValidate，并在 SAMLResponse 中放入 PHP 序列化字符串；插件仅凭未签名的 RelayState 判定测试配置流程，请求在校验失败后进入 mo_saml_display_test_config_error_page()，该函数调用 mo_saml_download_logs()，把 $_POST['SAMLResponse'] 经 sanitize_text_field() 处理后原样写入 MO_SAML_RESPONSE 选项；管理员随后在插件设置页点击下载日志或导出配置时，mo_saml_get_configuration_array() 对全部插件选项执行 maybe_unserialize()，MO_SAML_RESPONSE 中的序列化字符串被反序列化并实例化攻击者指定的类，触发 __wakeup、__destruct 等魔术方法，可导致远程代码执行或敏感数据泄露，具体后果取决于站点已安装的类与可用的 POP 链。\n修复版本中通过 6.4.0 收紧两处关键逻辑完成修复：mo_saml_download_logs() 只接受长度受限的严格 Base64 字符串写入 MO_SAML_RESPONSE，非 Base64 内容一律不落库，保证该选项无法保存 PHP 序列化值；mo_saml_get_configuration_array()、mo_saml_get_configured_idp_certificates() 与属性列表渲染改用新增的 Mo_SAML_Utilities::mo_saml_safe_unserialize()，以 allowed_classes => false 执行反序列化，同时测试配置流程改为校验管理员签发的一次性 testValidate_<token>，阻断未授权请求写入可控序列化数据并经导出反序列化的利用链路。",
+    "effects": [
+      {
+        "comp_name": "miniorange-saml-20-single-sign-on",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,6.4.0)",
+            "min_fixed_version": "6.4.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "反序列化",
+    "kind_en": "Deserialization of Untrusted Data",
+    "last_modified_time": "2026-12-11",
+    "level": "High",
+    "mps_id": "MPS-oz9e-d4qu",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-11",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-oz9e-d4qu",
+        "name": "https://www.oscs1024.com/hd/MPS-oz9e-d4qu"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144056",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-144056"
+      },
+      {
+        "url": "https://patchstack.com/database/wordpress/plugin/miniorange-saml-20-single-sign-on/vulnerability/wordpress-saml-single-sign-on-sso-login-plugin-6-4-0-php-object-injection-vulnerability?_s_id=cve",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "miniOrange SAML SSO 插件测试配置流程 PHP 对象注入漏洞"
+  },
+  "first_saved_at": "2026-12-11T11:20:12+00:00"
+}

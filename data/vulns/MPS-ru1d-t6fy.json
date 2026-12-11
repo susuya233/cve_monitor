@@ -1,0 +1,171 @@
+{
+  "saved_at": "2026-12-11T11:20:09+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-ru1d-t6fy",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 当攻击者欺骗合法的基于 Web 的应用程序或站点接受来自可信来源的请求时，就会发生跨站点脚本攻击。\r\n- 这是通过转义 Web 应用程序的上下文来完成的； 然后，Web 应用程序将该数据与其他受信任的动态内容一起交付给其用户，而无需对其进行验证。 浏览器不知不觉地在客户端执行恶意脚本（通过客户端语言；通常是 JavaScript 或 HTML）以执行通常被浏览器的同源策略阻止的操作。\r\n- ֿ注入恶意代码是最普遍的XSS利用方式； 因此，转义字符以防止这种操作是保护代码免受此漏洞影响的首要方法。\r\n- 转义意味着应用程序被编码以标记关键字符，特别是用户输入中包含的关键字符，以防止这些字符在危险的上下文中被解释。 例如，在 HTML 中，< 可以编码为 &lt; 并且>可以被编码为&gt; 为了在文本中被解释和显示为它们自己，而在代码本身中，它们被用于 HTML 标记。 如果将恶意内容注入到转义特殊字符的应用程序中，并且该恶意内容使用 < 和 > 作为 HTML 标记，那么如果这些字符在应用程序代码中正确转义，那么这些字符将不会被浏览器解释为 HTML 标记。 转移未遂攻击的方式。\r\n- XSS 最突出的用途是窃取 cookie（来源：OWASP HttpOnly）和劫持用户会话，但 XSS 漏洞已被用于暴露敏感信息、允许访问特权服务和功能以及传播恶意软件。",
+        "title": "什么是XSS"
+      },
+      {
+        "content": "| 类型        | 描述                                                         |\r\n| ----------- | ------------------------------------------------------------ |\r\n| 存储型      | 攻击者将恶意代码插入到应用程序中（通常作为链接）。 每次用户单击链接时，代码都会被激活。 |\r\n| 反射型      | 攻击者从易受攻击的网站应用程序外部向用户提供恶意链接。 单击时，恶意代码将发送到易受攻击的网站，将攻击反映回用户的浏览器。 |\r\n| 基于 DOM 的 | 攻击者强制用户的浏览器呈现恶意页面。 页面中的数据本身提供跨站点脚本数据。 |\r\n| 变异        | 攻击者注入看似安全的代码，但随后在解析标记时被浏览器重写和修改。 一个例子是重新平衡未闭合的引号，甚至为未引用的参数添加引号。 |",
+        "title": "XSS常见的攻击方式"
+      },
+      {
+        "content": "- 在将 HTTP 请求中的数据输入反射回来之前对其进行清理，确保在将任何数据回显给用户之前验证、过滤或转义所有数据，例如搜索期间的查询参数值。\r\n- 将特殊字符（如 ?、&、/、<、> 和空格）转换为其各自的 HTML 或 URL 编码等价物。\r\n- 为用户提供禁用客户端脚本的选项。\r\n- 重定向无效请求。\r\n- 检测同时登录，包括来自两个不同 IP 地址的登录，并使这些会话无效。\r\n- 使用并执行内容安全策略（Content Safe Policy）来禁用可能被 XSS 攻击操纵的任何功能。\r\n- 阅读代码中引用的所有库的文档，了解哪些元素允许嵌入 HTML。",
+        "title": "如何预防XSS"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-147320",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "audit@patchstack.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:L",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:L",
+    "cwe": "CWE-79",
+    "description": "WP Event Aggregator 是 Xylus Themes 开源的 WordPress 活动导入插件，通过 wordpress.org 插件库分发，用于将 Facebook、Eventbrite、Meetup、Google Calendar、Outlook 与 iCalendar/ICS 等外部日历源的活动批量导入站点，并通过 wp_events 列表 shortcode 与活动归档模板在前台展示导入结果。\n受影响版本中，iCal 解析器 WP_Event_Aggregator_Ical_Parser 的 generate_centralize_event_array 方法在读取外部订阅源的活动标题字段 SUMMARY 与描述字段 DESCRIPTION 时（1.9.6 源码 includes/class-wp-event-aggregator-ical_parser.php 第 204-205 行）仅做换行替换，未调用 sanitize_text_field 或 wp_kses_post 净化；导入适配器 includes/class-wp-event-aggregator-wpea.php 的 import_event 方法将该名称与描述原样取出（第 92-93 行）并经 wp_insert_post 写入数据库（第 128 行），前台活动列表模板 templates/wpea-archive-content.php 等 5 个模板再以未转义的 the_title() 输出事件标题。未授权远程攻击者仅需控制一个可被站点导入的外部事件源（自建 ICS 订阅地址，或其在 Meetup、Eventbrite、Facebook 上创建的活动）并在标题或描述中注入脚本 payload；待具备 manage_options 权限的站点管理员配置并执行该导入后，任意浏览活动列表页面的访问者或管理员的浏览器都会执行注入脚本，形成存储型 XSS，可进一步窃取会话 Cookie、冒充登录用户执行后台操作或向访问者分发恶意内容。\n修复版本中通过在导入分发入口 includes/class-wp-event-aggregator-common.php 的 import_events_into 方法中统一对事件名称调用 sanitize_text_field、对描述调用 wp_kses_post，并在 iCal 解析器与 wpea、Eventbrite、Meetup、Facebook 各来源适配器入库前补充同等净化、在 HTML 转区块转换前过滤危险标签，同时将前台 5 个活动列表模板中未转义的 the_title() 输出改为 esc_html( get_the_title() )，从入库与输出两端阻断恶意标题、描述进入浏览器渲染的利用链路。",
+    "effects": [
+      {
+        "comp_name": "wp_event_aggregator",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.9.7)",
+            "min_fixed_version": "1.9.7",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "XSS",
+    "kind_en": "网页生成期间输入的不正确中和（“跨站点脚本”）",
+    "last_modified_time": "2026-12-11",
+    "level": "High",
+    "mps_id": "MPS-ru1d-t6fy",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-11",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ru1d-t6fy",
+        "name": "https://www.oscs1024.com/hd/MPS-ru1d-t6fy"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147320",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-147320"
+      },
+      {
+        "url": "https://patchstack.com/database/wordpress/plugin/wp-event-aggregator/vulnerability/wordpress-wp-event-aggregator-plugin-1-9-7-cross-site-scripting-xss-vulnerability?_s_id=cve",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "WP Event Aggregator 活动导入存储型 XSS 漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 当攻击者欺骗合法的基于 Web 的应用程序或站点接受来自可信来源的请求时，就会发生跨站点脚本攻击。\r\n- 这是通过转义 Web 应用程序的上下文来完成的； 然后，Web 应用程序将该数据与其他受信任的动态内容一起交付给其用户，而无需对其进行验证。 浏览器不知不觉地在客户端执行恶意脚本（通过客户端语言；通常是 JavaScript 或 HTML）以执行通常被浏览器的同源策略阻止的操作。\r\n- ֿ注入恶意代码是最普遍的XSS利用方式； 因此，转义字符以防止这种操作是保护代码免受此漏洞影响的首要方法。\r\n- 转义意味着应用程序被编码以标记关键字符，特别是用户输入中包含的关键字符，以防止这些字符在危险的上下文中被解释。 例如，在 HTML 中，< 可以编码为 &lt; 并且>可以被编码为&gt; 为了在文本中被解释和显示为它们自己，而在代码本身中，它们被用于 HTML 标记。 如果将恶意内容注入到转义特殊字符的应用程序中，并且该恶意内容使用 < 和 > 作为 HTML 标记，那么如果这些字符在应用程序代码中正确转义，那么这些字符将不会被浏览器解释为 HTML 标记。 转移未遂攻击的方式。\r\n- XSS 最突出的用途是窃取 cookie（来源：OWASP HttpOnly）和劫持用户会话，但 XSS 漏洞已被用于暴露敏感信息、允许访问特权服务和功能以及传播恶意软件。",
+        "title": "什么是XSS"
+      },
+      {
+        "content": "| 类型        | 描述                                                         |\r\n| ----------- | ------------------------------------------------------------ |\r\n| 存储型      | 攻击者将恶意代码插入到应用程序中（通常作为链接）。 每次用户单击链接时，代码都会被激活。 |\r\n| 反射型      | 攻击者从易受攻击的网站应用程序外部向用户提供恶意链接。 单击时，恶意代码将发送到易受攻击的网站，将攻击反映回用户的浏览器。 |\r\n| 基于 DOM 的 | 攻击者强制用户的浏览器呈现恶意页面。 页面中的数据本身提供跨站点脚本数据。 |\r\n| 变异        | 攻击者注入看似安全的代码，但随后在解析标记时被浏览器重写和修改。 一个例子是重新平衡未闭合的引号，甚至为未引用的参数添加引号。 |",
+        "title": "XSS常见的攻击方式"
+      },
+      {
+        "content": "- 在将 HTTP 请求中的数据输入反射回来之前对其进行清理，确保在将任何数据回显给用户之前验证、过滤或转义所有数据，例如搜索期间的查询参数值。\r\n- 将特殊字符（如 ?、&、/、<、> 和空格）转换为其各自的 HTML 或 URL 编码等价物。\r\n- 为用户提供禁用客户端脚本的选项。\r\n- 重定向无效请求。\r\n- 检测同时登录，包括来自两个不同 IP 地址的登录，并使这些会话无效。\r\n- 使用并执行内容安全策略（Content Safe Policy）来禁用可能被 XSS 攻击操纵的任何功能。\r\n- 阅读代码中引用的所有库的文档，了解哪些元素允许嵌入 HTML。",
+        "title": "如何预防XSS"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-147320",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "audit@patchstack.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:L",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:L",
+    "cwe": "CWE-79",
+    "description": "WP Event Aggregator 是 Xylus Themes 开源的 WordPress 活动导入插件，通过 wordpress.org 插件库分发，用于将 Facebook、Eventbrite、Meetup、Google Calendar、Outlook 与 iCalendar/ICS 等外部日历源的活动批量导入站点，并通过 wp_events 列表 shortcode 与活动归档模板在前台展示导入结果。\n受影响版本中，iCal 解析器 WP_Event_Aggregator_Ical_Parser 的 generate_centralize_event_array 方法在读取外部订阅源的活动标题字段 SUMMARY 与描述字段 DESCRIPTION 时（1.9.6 源码 includes/class-wp-event-aggregator-ical_parser.php 第 204-205 行）仅做换行替换，未调用 sanitize_text_field 或 wp_kses_post 净化；导入适配器 includes/class-wp-event-aggregator-wpea.php 的 import_event 方法将该名称与描述原样取出（第 92-93 行）并经 wp_insert_post 写入数据库（第 128 行），前台活动列表模板 templates/wpea-archive-content.php 等 5 个模板再以未转义的 the_title() 输出事件标题。未授权远程攻击者仅需控制一个可被站点导入的外部事件源（自建 ICS 订阅地址，或其在 Meetup、Eventbrite、Facebook 上创建的活动）并在标题或描述中注入脚本 payload；待具备 manage_options 权限的站点管理员配置并执行该导入后，任意浏览活动列表页面的访问者或管理员的浏览器都会执行注入脚本，形成存储型 XSS，可进一步窃取会话 Cookie、冒充登录用户执行后台操作或向访问者分发恶意内容。\n修复版本中通过在导入分发入口 includes/class-wp-event-aggregator-common.php 的 import_events_into 方法中统一对事件名称调用 sanitize_text_field、对描述调用 wp_kses_post，并在 iCal 解析器与 wpea、Eventbrite、Meetup、Facebook 各来源适配器入库前补充同等净化、在 HTML 转区块转换前过滤危险标签，同时将前台 5 个活动列表模板中未转义的 the_title() 输出改为 esc_html( get_the_title() )，从入库与输出两端阻断恶意标题、描述进入浏览器渲染的利用链路。",
+    "effects": [
+      {
+        "comp_name": "wp_event_aggregator",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.9.7)",
+            "min_fixed_version": "1.9.7",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "XSS",
+    "kind_en": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
+    "last_modified_time": "2026-12-11",
+    "level": "High",
+    "mps_id": "MPS-ru1d-t6fy",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-11",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ru1d-t6fy",
+        "name": "https://www.oscs1024.com/hd/MPS-ru1d-t6fy"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147320",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-147320"
+      },
+      {
+        "url": "https://patchstack.com/database/wordpress/plugin/wp-event-aggregator/vulnerability/wordpress-wp-event-aggregator-plugin-1-9-7-cross-site-scripting-xss-vulnerability?_s_id=cve",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "WP Event Aggregator 活动导入存储型 XSS 漏洞"
+  },
+  "first_saved_at": "2026-12-11T11:20:09+00:00"
+}
