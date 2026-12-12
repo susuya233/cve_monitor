@@ -1,0 +1,187 @@
+{
+  "saved_at": "2026-12-12T20:26:37+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-4j7c-ztpm",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150730",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "4cdc9741-f887-419a-a2fd-acbbd2729276",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-862",
+    "description": "Postiz 支持机器人（postiz-new-support-bot）是 Postiz 开源的内部客服支持机器人，基于 TypeScript 与 Node.js 构建，供员工处理客户支持与账单事务；其内置一个与 Stripe 账单账户联动的员工账单管理面板，面板区分 administrator（管理员）与 operator（操作员，仅可读取并向管理员提交排队动作）两种角色，且仅允许名单内的用户登录。\n受影响版本中，账单面板的 POST /panel/api/:endpoint 接口由 Dashboard 类的 api 方法分发动作：经账单动作队列网关（registryAction，将 auth.actor.isAdmin 传入 BillingActionService）提交的动作会校验角色并把操作员的动作排队等待管理员审批，但 key 以 section: 开头的面板分区动作在 case \"action\" 分支被直接分发给对应 section 模块执行，缺少同样的角色校验；拥有 operator 角色的已登录用户（需在面板允许用户名单内）可调用 section:webhooks.create 在自选地址创建 Stripe webhook 端点并获取仅返回一次的 whsec_ 签名密钥，从而接收后续全部账单事件（含客户姓名、邮箱地址与事件中展示的卡信息），还可创建优惠券与促销码、发起/取消/撤销打款、授予额度、关联或删除客户以及处理争议（如 section:catalog.coupon_create、section:payments.payout_create、section:customers.link、section:customers.delete、section:disputes.submit 等）。\n修复版本中通过在 Dashboard.api 的 section: 动作分支新增 !auth.actor.isAdmin && !operatorMayRun(key) 前置校验，并新增 src/dashboard/operatorActions.ts 中的 OPERATOR_SECTION_ACTIONS 允许列表（仅保留书签、备注、只读查询、争议证据暂存与操作员自身凭证及会话管理等动作），非管理员的操作员运行列表外动作时在模块执行前返回 Only dashboard admins can run this action. 且对未收录的动作键按失败关闭原则拒绝，切断操作员越权执行管理员专属 Stripe 操作的利用链路。",
+    "effects": [
+      {
+        "comp_name": "postiz-new-support-bot",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[329330b5aa2b127776bff9be7f99ce0ef29d06e5,3ad0e43fec0687de6c823debcb626b2a48671903)",
+            "min_fixed_version": "3ad0e43fec0687de6c823debcb626b2a48671903",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "授权检查缺失",
+    "kind_en": "缺少授权",
+    "last_modified_time": "2026-12-13",
+    "level": "High",
+    "mps_id": "MPS-4j7c-ztpm",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-13",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-4j7c-ztpm",
+        "name": "https://www.oscs1024.com/hd/MPS-4j7c-ztpm"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150730",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150730"
+      },
+      {
+        "url": "https://github.com/gitroomhq/postiz-new-support-bot",
+        "name": "Postiz support bot"
+      },
+      {
+        "url": "https://github.com/gitroomhq/postiz-new-support-bot/commit/3ad0e43",
+        "name": "3ad0e43"
+      },
+      {
+        "url": "https://gadvisory.org/advisories/PSA-2026-4WVQD4",
+        "name": "GAdvisory"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Postiz 支持机器人账单面板操作员越权执行管理员 Stripe 操作漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150730",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "4cdc9741-f887-419a-a2fd-acbbd2729276",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-862",
+    "description": "Postiz 支持机器人（postiz-new-support-bot）是 Postiz 开源的内部客服支持机器人，基于 TypeScript 与 Node.js 构建，供员工处理客户支持与账单事务；其内置一个与 Stripe 账单账户联动的员工账单管理面板，面板区分 administrator（管理员）与 operator（操作员，仅可读取并向管理员提交排队动作）两种角色，且仅允许名单内的用户登录。\n受影响版本中，账单面板的 POST /panel/api/:endpoint 接口由 Dashboard 类的 api 方法分发动作：经账单动作队列网关（registryAction，将 auth.actor.isAdmin 传入 BillingActionService）提交的动作会校验角色并把操作员的动作排队等待管理员审批，但 key 以 section: 开头的面板分区动作在 case \"action\" 分支被直接分发给对应 section 模块执行，缺少同样的角色校验；拥有 operator 角色的已登录用户（需在面板允许用户名单内）可调用 section:webhooks.create 在自选地址创建 Stripe webhook 端点并获取仅返回一次的 whsec_ 签名密钥，从而接收后续全部账单事件（含客户姓名、邮箱地址与事件中展示的卡信息），还可创建优惠券与促销码、发起/取消/撤销打款、授予额度、关联或删除客户以及处理争议（如 section:catalog.coupon_create、section:payments.payout_create、section:customers.link、section:customers.delete、section:disputes.submit 等）。\n修复版本中通过在 Dashboard.api 的 section: 动作分支新增 !auth.actor.isAdmin && !operatorMayRun(key) 前置校验，并新增 src/dashboard/operatorActions.ts 中的 OPERATOR_SECTION_ACTIONS 允许列表（仅保留书签、备注、只读查询、争议证据暂存与操作员自身凭证及会话管理等动作），非管理员的操作员运行列表外动作时在模块执行前返回 Only dashboard admins can run this action. 且对未收录的动作键按失败关闭原则拒绝，切断操作员越权执行管理员专属 Stripe 操作的利用链路。",
+    "effects": [
+      {
+        "comp_name": "postiz-new-support-bot",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[329330b5aa2b127776bff9be7f99ce0ef29d06e5,3ad0e43fec0687de6c823debcb626b2a48671903)",
+            "min_fixed_version": "3ad0e43fec0687de6c823debcb626b2a48671903",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "授权检查缺失",
+    "kind_en": "Missing Authorization",
+    "last_modified_time": "2026-12-13",
+    "level": "High",
+    "mps_id": "MPS-4j7c-ztpm",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-13",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-4j7c-ztpm",
+        "name": "https://www.oscs1024.com/hd/MPS-4j7c-ztpm"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150730",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150730"
+      },
+      {
+        "url": "https://github.com/gitroomhq/postiz-new-support-bot",
+        "name": "Postiz support bot"
+      },
+      {
+        "url": "https://github.com/gitroomhq/postiz-new-support-bot/commit/3ad0e43",
+        "name": "3ad0e43"
+      },
+      {
+        "url": "https://gadvisory.org/advisories/PSA-2026-4WVQD4",
+        "name": "GAdvisory"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Postiz 支持机器人账单面板操作员越权执行管理员 Stripe 操作漏洞"
+  },
+  "first_saved_at": "2026-12-12T20:26:37+00:00"
+}

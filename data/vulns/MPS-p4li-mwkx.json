@@ -1,0 +1,239 @@
+{
+  "saved_at": "2026-12-12T20:26:36+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-p4li-mwkx",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150712",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.5
+        }
+      ]
+    },
+    "cvss_score": 8.5,
+    "cvss_vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-78",
+    "description": "GNU a2ps 是 GNU 项目维护的开源命令行工具，用于把文本及多种格式文件转换为 PostScript 以便打印，并通过委托（delegation）机制将压缩文件、DVI、PDF、图片等类型交给外部程序处理，主流 Linux 发行版仓库中均有收录。\n受影响版本中，无需任何权限的攻击者诱导用户或自动化文档处理流程，以包含 shell 元字符的文件名运行 a2ps，当文件类型命中默认启用的委托规则（如 gzip 压缩文件）时触发：委托执行函数 subcontract() 经 get_delegate_command() 调用 expand_user_string() 展开委托命令模板，liba2ps/metaseq.c 的 grow_user_string_obstack() 对文件名占位元序列 $f、$n、$N 直接以 APPEND_STR 追加原始输入文件名（file->name），整条展开路径不做 shell 转义，默认配置模板中 $f 虽被单引号包裹，文件名中的单引号可闭合引号逃逸，而默认变量 del.a2ps 以未加引号的 --stdin=$N 代入文件名，$() 与反引号可直接触发命令替换；拼接完成的命令最终进入 src/delegate.c 的 popen(command, \"r\") 由 /bin/sh 解释，以运行 a2ps 的用户身份执行任意命令。\n修复版本中通过何种代码改动消除缺陷目前尚无公开信息：截至 2026-12-13，GNU 官方 FTP 最新版本仍为 2025-12-04 发布的 4.15.8，Savannah 主干 src/delegate.c 在披露后无新提交，上游尚未提供包含修复的版本；披露者建议在文件名代入委托模板前做 shell 转义或改用 fork/exec 传参，在官方修复发布前，可通过 -Z/--delegate=off 关闭委托功能、避免以 a2ps 处理名称不可信的文件并清理配置中不需要的 Delegation 条目，阻断输入文件名进入 shell 解释的利用链路。",
+    "effects": [
+      {
+        "comp_name": "a2ps",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,4.15.8]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "OS命令注入",
+    "kind_en": "操作系统命令中使用的特殊元素的不正确中和（“操作系统命令注入”）",
+    "last_modified_time": "2026-12-13",
+    "level": "High",
+    "mps_id": "MPS-p4li-mwkx",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-13",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-p4li-mwkx",
+        "name": "https://www.oscs1024.com/hd/MPS-p4li-mwkx"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150712",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150712"
+      },
+      {
+        "url": "https://lists.gnu.org/archive/html/bug-a2ps/2026-11/msg00000.html",
+        "name": "bug-a2ps: GNU a2ps 4.15.7: four further security defects (item 4, OS command injection via the delegation filename)"
+      },
+      {
+        "url": "https://lists.gnu.org/archive/html/bug-a2ps/2026-11/msg00001.html",
+        "name": "bug-a2ps: maintainer reply"
+      },
+      {
+        "url": "https://git.savannah.gnu.org/cgit/a2ps.git/tree/src/delegate.c?h=v4.15.8#n237",
+        "name": ""
+      },
+      {
+        "url": "https://git.savannah.gnu.org/cgit/a2ps.git/tree/liba2ps/metaseq.c?h=v4.15.8#n667",
+        "name": ""
+      },
+      {
+        "url": "https://git.savannah.gnu.org/cgit/a2ps.git/tree/etc/a2ps_cfg.in?h=v4.15.8#n141",
+        "name": ""
+      },
+      {
+        "url": "https://www.gnu.org/software/a2ps/",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/gnu-a2ps-through-4.15.8-os-command-injection-via-delegated-input-file-name",
+        "name": "VulnCheck Advisory: GNU a2ps through 4.15.8 OS Command Injection via Delegated Input File Name"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源",
+      "终端软件"
+    ],
+    "title": "GNU a2ps 输入文件名命令注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150712",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.5
+        }
+      ]
+    },
+    "cvss_score": 8.5,
+    "cvss_vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-78",
+    "description": "GNU a2ps 是 GNU 项目维护的开源命令行工具，用于把文本及多种格式文件转换为 PostScript 以便打印，并通过委托（delegation）机制将压缩文件、DVI、PDF、图片等类型交给外部程序处理，主流 Linux 发行版仓库中均有收录。\n受影响版本中，无需任何权限的攻击者诱导用户或自动化文档处理流程，以包含 shell 元字符的文件名运行 a2ps，当文件类型命中默认启用的委托规则（如 gzip 压缩文件）时触发：委托执行函数 subcontract() 经 get_delegate_command() 调用 expand_user_string() 展开委托命令模板，liba2ps/metaseq.c 的 grow_user_string_obstack() 对文件名占位元序列 $f、$n、$N 直接以 APPEND_STR 追加原始输入文件名（file->name），整条展开路径不做 shell 转义，默认配置模板中 $f 虽被单引号包裹，文件名中的单引号可闭合引号逃逸，而默认变量 del.a2ps 以未加引号的 --stdin=$N 代入文件名，$() 与反引号可直接触发命令替换；拼接完成的命令最终进入 src/delegate.c 的 popen(command, \"r\") 由 /bin/sh 解释，以运行 a2ps 的用户身份执行任意命令。\n修复版本中通过何种代码改动消除缺陷目前尚无公开信息：截至 2026-12-13，GNU 官方 FTP 最新版本仍为 2025-12-04 发布的 4.15.8，Savannah 主干 src/delegate.c 在披露后无新提交，上游尚未提供包含修复的版本；披露者建议在文件名代入委托模板前做 shell 转义或改用 fork/exec 传参，在官方修复发布前，可通过 -Z/--delegate=off 关闭委托功能、避免以 a2ps 处理名称不可信的文件并清理配置中不需要的 Delegation 条目，阻断输入文件名进入 shell 解释的利用链路。",
+    "effects": [
+      {
+        "comp_name": "a2ps",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,4.15.8]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "OS命令注入",
+    "kind_en": "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+    "last_modified_time": "2026-12-13",
+    "level": "High",
+    "mps_id": "MPS-p4li-mwkx",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-13",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-p4li-mwkx",
+        "name": "https://www.oscs1024.com/hd/MPS-p4li-mwkx"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150712",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150712"
+      },
+      {
+        "url": "https://lists.gnu.org/archive/html/bug-a2ps/2026-11/msg00000.html",
+        "name": "bug-a2ps: GNU a2ps 4.15.7: four further security defects (item 4, OS command injection via the delegation filename)"
+      },
+      {
+        "url": "https://lists.gnu.org/archive/html/bug-a2ps/2026-11/msg00001.html",
+        "name": "bug-a2ps: maintainer reply"
+      },
+      {
+        "url": "https://git.savannah.gnu.org/cgit/a2ps.git/tree/src/delegate.c?h=v4.15.8#n237",
+        "name": ""
+      },
+      {
+        "url": "https://git.savannah.gnu.org/cgit/a2ps.git/tree/liba2ps/metaseq.c?h=v4.15.8#n667",
+        "name": ""
+      },
+      {
+        "url": "https://git.savannah.gnu.org/cgit/a2ps.git/tree/etc/a2ps_cfg.in?h=v4.15.8#n141",
+        "name": ""
+      },
+      {
+        "url": "https://www.gnu.org/software/a2ps/",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/gnu-a2ps-through-4.15.8-os-command-injection-via-delegated-input-file-name",
+        "name": "VulnCheck Advisory: GNU a2ps through 4.15.8 OS Command Injection via Delegated Input File Name"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源",
+      "终端软件"
+    ],
+    "title": "GNU a2ps 输入文件名命令注入漏洞"
+  },
+  "first_saved_at": "2026-12-12T20:26:36+00:00"
+}

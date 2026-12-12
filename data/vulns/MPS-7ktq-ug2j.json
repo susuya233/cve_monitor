@@ -1,0 +1,203 @@
+{
+  "saved_at": "2026-12-12T20:26:39+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-7ktq-ug2j",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150705",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-636",
+    "description": "goshs 是 goshs-labs 使用 Go 语言编写的开源（MIT 协议）单二进制文件服务器（GitHub 约 1.0k stars），常用于快速搭建文件共享与交换服务，支持 WebDAV、SFTP、FTP、SMB、TFTP 等多种协议，并通过目录级 .goshs 访问控制配置文件实现细粒度认证与黑名单管控。\n受影响版本中，httpserver/filebased.go 的 FileServer.findEffectiveACL 在目录的 .goshs ACL 文件不可读、JSON 格式损坏或为悬空链接时，按失败关闭设计返回携带拒绝一切认证的 denyAllAuth 授权值与错误，正常调用方会经 applyCustomAuth 拒绝请求；但 FileServer.bulkDownload（httpserver/updown.go:409-420 的顶层选择校验与 469-476 的递归 walker）以及 httpserver/handler.go 的 FileServer.CreateShareHandler 把授权与黑名单检查包裹在 aclErr == nil 条件中，读取 ACL 出错时直接丢弃该失败关闭 ACL，把受保护路径追加进待打包列表并写入 ZIP 归档或继续铸造分享令牌。未授权远程攻击者向目标服务发送一次 GET /?bulk&file=<受保护路径> 请求，即可把受 .goshs 认证或黑名单保护的文件或整个子树打包为 ZIP 下载，或借助铸造的 ?share 分享链接绕过认证读取文件，造成未授权的信息泄露。\n修复版本中通过修复 commit 2dc4a1124a168fe83624f42c28e4c68a7dd42204（PR #384）移除三处 aclErr == nil 守卫：bulkDownload 顶层选择校验与 CreateShareHandler 在 findEffectiveACL 返回错误时记录日志并继续应用携带 denyAllAuth 的 ACL，由 applyCustomAuth 以 HTTP 401 拒绝请求；递归 walker 改为 ACL 读取出错或未满足时直接跳过对应文件，避免受保护文件进入归档，并新增 httpserver/failclosed_acl_test.go 回归测试覆盖上述场景；官方安全公告标注修复版本为 v2.2.0，阻断未授权批量下载与分享铸造绕过 ACL 校验的利用链路。",
+    "effects": [
+      {
+        "comp_name": "goshs.de/goshs/v2",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[2.1.1,2.2.0)",
+            "min_fixed_version": "2.2.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "未能安全地进行程序失效（Failing Open）",
+    "kind_en": "未安全失败（“打开失败”）",
+    "last_modified_time": "2026-12-13",
+    "level": "High",
+    "mps_id": "MPS-7ktq-ug2j",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-13",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-7ktq-ug2j",
+        "name": "https://www.oscs1024.com/hd/MPS-7ktq-ug2j"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150705",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150705"
+      },
+      {
+        "url": "https://github.com/goshs-labs/goshs/security/advisories/GHSA-3q39-wmcx-q397",
+        "name": "GitHub Security Advisory (GHSA-3q39-wmcx-q397)"
+      },
+      {
+        "url": "https://github.com/goshs-labs/goshs/commit/2dc4a1124a168fe83624f42c28e4c68a7dd42204",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/goshs-labs/goshs/blob/v2.1.9/httpserver/filebased.go#L94-L107",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/goshs-labs/goshs/blob/v2.1.9/httpserver/updown.go#L409-L420",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/goshs-labs/goshs/blob/v2.1.9/httpserver/updown.go#L469-L476",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/goshs-2.1.1-through-2.1.9-authorization-bypass-via-bulk-download",
+        "name": "VulnCheck Advisory: goshs 2.1.1 through 2.1.9 Authorization Bypass via ?bulk Download"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "goshs bulkDownload 鉴权绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150705",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-636",
+    "description": "goshs 是 goshs-labs 使用 Go 语言编写的开源（MIT 协议）单二进制文件服务器（GitHub 约 1.0k stars），常用于快速搭建文件共享与交换服务，支持 WebDAV、SFTP、FTP、SMB、TFTP 等多种协议，并通过目录级 .goshs 访问控制配置文件实现细粒度认证与黑名单管控。\n受影响版本中，httpserver/filebased.go 的 FileServer.findEffectiveACL 在目录的 .goshs ACL 文件不可读、JSON 格式损坏或为悬空链接时，按失败关闭设计返回携带拒绝一切认证的 denyAllAuth 授权值与错误，正常调用方会经 applyCustomAuth 拒绝请求；但 FileServer.bulkDownload（httpserver/updown.go:409-420 的顶层选择校验与 469-476 的递归 walker）以及 httpserver/handler.go 的 FileServer.CreateShareHandler 把授权与黑名单检查包裹在 aclErr == nil 条件中，读取 ACL 出错时直接丢弃该失败关闭 ACL，把受保护路径追加进待打包列表并写入 ZIP 归档或继续铸造分享令牌。未授权远程攻击者向目标服务发送一次 GET /?bulk&file=<受保护路径> 请求，即可把受 .goshs 认证或黑名单保护的文件或整个子树打包为 ZIP 下载，或借助铸造的 ?share 分享链接绕过认证读取文件，造成未授权的信息泄露。\n修复版本中通过修复 commit 2dc4a1124a168fe83624f42c28e4c68a7dd42204（PR #384）移除三处 aclErr == nil 守卫：bulkDownload 顶层选择校验与 CreateShareHandler 在 findEffectiveACL 返回错误时记录日志并继续应用携带 denyAllAuth 的 ACL，由 applyCustomAuth 以 HTTP 401 拒绝请求；递归 walker 改为 ACL 读取出错或未满足时直接跳过对应文件，避免受保护文件进入归档，并新增 httpserver/failclosed_acl_test.go 回归测试覆盖上述场景；官方安全公告标注修复版本为 v2.2.0，阻断未授权批量下载与分享铸造绕过 ACL 校验的利用链路。",
+    "effects": [
+      {
+        "comp_name": "goshs.de/goshs/v2",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[2.1.1,2.2.0)",
+            "min_fixed_version": "2.2.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "未能安全地进行程序失效（Failing Open）",
+    "kind_en": "Not Failing Securely ('Failing Open')",
+    "last_modified_time": "2026-12-13",
+    "level": "High",
+    "mps_id": "MPS-7ktq-ug2j",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-13",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-7ktq-ug2j",
+        "name": "https://www.oscs1024.com/hd/MPS-7ktq-ug2j"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150705",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150705"
+      },
+      {
+        "url": "https://github.com/goshs-labs/goshs/security/advisories/GHSA-3q39-wmcx-q397",
+        "name": "GitHub Security Advisory (GHSA-3q39-wmcx-q397)"
+      },
+      {
+        "url": "https://github.com/goshs-labs/goshs/commit/2dc4a1124a168fe83624f42c28e4c68a7dd42204",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/goshs-labs/goshs/blob/v2.1.9/httpserver/filebased.go#L94-L107",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/goshs-labs/goshs/blob/v2.1.9/httpserver/updown.go#L409-L420",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/goshs-labs/goshs/blob/v2.1.9/httpserver/updown.go#L469-L476",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/goshs-2.1.1-through-2.1.9-authorization-bypass-via-bulk-download",
+        "name": "VulnCheck Advisory: goshs 2.1.1 through 2.1.9 Authorization Bypass via ?bulk Download"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "goshs bulkDownload 鉴权绕过漏洞"
+  },
+  "first_saved_at": "2026-12-12T20:26:39+00:00"
+}
