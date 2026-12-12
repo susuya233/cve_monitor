@@ -1,0 +1,185 @@
+{
+  "saved_at": "2026-12-12T04:57:35+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-c9bz-xtuh",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-148824",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security@wordfence.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ]
+    },
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-98",
+    "description": "AliNext Lite（原名 Ali2Woo Lite，WordPress.org 插件目录标识 ali2woo-lite）是一款以 GPLv3 协议开源的 WordPress WooCommerce 速卖通（AliExpress）代发货插件，提供商品导入、定价规则、评论同步与订单自动化等功能，其内置 JSON API 模块在前台请求上对外提供控制器接口。\n受影响版本中，插件将 JSON API 分发器注册在公开的 template_redirect 钩子上，默认启用的 core 控制器提供无需认证即可访问的 core/info 端点；该端点的 JSON_API_Core_Controller::info() 方法将请求参数 controller 未经校验直接传入 JSON_API::controller_info()，后者经 controller_path() 把该参数拼接进插件 controllers 目录与当前主题目录下的候选文件路径（形如 $dir/$controller.php），全程缺少字符白名单、跨目录序列过滤与目录前缀限定，未授权远程攻击者可在 controller 参数中携带 ../ 跨目录序列包含服务器上任意以 .php 结尾的文件，controller_info() 会以 file_get_contents() 读取该文件并把其中正则提取的控制器描述行回显给攻击者，同时通过 require_once($path) 执行该文件中的 PHP 代码，攻击者借此可绕过访问控制、获取敏感信息，在服务器上存在可被上传的 .php 文件时会导致远程代码执行。\n修复版本中通过在 JSON_API 类新增 is_valid_controller() 校验实现修复：controller 参数必须为纯字母数字下划线标识符并命中已知控制器白名单，controller_path() 先行调用该校验、非法时直接返回 null，再将候选路径 realpath 后限定在插件 controllers 目录与当前主题目录前缀内，core 控制器 info() 也在调用 controller_info() 前先校验 controller 参数，从而切断跨目录路径拼接与任意 .php 文件包含执行的利用链路。",
+    "effects": [
+      {
+        "comp_name": "ali2woo-lite",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,3.7.7)",
+            "min_fixed_version": "3.7.7",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "php远程文件包含",
+    "kind_en": "PHP 程序中 Include/Require 语句的文件名控制不当（“PHP 远程文件包含”）",
+    "last_modified_time": "2026-12-12",
+    "level": "High",
+    "mps_id": "MPS-c9bz-xtuh",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-12",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-c9bz-xtuh",
+        "name": "https://www.oscs1024.com/hd/MPS-c9bz-xtuh"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-148824",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-148824"
+      },
+      {
+        "url": "https://www.wordfence.com/threat-intel/vulnerabilities/id/e3b9b933-7048-4ede-aff5-5372252637c2?source=cve",
+        "name": ""
+      },
+      {
+        "url": "https://plugins.trac.wordpress.org/browser/ali2woo-lite/trunk/includes/libs/json_api/singletons/api.php#L421",
+        "name": ""
+      },
+      {
+        "url": "https://plugins.trac.wordpress.org/browser/ali2woo-lite/trunk/includes/libs/json_api/singletons/api.php#L442",
+        "name": ""
+      },
+      {
+        "url": "https://plugins.trac.wordpress.org/browser/ali2woo-lite/trunk/includes/libs/json_api/controllers/core.php#L72",
+        "name": ""
+      },
+      {
+        "url": "https://plugins.trac.wordpress.org/browser/ali2woo-lite/trunk/includes/libs/json_api/singletons/query.php#L28",
+        "name": ""
+      },
+      {
+        "url": "https://plugins.trac.wordpress.org/browser/ali2woo-lite/trunk/includes/libs/json_api/controllers/core.php#L63",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "AliNext Lite 插件 JSON API 模块本地文件包含漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-148824",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security@wordfence.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ]
+    },
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-98",
+    "description": "AliNext Lite（原名 Ali2Woo Lite，WordPress.org 插件目录标识 ali2woo-lite）是一款以 GPLv3 协议开源的 WordPress WooCommerce 速卖通（AliExpress）代发货插件，提供商品导入、定价规则、评论同步与订单自动化等功能，其内置 JSON API 模块在前台请求上对外提供控制器接口。\n受影响版本中，插件将 JSON API 分发器注册在公开的 template_redirect 钩子上，默认启用的 core 控制器提供无需认证即可访问的 core/info 端点；该端点的 JSON_API_Core_Controller::info() 方法将请求参数 controller 未经校验直接传入 JSON_API::controller_info()，后者经 controller_path() 把该参数拼接进插件 controllers 目录与当前主题目录下的候选文件路径（形如 $dir/$controller.php），全程缺少字符白名单、跨目录序列过滤与目录前缀限定，未授权远程攻击者可在 controller 参数中携带 ../ 跨目录序列包含服务器上任意以 .php 结尾的文件，controller_info() 会以 file_get_contents() 读取该文件并把其中正则提取的控制器描述行回显给攻击者，同时通过 require_once($path) 执行该文件中的 PHP 代码，攻击者借此可绕过访问控制、获取敏感信息，在服务器上存在可被上传的 .php 文件时会导致远程代码执行。\n修复版本中通过在 JSON_API 类新增 is_valid_controller() 校验实现修复：controller 参数必须为纯字母数字下划线标识符并命中已知控制器白名单，controller_path() 先行调用该校验、非法时直接返回 null，再将候选路径 realpath 后限定在插件 controllers 目录与当前主题目录前缀内，core 控制器 info() 也在调用 controller_info() 前先校验 controller 参数，从而切断跨目录路径拼接与任意 .php 文件包含执行的利用链路。",
+    "effects": [
+      {
+        "comp_name": "ali2woo-lite",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,3.7.7)",
+            "min_fixed_version": "3.7.7",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "php远程文件包含",
+    "kind_en": "Improper Control of Filename for Include/Require Statement in PHP Program ('PHP Remote File Inclusion')",
+    "last_modified_time": "2026-12-12",
+    "level": "High",
+    "mps_id": "MPS-c9bz-xtuh",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-12",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-c9bz-xtuh",
+        "name": "https://www.oscs1024.com/hd/MPS-c9bz-xtuh"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-148824",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-148824"
+      },
+      {
+        "url": "https://www.wordfence.com/threat-intel/vulnerabilities/id/e3b9b933-7048-4ede-aff5-5372252637c2?source=cve",
+        "name": ""
+      },
+      {
+        "url": "https://plugins.trac.wordpress.org/browser/ali2woo-lite/trunk/includes/libs/json_api/singletons/api.php#L421",
+        "name": ""
+      },
+      {
+        "url": "https://plugins.trac.wordpress.org/browser/ali2woo-lite/trunk/includes/libs/json_api/singletons/api.php#L442",
+        "name": ""
+      },
+      {
+        "url": "https://plugins.trac.wordpress.org/browser/ali2woo-lite/trunk/includes/libs/json_api/controllers/core.php#L72",
+        "name": ""
+      },
+      {
+        "url": "https://plugins.trac.wordpress.org/browser/ali2woo-lite/trunk/includes/libs/json_api/singletons/query.php#L28",
+        "name": ""
+      },
+      {
+        "url": "https://plugins.trac.wordpress.org/browser/ali2woo-lite/trunk/includes/libs/json_api/controllers/core.php#L63",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "AliNext Lite 插件 JSON API 模块本地文件包含漏洞"
+  },
+  "first_saved_at": "2026-12-12T04:57:35+00:00"
+}
