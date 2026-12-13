@@ -1,0 +1,177 @@
+{
+  "saved_at": "2026-12-13T08:58:06+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-r0q1-62km",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-111176",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "vulnerabilities@zephyrproject.org",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ]
+    },
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-843",
+    "description": "Zephyr 是 Zephyr Project 维护的开源物联网实时操作系统（RTOS），被大量嵌入式与联网设备厂商采用，其网络子系统包含符合 IEEE 1588 标准的 PTP（精确时间协议）协议栈，用于网络设备间的高精度时钟同步。\n受影响版本中，目标设备以边界时钟模式运行（CONFIG_PTP_BOUNDARY_CLOCK，配置两个及以上端口）收到组播标志置位且 boundaryHops 非零的 PTP 管理消息并向其他端口转发时，ptp_clock_management_msg_process() 调用 clock_forward_management_msg()，经 ptp_msg_pre_send() 进入 subsys/net/lib/ptp/tlv.c 的 tlv_mgmt_pre_send()；该函数对 CLOCK_DESCRIPTION 管理 TLV 执行容器指针换算宏 CONTAINER_OF() 时作用于 TLV 指针本身而非容器内 tlv 成员，推算出的 container->clock_desc 直接覆盖接收报文字节，clock_desc->protocol_addr 取自攻击者可控数据，字节序交换函数 tlv_htons() 随后对 protocol_addr->protocol 与 protocol_addr->addr_len 交换 16 位字节序，未授权远程攻击者可借此让设备在发送方选定地址读取并写回 16 位数据：地址无效时设备崩溃，地址可控时破坏内核数据（如指针与长度字段），PTP 管理消息无认证且 UDP 传输套接字绑定 INADDR_ANY，任何能向设备投递 PTP general 消息的主机均可触发。\n修复版本中通过重构 TLV 收发接口消除该缺陷：ptp_tlv_pre_send() 与 tlv_mgmt_pre_send() 的形参改为指向容器内 tlv 成员的二级指针（struct ptp_tlv ** 与 struct ptp_tlv_mgmt **），调用方 msg_tlv_pre_send() 改传 &tlv_container->tlv，tlv.c 内三处 CONTAINER_OF() 改为以容器内 tlv 成员地址为基准计算容器基址，clock_desc 不再覆盖接收报文字节，字节序交换改为作用于容器内保存的字段，接收路径 CLOCK_DESCRIPTION 与 USER_DESCRIPTION 解析中的同类误用同步修正，并新增 tests/net/ptp/tlv_mgmt 回归测试覆盖接收与转发流程，阻断未授权远程攻击者在攻击者选定地址交换字节、破坏内核数据的利用链路。",
+    "effects": [
+      {
+        "comp_name": "zephyr",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.4.0,4.5.0)",
+            "min_fixed_version": "4.5.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.7.0,4.3.2)",
+            "min_fixed_version": "4.3.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "使用不兼容类型访问资源（类型混淆）",
+    "kind_en": "使用不兼容类型访问资源（“类型混淆”）",
+    "last_modified_time": "2026-12-13",
+    "level": "High",
+    "mps_id": "MPS-r0q1-62km",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-13",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-r0q1-62km",
+        "name": "https://www.oscs1024.com/hd/MPS-r0q1-62km"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111176",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-111176"
+      },
+      {
+        "url": "https://github.com/zephyrproject-rtos/zephyr/commit/395471c0aa49c0f8540feff3e8b8fd5e3a4441d4",
+        "name": "Fix commit 395471c0aa49"
+      },
+      {
+        "url": "https://github.com/zephyrproject-rtos/zephyr/commit/41badc09d7ff2b97db7a7e9f1c93944846349e61",
+        "name": "Fix commit 41badc09d7ff"
+      },
+      {
+        "url": "https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-v86r-5vw6-jvrg",
+        "name": "GHSA-v86r-5vw6-jvrg"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "Zephyr PTP 管理消息转发任意地址内存破坏漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-111176",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "vulnerabilities@zephyrproject.org",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ]
+    },
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-843",
+    "description": "Zephyr 是 Zephyr Project 维护的开源物联网实时操作系统（RTOS），被大量嵌入式与联网设备厂商采用，其网络子系统包含符合 IEEE 1588 标准的 PTP（精确时间协议）协议栈，用于网络设备间的高精度时钟同步。\n受影响版本中，目标设备以边界时钟模式运行（CONFIG_PTP_BOUNDARY_CLOCK，配置两个及以上端口）收到组播标志置位且 boundaryHops 非零的 PTP 管理消息并向其他端口转发时，ptp_clock_management_msg_process() 调用 clock_forward_management_msg()，经 ptp_msg_pre_send() 进入 subsys/net/lib/ptp/tlv.c 的 tlv_mgmt_pre_send()；该函数对 CLOCK_DESCRIPTION 管理 TLV 执行容器指针换算宏 CONTAINER_OF() 时作用于 TLV 指针本身而非容器内 tlv 成员，推算出的 container->clock_desc 直接覆盖接收报文字节，clock_desc->protocol_addr 取自攻击者可控数据，字节序交换函数 tlv_htons() 随后对 protocol_addr->protocol 与 protocol_addr->addr_len 交换 16 位字节序，未授权远程攻击者可借此让设备在发送方选定地址读取并写回 16 位数据：地址无效时设备崩溃，地址可控时破坏内核数据（如指针与长度字段），PTP 管理消息无认证且 UDP 传输套接字绑定 INADDR_ANY，任何能向设备投递 PTP general 消息的主机均可触发。\n修复版本中通过重构 TLV 收发接口消除该缺陷：ptp_tlv_pre_send() 与 tlv_mgmt_pre_send() 的形参改为指向容器内 tlv 成员的二级指针（struct ptp_tlv ** 与 struct ptp_tlv_mgmt **），调用方 msg_tlv_pre_send() 改传 &tlv_container->tlv，tlv.c 内三处 CONTAINER_OF() 改为以容器内 tlv 成员地址为基准计算容器基址，clock_desc 不再覆盖接收报文字节，字节序交换改为作用于容器内保存的字段，接收路径 CLOCK_DESCRIPTION 与 USER_DESCRIPTION 解析中的同类误用同步修正，并新增 tests/net/ptp/tlv_mgmt 回归测试覆盖接收与转发流程，阻断未授权远程攻击者在攻击者选定地址交换字节、破坏内核数据的利用链路。",
+    "effects": [
+      {
+        "comp_name": "zephyr",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.4.0,4.5.0)",
+            "min_fixed_version": "4.5.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.7.0,4.3.2)",
+            "min_fixed_version": "4.3.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "使用不兼容类型访问资源（类型混淆）",
+    "kind_en": "Access of Resource Using Incompatible Type ('Type Confusion')",
+    "last_modified_time": "2026-12-13",
+    "level": "High",
+    "mps_id": "MPS-r0q1-62km",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-13",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-r0q1-62km",
+        "name": "https://www.oscs1024.com/hd/MPS-r0q1-62km"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111176",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-111176"
+      },
+      {
+        "url": "https://github.com/zephyrproject-rtos/zephyr/commit/395471c0aa49c0f8540feff3e8b8fd5e3a4441d4",
+        "name": "Fix commit 395471c0aa49"
+      },
+      {
+        "url": "https://github.com/zephyrproject-rtos/zephyr/commit/41badc09d7ff2b97db7a7e9f1c93944846349e61",
+        "name": "Fix commit 41badc09d7ff"
+      },
+      {
+        "url": "https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-v86r-5vw6-jvrg",
+        "name": "GHSA-v86r-5vw6-jvrg"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "Zephyr PTP 管理消息转发任意地址内存破坏漏洞"
+  },
+  "first_saved_at": "2026-12-13T08:58:06+00:00"
+}
