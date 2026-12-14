@@ -1,0 +1,179 @@
+{
+  "saved_at": "2026-12-14T15:10:12+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-hy0j-dwa8",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150218",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:L/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:L/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-918",
+    "description": "Nagios XI 是 Nagios Enterprises 推出的商业化网络监控平台，由 Nagios Core 监控引擎与基于 PHP 的 Web 控制台组成，广泛用于企业服务器、网络设备与应用系统的集中监控与告警；其 Web 控制台中的传统 Dashlet 包装器 classic-dashlet-wrapper.php 用于兼容加载旧版仪表盘小部件。\n受影响版本中，未授权远程攻击者向 classic-dashlet-wrapper.php 发送携带 base64 编码 JSON args 参数的 GET 请求，该包装器既不校验登录状态，也不限制请求协议与目标主机，直接把 args 中的 url1 值传入 RSS Dashlet 所用 MagpieRSS 库的 magpie_fetch_url() 函数发起服务端请求，攻击者可据此向内网主机与端口发起探测，并利用 php://filter 过滤器链把响应报错信息变成探测原语，读取任意本地文件的部分内容，例如存放 Nagios XI Web 用户口令哈希的 htpasswd.users 文件，进而离线破解口令哈希获得管理后台登录凭证。\n修复版本中通过为传统 Dashlet 处理入口补充身份认证校验，未认证请求无法再解析 args 参数并进入 Dashlet 加载与 RSS 抓取流程，对应厂商公告中 2026R2.1 对 legacy dashlets 认证校验缺陷的修复，从而阻断未授权请求到达 magpie_fetch_url() 的利用链路。",
+    "effects": [
+      {
+        "comp_name": "nagios_xi",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,2026R2.1)",
+            "min_fixed_version": "2026R2.1",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "SSRF",
+    "kind_en": "服务器端请求伪造 (SSRF)",
+    "last_modified_time": "2026-12-14",
+    "level": "High",
+    "mps_id": "MPS-hy0j-dwa8",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-14",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-hy0j-dwa8",
+        "name": "https://www.oscs1024.com/hd/MPS-hy0j-dwa8"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150218",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150218"
+      },
+      {
+        "url": "https://www.nagios.com/security-disclosures/nagios-xi/2026r2-1/",
+        "name": "Nagios XI 2026R2.1 Security Disclosure"
+      },
+      {
+        "url": "https://www.nagios.com/changelog/nagios-xi/",
+        "name": "Nagios XI Changelog"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/nagios-xi-before-2026r2-1-unauthenticated-ssrf-via-legacy-dashlet-wrapper",
+        "name": "VulnCheck Advisory: Nagios XI before 2026R2.1 Unauthenticated SSRF via Legacy Dashlet Wrapper"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Nagios XI 未授权服务端请求伪造致本地文件信息泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150218",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:L/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:L/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-918",
+    "description": "Nagios XI 是 Nagios Enterprises 推出的商业化网络监控平台，由 Nagios Core 监控引擎与基于 PHP 的 Web 控制台组成，广泛用于企业服务器、网络设备与应用系统的集中监控与告警；其 Web 控制台中的传统 Dashlet 包装器 classic-dashlet-wrapper.php 用于兼容加载旧版仪表盘小部件。\n受影响版本中，未授权远程攻击者向 classic-dashlet-wrapper.php 发送携带 base64 编码 JSON args 参数的 GET 请求，该包装器既不校验登录状态，也不限制请求协议与目标主机，直接把 args 中的 url1 值传入 RSS Dashlet 所用 MagpieRSS 库的 magpie_fetch_url() 函数发起服务端请求，攻击者可据此向内网主机与端口发起探测，并利用 php://filter 过滤器链把响应报错信息变成探测原语，读取任意本地文件的部分内容，例如存放 Nagios XI Web 用户口令哈希的 htpasswd.users 文件，进而离线破解口令哈希获得管理后台登录凭证。\n修复版本中通过为传统 Dashlet 处理入口补充身份认证校验，未认证请求无法再解析 args 参数并进入 Dashlet 加载与 RSS 抓取流程，对应厂商公告中 2026R2.1 对 legacy dashlets 认证校验缺陷的修复，从而阻断未授权请求到达 magpie_fetch_url() 的利用链路。",
+    "effects": [
+      {
+        "comp_name": "nagios_xi",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,2026R2.1)",
+            "min_fixed_version": "2026R2.1",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "SSRF",
+    "kind_en": "Server-Side Request Forgery (SSRF)",
+    "last_modified_time": "2026-12-14",
+    "level": "High",
+    "mps_id": "MPS-hy0j-dwa8",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-14",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-hy0j-dwa8",
+        "name": "https://www.oscs1024.com/hd/MPS-hy0j-dwa8"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150218",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150218"
+      },
+      {
+        "url": "https://www.nagios.com/security-disclosures/nagios-xi/2026r2-1/",
+        "name": "Nagios XI 2026R2.1 Security Disclosure"
+      },
+      {
+        "url": "https://www.nagios.com/changelog/nagios-xi/",
+        "name": "Nagios XI Changelog"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/nagios-xi-before-2026r2-1-unauthenticated-ssrf-via-legacy-dashlet-wrapper",
+        "name": "VulnCheck Advisory: Nagios XI before 2026R2.1 Unauthenticated SSRF via Legacy Dashlet Wrapper"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Nagios XI 未授权服务端请求伪造致本地文件信息泄露漏洞"
+  },
+  "first_saved_at": "2026-12-14T15:10:12+00:00"
+}
