@@ -1,0 +1,167 @@
+{
+  "saved_at": "2026-12-15T12:23:56+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-f1u8-75ep",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序未正确处理用户上传的文件，从而导致程序可以读取、处理或存储未经授权的文件\n",
+        "title": "什么是任意文件上传"
+      },
+      {
+        "content": "- 欺骗攻击：攻击者可以通过发送伪造的文件来欺骗程序，从而导致程序读取、处理或存储未经授权的文件。\n- 文件格式攻击：攻击者可以通过选择特定的文件格式，例如压缩文件或 ZIP 文件，从而利用上传的文件来篡改程序的执行结果或窃取程序中的重要数据。\n",
+        "title": "任意文件上传常见的攻击方式"
+      },
+      {
+        "content": "- 使用安全文件传输协议 (FTP):使用安全 FTP 协议可以确保上传的文件格式、大小、权限等符合预期，同时可以防止文件读取、篡改或存储漏洞。\n- 使用文件上传过滤器：使用文件上传过滤器可以过滤上传的文件，以确保文件的格式、大小、权限等符合预期，同时可以防止文件读取、篡改或存储漏洞。\n- 使用白名单机制：使用白名单机制可以只允许特定的文件格式、大小、权限等存在的文件上传，从而防止非法文件的上传和攻击。\n- 定期更新和升级程序：定期更新和升级程序可以修复已知的漏洞，并增强程序的安全性。",
+        "title": "如何预防任意文件上传"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-75789",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "security@pandorafms.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:N/AU:Y/R:U/V:C/RE:M/U:Red",
+          "severity": "critical",
+          "base_score": 9.2
+        }
+      ]
+    },
+    "cvss_score": 9.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:N/AU:Y/R:U/V:C/RE:M/U:Red",
+    "cwe": "CWE-434",
+    "description": "Pandora ITSM 是西班牙厂商 Pandora FMS（Artica ST）旗下的商业 IT 服务管理（ITSM）平台，前身是开源项目 Integria IMS，2023 年品牌统一后以闭源企业版发布，提供工单、项目管理、资产与附件上传等 ITSM 流程功能，采用 PHP 开发，支持本地私有化部署。\n受影响版本中，文件上传处理缺少上传目标目录与文件类型校验，攻击者可完全控制写入位置和写入内容；叠加 AJAX 入口的认证绕过后，未授权远程攻击者无需任何凭证即可调用该上传接口，把任意内容写入服务器上可由 Web 服务解析的路径。按官方公告口径，在会把上传文件当作脚本执行的部署中（附件目录位于 Web 根目录并被 PHP 解析），写入的脚本文件可被远程请求触发执行，最终导致服务器上的远程代码执行。\n修复版本中通过 Pandora ITSM 5.0.111（OUM #111，Build 261125）完成修复，厂商针对公告指出的上传目标目录与文件类型校验缺失及 AJAX 认证绕过问题发布闭源修复版本；升级后上传接口恢复目标路径与文件类型约束、AJAX 入口恢复认证检查，阻断未授权任意文件写入到远程代码执行的利用链路。具体修复代码未公开，以官方公告为准。",
+    "effects": [
+      {
+        "comp_name": "pandora itsm",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[5.0.109-260603,5.0.111)",
+            "min_fixed_version": "5.0.111",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "任意文件上传",
+    "kind_en": "危险类型文件无限制上传",
+    "last_modified_time": "2026-12-15",
+    "level": "Critical",
+    "mps_id": "MPS-f1u8-75ep",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-15",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-f1u8-75ep",
+        "name": "https://www.oscs1024.com/hd/MPS-f1u8-75ep"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-75789",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-75789"
+      },
+      {
+        "url": "https://pandorafms.com/en/security/common-vulnerabilities-and-exposures/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [],
+    "title": "Pandora ITSM 文件上传模块任意文件写入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序未正确处理用户上传的文件，从而导致程序可以读取、处理或存储未经授权的文件\n",
+        "title": "什么是任意文件上传"
+      },
+      {
+        "content": "- 欺骗攻击：攻击者可以通过发送伪造的文件来欺骗程序，从而导致程序读取、处理或存储未经授权的文件。\n- 文件格式攻击：攻击者可以通过选择特定的文件格式，例如压缩文件或 ZIP 文件，从而利用上传的文件来篡改程序的执行结果或窃取程序中的重要数据。\n",
+        "title": "任意文件上传常见的攻击方式"
+      },
+      {
+        "content": "- 使用安全文件传输协议 (FTP):使用安全 FTP 协议可以确保上传的文件格式、大小、权限等符合预期，同时可以防止文件读取、篡改或存储漏洞。\n- 使用文件上传过滤器：使用文件上传过滤器可以过滤上传的文件，以确保文件的格式、大小、权限等符合预期，同时可以防止文件读取、篡改或存储漏洞。\n- 使用白名单机制：使用白名单机制可以只允许特定的文件格式、大小、权限等存在的文件上传，从而防止非法文件的上传和攻击。\n- 定期更新和升级程序：定期更新和升级程序可以修复已知的漏洞，并增强程序的安全性。",
+        "title": "如何预防任意文件上传"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-75789",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "security@pandorafms.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:N/AU:Y/R:U/V:C/RE:M/U:Red",
+          "severity": "critical",
+          "base_score": 9.2
+        }
+      ]
+    },
+    "cvss_score": 9.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:N/AU:Y/R:U/V:C/RE:M/U:Red",
+    "cwe": "CWE-434",
+    "description": "Pandora ITSM 是西班牙厂商 Pandora FMS（Artica ST）旗下的商业 IT 服务管理（ITSM）平台，前身是开源项目 Integria IMS，2023 年品牌统一后以闭源企业版发布，提供工单、项目管理、资产与附件上传等 ITSM 流程功能，采用 PHP 开发，支持本地私有化部署。\n受影响版本中，文件上传处理缺少上传目标目录与文件类型校验，攻击者可完全控制写入位置和写入内容；叠加 AJAX 入口的认证绕过后，未授权远程攻击者无需任何凭证即可调用该上传接口，把任意内容写入服务器上可由 Web 服务解析的路径。按官方公告口径，在会把上传文件当作脚本执行的部署中（附件目录位于 Web 根目录并被 PHP 解析），写入的脚本文件可被远程请求触发执行，最终导致服务器上的远程代码执行。\n修复版本中通过 Pandora ITSM 5.0.111（OUM #111，Build 261125）完成修复，厂商针对公告指出的上传目标目录与文件类型校验缺失及 AJAX 认证绕过问题发布闭源修复版本；升级后上传接口恢复目标路径与文件类型约束、AJAX 入口恢复认证检查，阻断未授权任意文件写入到远程代码执行的利用链路。具体修复代码未公开，以官方公告为准。",
+    "effects": [
+      {
+        "comp_name": "pandora itsm",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[5.0.109-260603,5.0.111)",
+            "min_fixed_version": "5.0.111",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "任意文件上传",
+    "kind_en": "Unrestricted Upload of File with Dangerous Type",
+    "last_modified_time": "2026-12-15",
+    "level": "Critical",
+    "mps_id": "MPS-f1u8-75ep",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-15",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-f1u8-75ep",
+        "name": "https://www.oscs1024.com/hd/MPS-f1u8-75ep"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-75789",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-75789"
+      },
+      {
+        "url": "https://pandorafms.com/en/security/common-vulnerabilities-and-exposures/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [],
+    "title": "Pandora ITSM 文件上传模块任意文件写入漏洞"
+  },
+  "first_saved_at": "2026-12-15T12:23:56+00:00"
+}

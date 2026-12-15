@@ -1,0 +1,197 @@
+{
+  "saved_at": "2026-12-15T12:24:04+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-vz7n-3m2h",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中的访问控制机制未正确实现，从而导致未授权的用户或资源可以被访问或篡改。",
+        "title": "什么是访问控制不当"
+      },
+      {
+        "content": "- 特权提升攻击：攻击者可以通过利用此缺陷，绕过应用程序的访问控制机制，获取系统管理员权限，从而完全控制系统。\n- 数据泄露攻击：攻击者可以通过利用此缺陷，获取系统中敏感数据，如用户凭证、信用卡信息等。\n- 拒绝服务攻击：攻击者可以通过利用此缺陷，对系统进行拒绝服务攻击，从而使系统无法正常工作。\n",
+        "title": "访问控制不当常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防访问控制不当"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-152132",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "5a6e4751-2f3f-4070-9419-94fb35b644e8",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "5a6e4751-2f3f-4070-9419-94fb35b644e8",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-284",
+    "description": "Directorist 是 wpWax 开发的 WordPress 开源商业目录插件（GPLv3，wordpress.org 显示在线安装量约 2 万），用于搭建本地商户目录、分类信息与列表类站点，其内置定价计划（Pricing Plan）与收款功能会在数据库中生成 atbdp_orders 订单记录，并通过 REST API 提供订单查询接口。\n受影响版本中，插件注册 /wp-json/directorist/v1/orders 只读接口，Orders_Controller::get_items_permissions_check() 方法把父类 Abstract_Posts_Controller 基于 read_private_posts 能力的权限校验覆盖为单纯的 is_user_logged_in() 登录判断；持有 Subscriber 级（站点默认注册角色）账号的远程攻击者向该接口发送不带 customer 参数的 GET 请求时，get_items() 经 prepare_objects_query() 组装 WP_Query 参数，author 条件直接取值为空的 customer 参数而未强制限定为当前用户 ID，查询返回全部 atbdp_orders 记录，每条订单响应中包含 _transaction_id 交易号、_amount 金额、_currency 币种、_payment_gateway 支付网关、_payment_status 支付状态、customer 客户用户 ID 与关联 listing ID 等其他用户的订单和交易元数据，可被未授权批量枚举。\n修复版本中通过重写订单控制器完成修复：8.8.1 起移除旧的 class-orders-controller.php 并新增 class-order-controller.php，非管理员的 /orders 列表路由改由 index() 调用 get_by_user_id( get_current_user_id() ) 强制限定查询范围为当前用户自身订单；8.9.6 至最新 8.13 恢复旧版接口形态后，Orders_Controller::get_order_query() 对未通过 admin_permissions_check()（current_user_can( 'manage_options' )）的请求强制追加 d_order.user_id 等于当前用户 ID 的条件，阻止 Subscriber 借助任意 customer 参数越权查询，切断未授权枚举全部订单与交易元数据的利用链路。",
+    "effects": [
+      {
+        "comp_name": "directorist",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[8.5,8.8.1)",
+            "min_fixed_version": "8.8.1",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "访问控制不当",
+    "kind_en": "访问控制不当",
+    "last_modified_time": "2026-12-15",
+    "level": "High",
+    "mps_id": "MPS-vz7n-3m2h",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-15",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-vz7n-3m2h",
+        "name": "https://www.oscs1024.com/hd/MPS-vz7n-3m2h"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-152132",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-152132"
+      },
+      {
+        "url": "https://wordpress.org/plugins/directorist/",
+        "name": ""
+      },
+      {
+        "url": "https://plugins.trac.wordpress.org/browser/directorist/tags/8.7.3/includes/rest-api/Version1/class-orders-controller.php",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Directorist orders REST 接口订单信息未授权枚举漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中的访问控制机制未正确实现，从而导致未授权的用户或资源可以被访问或篡改。",
+        "title": "什么是访问控制不当"
+      },
+      {
+        "content": "- 特权提升攻击：攻击者可以通过利用此缺陷，绕过应用程序的访问控制机制，获取系统管理员权限，从而完全控制系统。\n- 数据泄露攻击：攻击者可以通过利用此缺陷，获取系统中敏感数据，如用户凭证、信用卡信息等。\n- 拒绝服务攻击：攻击者可以通过利用此缺陷，对系统进行拒绝服务攻击，从而使系统无法正常工作。\n",
+        "title": "访问控制不当常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防访问控制不当"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-152132",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "5a6e4751-2f3f-4070-9419-94fb35b644e8",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "5a6e4751-2f3f-4070-9419-94fb35b644e8",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-284",
+    "description": "Directorist 是 wpWax 开发的 WordPress 开源商业目录插件（GPLv3，wordpress.org 显示在线安装量约 2 万），用于搭建本地商户目录、分类信息与列表类站点，其内置定价计划（Pricing Plan）与收款功能会在数据库中生成 atbdp_orders 订单记录，并通过 REST API 提供订单查询接口。\n受影响版本中，插件注册 /wp-json/directorist/v1/orders 只读接口，Orders_Controller::get_items_permissions_check() 方法把父类 Abstract_Posts_Controller 基于 read_private_posts 能力的权限校验覆盖为单纯的 is_user_logged_in() 登录判断；持有 Subscriber 级（站点默认注册角色）账号的远程攻击者向该接口发送不带 customer 参数的 GET 请求时，get_items() 经 prepare_objects_query() 组装 WP_Query 参数，author 条件直接取值为空的 customer 参数而未强制限定为当前用户 ID，查询返回全部 atbdp_orders 记录，每条订单响应中包含 _transaction_id 交易号、_amount 金额、_currency 币种、_payment_gateway 支付网关、_payment_status 支付状态、customer 客户用户 ID 与关联 listing ID 等其他用户的订单和交易元数据，可被未授权批量枚举。\n修复版本中通过重写订单控制器完成修复：8.8.1 起移除旧的 class-orders-controller.php 并新增 class-order-controller.php，非管理员的 /orders 列表路由改由 index() 调用 get_by_user_id( get_current_user_id() ) 强制限定查询范围为当前用户自身订单；8.9.6 至最新 8.13 恢复旧版接口形态后，Orders_Controller::get_order_query() 对未通过 admin_permissions_check()（current_user_can( 'manage_options' )）的请求强制追加 d_order.user_id 等于当前用户 ID 的条件，阻止 Subscriber 借助任意 customer 参数越权查询，切断未授权枚举全部订单与交易元数据的利用链路。",
+    "effects": [
+      {
+        "comp_name": "directorist",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[8.5,8.8.1)",
+            "min_fixed_version": "8.8.1",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "访问控制不当",
+    "kind_en": "Improper Access Control",
+    "last_modified_time": "2026-12-15",
+    "level": "High",
+    "mps_id": "MPS-vz7n-3m2h",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-15",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-vz7n-3m2h",
+        "name": "https://www.oscs1024.com/hd/MPS-vz7n-3m2h"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-152132",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-152132"
+      },
+      {
+        "url": "https://wordpress.org/plugins/directorist/",
+        "name": ""
+      },
+      {
+        "url": "https://plugins.trac.wordpress.org/browser/directorist/tags/8.7.3/includes/rest-api/Version1/class-orders-controller.php",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Directorist orders REST 接口订单信息未授权枚举漏洞"
+  },
+  "first_saved_at": "2026-12-15T12:24:04+00:00"
+}

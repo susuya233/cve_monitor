@@ -1,9 +1,9 @@
 {
-  "saved_at": "2026-12-12T04:57:36+00:00",
+  "saved_at": "2026-12-15T12:24:08+00:00",
   "first_seen": true,
   "translated": true,
   "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
-  "source_page": "https://www.oscs1024.com/hd/MPS-09yz-4p5g",
+  "source_page": "https://www.oscs1024.com/hd/MPS-rk6v-2e1u",
   "detail": {
     "analysis_status": 0,
     "articles": [
@@ -21,29 +21,43 @@
       }
     ],
     "cnvd_id": "",
-    "cve_id": "CVE-2026-137118",
+    "cve_id": "CVE-2026-152155",
     "cvss": {
-      "cvssv31": [
+      "cvssv4": [
         {
-          "source": "security@wordfence.com",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:L/A:N",
+          "source": "1f61831b-2240-4c56-a7ad-1df654a69a89",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:P/VC:H/VI:H/VA:H/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "severity": "high",
-          "base_score": 7.2
+          "base_score": 7.5
         }
       ]
     },
-    "cvss_score": 7.2,
-    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:L/A:N",
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:P/VC:H/VI:H/VA:H/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
     "cwe": "CWE-79",
-    "description": "Easy SwipeBox 是 WordPress 插件目录中的开源灯箱（Lightbox）插件（标识 easy-swipebox），由 Leonardo Giacone 维护，用于自动检测页面中指向图片或 YouTube/Vimeo 视频的链接并套用 SwipeBox jQuery 组件展示，截至 2026-12-12 在营安装量约 2,000。\n受影响版本中，未授权远程攻击者经 wp-comments-post.php 提交包含图片链接的评论，并在该 a 标签的 title 属性中写入 HTML 实体编码的脚本标记；WordPress 核心 wp_kses 对属性值中已实体编码的字符原样保留，标记随评论入库，页面渲染时浏览器将属性值解码进 DOM；插件默认启用的自动检测（public/js/jquery.init.js）为指向图片扩展名的链接加 swipebox 类，访客点击后 jquery.swipebox.js 的 plugin.init 点击流程读取 attr(\"title\") 存入 elements，ui.setTitle 以 jQuery append(title) 将该已解码值作为 HTML 重新输出，注入脚本在点击访客的浏览器会话中执行，导致存储型 XSS，可窃取已登录用户的会话 Cookie 并以该用户身份操作后台。\n修复版本中通过 1.1.3（提交 48c0827d4bbfac863c154762b819f9ec4324b351，对应 WordPress.org 目录 changeset 3822309）将 setTitle 的 append(title) 改为 text(title)，灯箱标题一律按纯文本插入，不再被解析为 HTML；同一提交将 getVideo 通用视频分支的 iframe 构造由字符串拼接改为 attr() 属性赋值，阻断链接 URL 对 src 属性的逃逸注入，切断未授权评论存储型 XSS 的利用链路。",
+    "description": "XWiki Platform is a generic wiki platform.\n\n\n\nOn a wiki configured to let users request to join it, a user can put a script in the comment of their join request, and it runs in the browser of the administrator who opens the list of join requests. This stored cross-site scripting allows the attacker to perform operations with the administrator's rights. The vulnerability exists since XWiki 5.3-milestone-2.\n\n\n\nThe vulnerability has been patched in XWiki 16.10.18, 17.10.10, 18.4.1 and 18.5.0RC1.\n\n\n\nIt's possible to fix a vulnerable instance by editing the page WikiManager.WikiUsers to apply the same changes as in commit  afde76cf496d76338019264e601a87bd52fcebc1 https://github.com/xwiki/xwiki-platform/commit/afde76cf496d76338019264e601a87bd52fcebc1 .",
     "effects": [
       {
-        "comp_name": "easy-swipebox",
+        "comp_name": "xwiki-platform",
         "ecosystem": "linux",
         "versions": [
           {
-            "affected_version": "[0.9,1.1.3)",
-            "min_fixed_version": "1.1.3",
+            "affected_version": "(-∞,17.0.0-rc-1]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "(-∞,5.3-milestone-2]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "(-∞,18.0.0-rc-1]",
+            "min_fixed_version": "",
             "repository": "unmanaged",
             "solutions": [],
             "upstream": true
@@ -54,52 +68,36 @@
     "epss": -1,
     "exp": false,
     "exploit_requirement": "",
-    "exploit_requirement_cost": "中",
+    "exploit_requirement_cost": "低",
     "exploitability": "中",
     "fix_suggestion": "建议修复",
     "kind": "XSS",
     "kind_en": "网页生成期间输入的不正确中和（“跨站点脚本”）",
-    "last_modified_time": "2026-12-12",
+    "last_modified_time": "2026-12-15",
     "level": "High",
-    "mps_id": "MPS-09yz-4p5g",
+    "mps_id": "MPS-rk6v-2e1u",
     "poc": false,
     "poc_url": [],
-    "published_time": "2026-12-12",
+    "published_time": "2026-12-15",
     "reference_url_list": [
       {
-        "url": "https://www.oscs1024.com/hd/MPS-09yz-4p5g",
-        "name": "https://www.oscs1024.com/hd/MPS-09yz-4p5g"
+        "url": "https://www.oscs1024.com/hd/MPS-rk6v-2e1u",
+        "name": "https://www.oscs1024.com/hd/MPS-rk6v-2e1u"
       },
       {
-        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-137118",
-        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-137118"
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-152155",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-152155"
       },
       {
-        "url": "https://www.wordfence.com/threat-intel/vulnerabilities/id/d2e1b06b-bc8c-4521-81c7-4332868decf9?source=cve",
+        "url": "https://github.com/xwiki/xwiki-platform/security/advisories/GHSA-r2xf-cq29-rx4m",
         "name": ""
       },
       {
-        "url": "https://plugins.trac.wordpress.org/browser/easy-swipebox/tags/1.1.2/public/js/jquery.init.js#L7",
+        "url": "https://github.com/xwiki/xwiki-platform/commit/afde76cf496d76338019264e601a87bd52fcebc1",
         "name": ""
       },
       {
-        "url": "https://plugins.trac.wordpress.org/browser/easy-swipebox/tags/1.1.2/public/js/jquery.swipebox.js#L127",
-        "name": ""
-      },
-      {
-        "url": "https://plugins.trac.wordpress.org/browser/easy-swipebox/tags/1.1.2/public/js/jquery.swipebox.js#L768",
-        "name": ""
-      },
-      {
-        "url": "https://plugins.trac.wordpress.org/browser/easy-swipebox/tags/1.1.2/public/js/jquery.swipebox.js#L858",
-        "name": ""
-      },
-      {
-        "url": "https://plugins.trac.wordpress.org/browser/easy-swipebox/tags/1.1.2/public/js/jquery.swipebox.js#L725",
-        "name": ""
-      },
-      {
-        "url": "https://plugins.trac.wordpress.org/changeset/3822309/easy-swipebox/trunk/public/js/jquery.swipebox.js",
+        "url": "https://jira.xwiki.org/browse/XWIKI-24364",
         "name": ""
       }
     ],
@@ -107,7 +105,7 @@
     "tags": [
       "应用软件"
     ],
-    "title": "Easy SwipeBox 存储型 XSS 漏洞",
+    "title": "CVE-2026-152155漏洞",
     "_translated": true
   },
   "detail_original": {
@@ -127,29 +125,43 @@
       }
     ],
     "cnvd_id": "",
-    "cve_id": "CVE-2026-137118",
+    "cve_id": "CVE-2026-152155",
     "cvss": {
-      "cvssv31": [
+      "cvssv4": [
         {
-          "source": "security@wordfence.com",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:L/A:N",
+          "source": "1f61831b-2240-4c56-a7ad-1df654a69a89",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:P/VC:H/VI:H/VA:H/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "severity": "high",
-          "base_score": 7.2
+          "base_score": 7.5
         }
       ]
     },
-    "cvss_score": 7.2,
-    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:L/A:N",
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:P/VC:H/VI:H/VA:H/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
     "cwe": "CWE-79",
-    "description": "Easy SwipeBox 是 WordPress 插件目录中的开源灯箱（Lightbox）插件（标识 easy-swipebox），由 Leonardo Giacone 维护，用于自动检测页面中指向图片或 YouTube/Vimeo 视频的链接并套用 SwipeBox jQuery 组件展示，截至 2026-12-12 在营安装量约 2,000。\n受影响版本中，未授权远程攻击者经 wp-comments-post.php 提交包含图片链接的评论，并在该 a 标签的 title 属性中写入 HTML 实体编码的脚本标记；WordPress 核心 wp_kses 对属性值中已实体编码的字符原样保留，标记随评论入库，页面渲染时浏览器将属性值解码进 DOM；插件默认启用的自动检测（public/js/jquery.init.js）为指向图片扩展名的链接加 swipebox 类，访客点击后 jquery.swipebox.js 的 plugin.init 点击流程读取 attr(\"title\") 存入 elements，ui.setTitle 以 jQuery append(title) 将该已解码值作为 HTML 重新输出，注入脚本在点击访客的浏览器会话中执行，导致存储型 XSS，可窃取已登录用户的会话 Cookie 并以该用户身份操作后台。\n修复版本中通过 1.1.3（提交 48c0827d4bbfac863c154762b819f9ec4324b351，对应 WordPress.org 目录 changeset 3822309）将 setTitle 的 append(title) 改为 text(title)，灯箱标题一律按纯文本插入，不再被解析为 HTML；同一提交将 getVideo 通用视频分支的 iframe 构造由字符串拼接改为 attr() 属性赋值，阻断链接 URL 对 src 属性的逃逸注入，切断未授权评论存储型 XSS 的利用链路。",
+    "description": "XWiki Platform is a generic wiki platform.\n\n\n\nOn a wiki configured to let users request to join it, a user can put a script in the comment of their join request, and it runs in the browser of the administrator who opens the list of join requests. This stored cross-site scripting allows the attacker to perform operations with the administrator's rights. The vulnerability exists since XWiki 5.3-milestone-2.\n\n\n\nThe vulnerability has been patched in XWiki 16.10.18, 17.10.10, 18.4.1 and 18.5.0RC1.\n\n\n\nIt's possible to fix a vulnerable instance by editing the page WikiManager.WikiUsers to apply the same changes as in commit  afde76cf496d76338019264e601a87bd52fcebc1 https://github.com/xwiki/xwiki-platform/commit/afde76cf496d76338019264e601a87bd52fcebc1 .",
     "effects": [
       {
-        "comp_name": "easy-swipebox",
+        "comp_name": "xwiki-platform",
         "ecosystem": "linux",
         "versions": [
           {
-            "affected_version": "[0.9,1.1.3)",
-            "min_fixed_version": "1.1.3",
+            "affected_version": "(-∞,17.0.0-rc-1]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "(-∞,5.3-milestone-2]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "(-∞,18.0.0-rc-1]",
+            "min_fixed_version": "",
             "repository": "unmanaged",
             "solutions": [],
             "upstream": true
@@ -160,52 +172,36 @@
     "epss": -1,
     "exp": false,
     "exploit_requirement": "",
-    "exploit_requirement_cost": "中",
+    "exploit_requirement_cost": "低",
     "exploitability": "中",
     "fix_suggestion": "Recommend",
     "kind": "XSS",
     "kind_en": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
-    "last_modified_time": "2026-12-12",
+    "last_modified_time": "2026-12-15",
     "level": "High",
-    "mps_id": "MPS-09yz-4p5g",
+    "mps_id": "MPS-rk6v-2e1u",
     "poc": false,
     "poc_url": [],
-    "published_time": "2026-12-12",
+    "published_time": "2026-12-15",
     "reference_url_list": [
       {
-        "url": "https://www.oscs1024.com/hd/MPS-09yz-4p5g",
-        "name": "https://www.oscs1024.com/hd/MPS-09yz-4p5g"
+        "url": "https://www.oscs1024.com/hd/MPS-rk6v-2e1u",
+        "name": "https://www.oscs1024.com/hd/MPS-rk6v-2e1u"
       },
       {
-        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-137118",
-        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-137118"
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-152155",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-152155"
       },
       {
-        "url": "https://www.wordfence.com/threat-intel/vulnerabilities/id/d2e1b06b-bc8c-4521-81c7-4332868decf9?source=cve",
+        "url": "https://github.com/xwiki/xwiki-platform/security/advisories/GHSA-r2xf-cq29-rx4m",
         "name": ""
       },
       {
-        "url": "https://plugins.trac.wordpress.org/browser/easy-swipebox/tags/1.1.2/public/js/jquery.init.js#L7",
+        "url": "https://github.com/xwiki/xwiki-platform/commit/afde76cf496d76338019264e601a87bd52fcebc1",
         "name": ""
       },
       {
-        "url": "https://plugins.trac.wordpress.org/browser/easy-swipebox/tags/1.1.2/public/js/jquery.swipebox.js#L127",
-        "name": ""
-      },
-      {
-        "url": "https://plugins.trac.wordpress.org/browser/easy-swipebox/tags/1.1.2/public/js/jquery.swipebox.js#L768",
-        "name": ""
-      },
-      {
-        "url": "https://plugins.trac.wordpress.org/browser/easy-swipebox/tags/1.1.2/public/js/jquery.swipebox.js#L858",
-        "name": ""
-      },
-      {
-        "url": "https://plugins.trac.wordpress.org/browser/easy-swipebox/tags/1.1.2/public/js/jquery.swipebox.js#L725",
-        "name": ""
-      },
-      {
-        "url": "https://plugins.trac.wordpress.org/changeset/3822309/easy-swipebox/trunk/public/js/jquery.swipebox.js",
+        "url": "https://jira.xwiki.org/browse/XWIKI-24364",
         "name": ""
       }
     ],
@@ -213,7 +209,7 @@
     "tags": [
       "应用软件"
     ],
-    "title": "Easy SwipeBox 存储型 XSS 漏洞"
+    "title": "CVE-2026-152155漏洞"
   },
-  "first_saved_at": "2026-12-12T04:57:36+00:00"
+  "first_saved_at": "2026-12-15T12:24:05+00:00"
 }

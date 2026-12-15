@@ -1,0 +1,171 @@
+{
+  "saved_at": "2026-12-15T12:23:58+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-p96r-hkwl",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-75787",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "security@pandorafms.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:L/SI:L/SA:L/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:N/AU:N/R:U/V:C/RE:M/U:Amber",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ]
+    },
+    "cvss_score": 7.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:L/SI:L/SA:L/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:N/AU:N/R:U/V:C/RE:M/U:Amber",
+    "cwe": "CWE-78",
+    "description": "Pandora ITSM 是西班牙厂商 Pandora FMS（Artica ST）推出的闭源商用 IT 服务管理（ITSM）平台（前身为 Integria IMS），提供工单支持、库存、变更管理、项目与 CRM 等功能；其工单工作流规则（Support -> Workflow -> Workflow rules）支持在条件匹配后执行多种动作，其中包括在服务器上执行命令或自定义脚本，动作内容支持以宏替换工单字段值。\n受影响版本中，工作流命令执行动作引用的 incident 宏（如 _author_、_fullname_、_incident_title_ 以及 _field_name_ 形式的自定义字段宏）在替换为工单字段值时未做 shell 转义；当超级管理员已配置条件匹配且动作类型为在服务器上执行命令或自定义脚本的工作流规则后，拥有工单创建或编辑权限的普通认证远程攻击者在这些宏引用的字段值中嵌入 shell 元字符，工作流按实时模式（工单创建或编辑时触发）或 cron 模式（约每五分钟一次）执行拼接后的命令串，注入的元字符被 shell 解析为额外命令，最终以 ITSM 服务进程权限在目标服务器上执行任意命令，官方 CVSS 4.0 评定受影响系统机密性、完整性与可用性影响均为高（VC:H/VI:H/VA:H）。\n修复版本中通过 Pandora ITSM 111 完成修复：厂商于 2026-12-11 发布的 OUM 111 更新说明将「Remote command execution (RCE) via incident macros in workflows」（内部修复项 GitLab #4259）列入已修复漏洞清单，CVE 记录 solutions 字段亦明确 Fixed in version Pandora ITSM 111；厂商未公开补丁 diff，具体转义实现未披露，升级完成前可在工作流规则中停用在服务器上执行命令或自定义脚本的动作作为临时缓解；5.0.111 对命令执行动作中的 incident 宏替换进行修复，阻断认证用户经工单字段宏向服务器端命令执行路径注入任意命令的利用链路。",
+    "effects": [
+      {
+        "comp_name": "pandora itsm",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,5.0.111)",
+            "min_fixed_version": "5.0.111",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "OS命令注入",
+    "kind_en": "操作系统命令中使用的特殊元素的不正确中和（“操作系统命令注入”）",
+    "last_modified_time": "2026-12-15",
+    "level": "High",
+    "mps_id": "MPS-p96r-hkwl",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-15",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-p96r-hkwl",
+        "name": "https://www.oscs1024.com/hd/MPS-p96r-hkwl"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-75787",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-75787"
+      },
+      {
+        "url": "https://pandorafms.com/en/security/common-vulnerabilities-and-exposures/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Pandora ITSM 工单工作流宏命令注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-75787",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "security@pandorafms.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:L/SI:L/SA:L/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:N/AU:N/R:U/V:C/RE:M/U:Amber",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ]
+    },
+    "cvss_score": 7.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:L/SI:L/SA:L/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:N/AU:N/R:U/V:C/RE:M/U:Amber",
+    "cwe": "CWE-78",
+    "description": "Pandora ITSM 是西班牙厂商 Pandora FMS（Artica ST）推出的闭源商用 IT 服务管理（ITSM）平台（前身为 Integria IMS），提供工单支持、库存、变更管理、项目与 CRM 等功能；其工单工作流规则（Support -> Workflow -> Workflow rules）支持在条件匹配后执行多种动作，其中包括在服务器上执行命令或自定义脚本，动作内容支持以宏替换工单字段值。\n受影响版本中，工作流命令执行动作引用的 incident 宏（如 _author_、_fullname_、_incident_title_ 以及 _field_name_ 形式的自定义字段宏）在替换为工单字段值时未做 shell 转义；当超级管理员已配置条件匹配且动作类型为在服务器上执行命令或自定义脚本的工作流规则后，拥有工单创建或编辑权限的普通认证远程攻击者在这些宏引用的字段值中嵌入 shell 元字符，工作流按实时模式（工单创建或编辑时触发）或 cron 模式（约每五分钟一次）执行拼接后的命令串，注入的元字符被 shell 解析为额外命令，最终以 ITSM 服务进程权限在目标服务器上执行任意命令，官方 CVSS 4.0 评定受影响系统机密性、完整性与可用性影响均为高（VC:H/VI:H/VA:H）。\n修复版本中通过 Pandora ITSM 111 完成修复：厂商于 2026-12-11 发布的 OUM 111 更新说明将「Remote command execution (RCE) via incident macros in workflows」（内部修复项 GitLab #4259）列入已修复漏洞清单，CVE 记录 solutions 字段亦明确 Fixed in version Pandora ITSM 111；厂商未公开补丁 diff，具体转义实现未披露，升级完成前可在工作流规则中停用在服务器上执行命令或自定义脚本的动作作为临时缓解；5.0.111 对命令执行动作中的 incident 宏替换进行修复，阻断认证用户经工单字段宏向服务器端命令执行路径注入任意命令的利用链路。",
+    "effects": [
+      {
+        "comp_name": "pandora itsm",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,5.0.111)",
+            "min_fixed_version": "5.0.111",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "OS命令注入",
+    "kind_en": "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+    "last_modified_time": "2026-12-15",
+    "level": "High",
+    "mps_id": "MPS-p96r-hkwl",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-15",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-p96r-hkwl",
+        "name": "https://www.oscs1024.com/hd/MPS-p96r-hkwl"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-75787",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-75787"
+      },
+      {
+        "url": "https://pandorafms.com/en/security/common-vulnerabilities-and-exposures/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Pandora ITSM 工单工作流宏命令注入漏洞"
+  },
+  "first_saved_at": "2026-12-15T12:23:58+00:00"
+}
