@@ -1,0 +1,483 @@
+{
+  "saved_at": "2026-12-16T23:42:26+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-1fbd-46eb",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-154630",
+    "cvss": {},
+    "cvss_score": 8.1,
+    "cvss_vector": "",
+    "cwe": "CWE-22",
+    "description": "Apache Grails 是 Apache 软件基金会维护的开源 Groovy Web 应用框架，GSP（Groovy Server Pages）为其服务端模板引擎；本次受影响的 grails-gsp-core、grails-layout、grails-sitemesh3 与 grails-views-core 组件（Maven 坐标 org.apache.grails.views:grails-gsp-core、org.apache.grails:grails-layout、org.apache.grails:grails-sitemesh3、org.apache.grails.views:grails-views-core）分别承担 GSP 视图与模板定位、布局解析、SiteMesh 3 页面装饰和 JSON/标记视图解析，是 Grails 应用页面渲染的公共基础组件。\n受影响版本中，应用将请求值直接用作 layout、view 或 template 名称（如 render(view: params.view)、<meta name=\"layout\" content=\"${params.layout}\">、<g:applyLayout> 或控制器 layout 属性）时，未授权远程攻击者可构造恶意名称触发越界解析：GroovyPageLayoutFinder.getNamedDecorator 将布局名拼接为 /layouts/<名称>，仅经 GrailsResourceUtils.cleanPath 词法清理后交 viewResolver.resolveViewName，未限制 .. 上跳与 % 百分号编码；DefaultGroovyPageLocator.findPage、findPageInBinding 与 findReloadablePage 在 grails-app/views 与应用根目录查找页面 URI 时同样残留 .. 段，名称中的 ..、%2e%2e、%2f 序列最终交由 Spring 资源加载器解析，可越出 grails-app/views 渲染并执行磁盘上任意可读的 .gsp 文件；名称以 /WEB-INF 或 /grails-app/views/ 开头且移除前缀后首段含冒号时，会被资源加载器当作 file:、classpath: 等独立资源位置解析，该路径与 GSP 打包方式无关，已打包的生产应用同样受影响；安装 JSON 或标记视图时，GenericGroovyTemplateResolver.resolveTemplate 将模板路径解析为基目录（开发态为 grails-app/views）下的文件而缺少上界校验，含 .. 的名称可渲染并执行 views 目录外的 .gson 或 .gml 文件，JSON 视图还会把请求 Accept-Version 头拼入查找路径；grails-sitemesh3 的 Sitemesh3LayoutFinder 对布局路径同样缺少 views 目录边界校验。\n修复版本中通过在 GroovyPageLayoutFinder 新增 isWithinViews 拒绝含 % 或上越 views 目录的布局名、在 DefaultGroovyPageLocator 新增 reachesAboveRoot 并于 findPage、findPageInBinding 与 findReloadablePage 入口拒绝 cleanPath 后仍含 .. 段以及含 % 的页面 URI、将 /WEB-INF 等前缀移除收敛到段边界并拒绝 file:、classpath: 等独立资源位置、在 GenericGroovyTemplateResolver 与 Sitemesh3LayoutFinder 增加模板与 SiteMesh 3 布局的目录边界校验，把布局、视图与模板解析保持在预期目录内并拒绝 % 与资源位置形式，阻断越界路径进入资源加载器渲染执行的利用链路。",
+    "effects": [
+      {
+        "comp_name": "org.apache.grails.views:grails-gsp-core",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[7.1.0-RC1,7.1.8)",
+            "min_fixed_version": "7.1.8",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[8.0.0-M1,8.0.1)",
+            "min_fixed_version": "8.0.1",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.0.0-M4,7.0.18)",
+            "min_fixed_version": "7.0.18",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.2.0,7.2.5)",
+            "min_fixed_version": "7.2.5",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.apache.grails.views:grails-views-core",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[7.0.0-M4,7.0.18)",
+            "min_fixed_version": "7.0.18",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.1.0-RC1,7.1.8)",
+            "min_fixed_version": "7.1.8",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.2.0,7.2.5)",
+            "min_fixed_version": "7.2.5",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[8.0.0-M1,8.0.1)",
+            "min_fixed_version": "8.0.1",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.apache.grails:grails-layout",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[7.0.0-RC1,7.0.18)",
+            "min_fixed_version": "7.0.18",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.1.0-RC1,7.1.8)",
+            "min_fixed_version": "7.1.8",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.2.0,7.2.5)",
+            "min_fixed_version": "7.2.5",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[8.0.0-M1,8.0.1)",
+            "min_fixed_version": "8.0.1",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.apache.grails:grails-sitemesh3",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[8.0.0-M2,8.0.1)",
+            "min_fixed_version": "8.0.1",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.2.0,7.2.5)",
+            "min_fixed_version": "7.2.5",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.grails:grails-gsp",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[3.0.0.RC2,7.0.0-M3]",
+            "min_fixed_version": "",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.grails:grails-web-sitemesh",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[2.4.0.M2,6.2.4]",
+            "min_fixed_version": "",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.grails:views-core",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[2.1.0.RC1,4.0.0-M3]",
+            "min_fixed_version": "",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "路径遍历",
+    "kind_en": "对受限制目录的路径名的不正确限制（“路径遍历”）",
+    "last_modified_time": "2026-12-17",
+    "level": "High",
+    "mps_id": "MPS-1fbd-46eb",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-17",
+    "reference_url_list": [
+      {
+        "url": "http://www.mail-archive.com/announce@apache.org/msg13076.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/grails-core/commit/bdf4bf310effb8626794bdecb80020398ecdca8d",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/grails-core/commit/9ef1bfa6646284d9fe3d347597025793535b597c",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/grails-core/commit/2ce8773813311cb6bc3eaf8aff9accd368024935",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/grails-core/commit/450f89ca054f189fd93b543bc33c114f92ac96e9",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/grails-core/commit/36beaf36beeab4e5588f00e4c9d13986d81f4af5",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/grails-core/commit/b5947b312f825f85b49adb7c2dbd15bf988b9f1d",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "Apache Grails GSP 视图与布局名称解析路径穿越漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-154630",
+    "cvss": {},
+    "cvss_score": 8.1,
+    "cvss_vector": "",
+    "cwe": "CWE-22",
+    "description": "Apache Grails 是 Apache 软件基金会维护的开源 Groovy Web 应用框架，GSP（Groovy Server Pages）为其服务端模板引擎；本次受影响的 grails-gsp-core、grails-layout、grails-sitemesh3 与 grails-views-core 组件（Maven 坐标 org.apache.grails.views:grails-gsp-core、org.apache.grails:grails-layout、org.apache.grails:grails-sitemesh3、org.apache.grails.views:grails-views-core）分别承担 GSP 视图与模板定位、布局解析、SiteMesh 3 页面装饰和 JSON/标记视图解析，是 Grails 应用页面渲染的公共基础组件。\n受影响版本中，应用将请求值直接用作 layout、view 或 template 名称（如 render(view: params.view)、<meta name=\"layout\" content=\"${params.layout}\">、<g:applyLayout> 或控制器 layout 属性）时，未授权远程攻击者可构造恶意名称触发越界解析：GroovyPageLayoutFinder.getNamedDecorator 将布局名拼接为 /layouts/<名称>，仅经 GrailsResourceUtils.cleanPath 词法清理后交 viewResolver.resolveViewName，未限制 .. 上跳与 % 百分号编码；DefaultGroovyPageLocator.findPage、findPageInBinding 与 findReloadablePage 在 grails-app/views 与应用根目录查找页面 URI 时同样残留 .. 段，名称中的 ..、%2e%2e、%2f 序列最终交由 Spring 资源加载器解析，可越出 grails-app/views 渲染并执行磁盘上任意可读的 .gsp 文件；名称以 /WEB-INF 或 /grails-app/views/ 开头且移除前缀后首段含冒号时，会被资源加载器当作 file:、classpath: 等独立资源位置解析，该路径与 GSP 打包方式无关，已打包的生产应用同样受影响；安装 JSON 或标记视图时，GenericGroovyTemplateResolver.resolveTemplate 将模板路径解析为基目录（开发态为 grails-app/views）下的文件而缺少上界校验，含 .. 的名称可渲染并执行 views 目录外的 .gson 或 .gml 文件，JSON 视图还会把请求 Accept-Version 头拼入查找路径；grails-sitemesh3 的 Sitemesh3LayoutFinder 对布局路径同样缺少 views 目录边界校验。\n修复版本中通过在 GroovyPageLayoutFinder 新增 isWithinViews 拒绝含 % 或上越 views 目录的布局名、在 DefaultGroovyPageLocator 新增 reachesAboveRoot 并于 findPage、findPageInBinding 与 findReloadablePage 入口拒绝 cleanPath 后仍含 .. 段以及含 % 的页面 URI、将 /WEB-INF 等前缀移除收敛到段边界并拒绝 file:、classpath: 等独立资源位置、在 GenericGroovyTemplateResolver 与 Sitemesh3LayoutFinder 增加模板与 SiteMesh 3 布局的目录边界校验，把布局、视图与模板解析保持在预期目录内并拒绝 % 与资源位置形式，阻断越界路径进入资源加载器渲染执行的利用链路。",
+    "effects": [
+      {
+        "comp_name": "org.apache.grails.views:grails-gsp-core",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[7.1.0-RC1,7.1.8)",
+            "min_fixed_version": "7.1.8",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[8.0.0-M1,8.0.1)",
+            "min_fixed_version": "8.0.1",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.0.0-M4,7.0.18)",
+            "min_fixed_version": "7.0.18",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.2.0,7.2.5)",
+            "min_fixed_version": "7.2.5",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.apache.grails.views:grails-views-core",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[7.0.0-M4,7.0.18)",
+            "min_fixed_version": "7.0.18",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.1.0-RC1,7.1.8)",
+            "min_fixed_version": "7.1.8",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.2.0,7.2.5)",
+            "min_fixed_version": "7.2.5",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[8.0.0-M1,8.0.1)",
+            "min_fixed_version": "8.0.1",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.apache.grails:grails-layout",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[7.0.0-RC1,7.0.18)",
+            "min_fixed_version": "7.0.18",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.1.0-RC1,7.1.8)",
+            "min_fixed_version": "7.1.8",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.2.0,7.2.5)",
+            "min_fixed_version": "7.2.5",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[8.0.0-M1,8.0.1)",
+            "min_fixed_version": "8.0.1",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.apache.grails:grails-sitemesh3",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[8.0.0-M2,8.0.1)",
+            "min_fixed_version": "8.0.1",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.2.0,7.2.5)",
+            "min_fixed_version": "7.2.5",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.grails:grails-gsp",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[3.0.0.RC2,7.0.0-M3]",
+            "min_fixed_version": "",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.grails:grails-web-sitemesh",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[2.4.0.M2,6.2.4]",
+            "min_fixed_version": "",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "org.grails:views-core",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[2.1.0.RC1,4.0.0-M3]",
+            "min_fixed_version": "",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "路径遍历",
+    "kind_en": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+    "last_modified_time": "2026-12-17",
+    "level": "High",
+    "mps_id": "MPS-1fbd-46eb",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-17",
+    "reference_url_list": [
+      {
+        "url": "http://www.mail-archive.com/announce@apache.org/msg13076.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/grails-core/commit/bdf4bf310effb8626794bdecb80020398ecdca8d",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/grails-core/commit/9ef1bfa6646284d9fe3d347597025793535b597c",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/grails-core/commit/2ce8773813311cb6bc3eaf8aff9accd368024935",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/grails-core/commit/450f89ca054f189fd93b543bc33c114f92ac96e9",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/grails-core/commit/36beaf36beeab4e5588f00e4c9d13986d81f4af5",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/grails-core/commit/b5947b312f825f85b49adb7c2dbd15bf988b9f1d",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "Apache Grails GSP 视图与布局名称解析路径穿越漏洞"
+  },
+  "first_saved_at": "2026-12-16T23:42:26+00:00"
+}

@@ -1,0 +1,129 @@
+{
+  "saved_at": "2026-12-16T23:42:26+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-p6ri-xg1m",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-93692",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "secalert@redhat.com",
+          "vector": "CVSS:3.1/AV:A/AC:H/PR:H/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ]
+    },
+    "cvss_score": 7.6,
+    "cvss_vector": "CVSS:3.1/AV:A/AC:H/PR:H/UI:N/S:C/C:H/I:H/A:H",
+    "cwe": "CWE-319",
+    "description": "Red Hat OpenShift Container Platform 的 agent-based installer（github.com/openshift/installer，Apache-2.0 开源）是以 Go 编写的离线集群安装器组件，通过生成可引导的 agent ISO 在裸机或受限网络环境中自助部署 OpenShift 集群，各主机引导该镜像后由 assisted-installer-agent 与安装引导主机上的 assisted-service API 协作完成安装。\n受影响版本中，安装器在 pkg/asset/agent/image/ignition.go 的 getTemplateData 中将 ServiceProtocol 硬编码为 http，getRendezvousHostEnv 生成明文 SERVICE_BASE_URL=http://NODE_ZERO_IP:8090 与 IMAGE_SERVICE_BASE_URL=http://NODE_ZERO_IP:8888 写入 /etc/assisted/rendezvous-host.env；引导 agent ISO 的主机由 assisted-installer-agent 读取该地址，通过 next-step-runner 在 --privileged --pid=host --net=host 的特权容器中运行 next_step_runner，轮询 assisted-service 的 next_steps 接口并直接执行其返回步骤；同一网段内无需目标凭据的未授权攻击者实施中间人拦截后，可伪造 next_steps 响应向安装中的主机注入任意步骤命令，从而在被安装主机上执行任意命令，并可读取安装通信中的拉取密钥与认证令牌，最终危及主机及其加入集群的机密性、完整性与可用性。\n修复版本中通过消除 agent 到 assisted-service 之间的明文 HTTP 通信并校验服务端身份，切断中间人伪造 next_steps 步骤命令的利用链路；截至 2026-12-17，Red Hat 尚未发布包含该修复的安装器版本，官方缓解措施要求在更新安装器可用之前，仅在不可信系统无法访问的隔离可信网段执行 agent-based 安装，使用其他安装方式部署的集群不受影响。",
+    "effects": [],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "敏感数据的明文传输",
+    "kind_en": "敏感信息的明文传输",
+    "last_modified_time": "2026-12-17",
+    "level": "High",
+    "mps_id": "MPS-p6ri-xg1m",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-17",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-p6ri-xg1m",
+        "name": "https://www.oscs1024.com/hd/MPS-p6ri-xg1m"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-93692",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-93692"
+      },
+      {
+        "url": "https://access.redhat.com/security/cve/CVE-2026-93692",
+        "name": ""
+      },
+      {
+        "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2536965",
+        "name": "RHBZ#2536965"
+      },
+      {
+        "url": "https://github.com/openshift/installer/blob/883cadff3d150f00eff8ad4395eee52ed69ceed2/pkg/asset/agent/image/ignition.go#L424",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [],
+    "title": "OpenShift Agent 安装器中间人命令注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-93692",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "secalert@redhat.com",
+          "vector": "CVSS:3.1/AV:A/AC:H/PR:H/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ]
+    },
+    "cvss_score": 7.6,
+    "cvss_vector": "CVSS:3.1/AV:A/AC:H/PR:H/UI:N/S:C/C:H/I:H/A:H",
+    "cwe": "CWE-319",
+    "description": "Red Hat OpenShift Container Platform 的 agent-based installer（github.com/openshift/installer，Apache-2.0 开源）是以 Go 编写的离线集群安装器组件，通过生成可引导的 agent ISO 在裸机或受限网络环境中自助部署 OpenShift 集群，各主机引导该镜像后由 assisted-installer-agent 与安装引导主机上的 assisted-service API 协作完成安装。\n受影响版本中，安装器在 pkg/asset/agent/image/ignition.go 的 getTemplateData 中将 ServiceProtocol 硬编码为 http，getRendezvousHostEnv 生成明文 SERVICE_BASE_URL=http://NODE_ZERO_IP:8090 与 IMAGE_SERVICE_BASE_URL=http://NODE_ZERO_IP:8888 写入 /etc/assisted/rendezvous-host.env；引导 agent ISO 的主机由 assisted-installer-agent 读取该地址，通过 next-step-runner 在 --privileged --pid=host --net=host 的特权容器中运行 next_step_runner，轮询 assisted-service 的 next_steps 接口并直接执行其返回步骤；同一网段内无需目标凭据的未授权攻击者实施中间人拦截后，可伪造 next_steps 响应向安装中的主机注入任意步骤命令，从而在被安装主机上执行任意命令，并可读取安装通信中的拉取密钥与认证令牌，最终危及主机及其加入集群的机密性、完整性与可用性。\n修复版本中通过消除 agent 到 assisted-service 之间的明文 HTTP 通信并校验服务端身份，切断中间人伪造 next_steps 步骤命令的利用链路；截至 2026-12-17，Red Hat 尚未发布包含该修复的安装器版本，官方缓解措施要求在更新安装器可用之前，仅在不可信系统无法访问的隔离可信网段执行 agent-based 安装，使用其他安装方式部署的集群不受影响。",
+    "effects": [],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "敏感数据的明文传输",
+    "kind_en": "Cleartext Transmission of Sensitive Information",
+    "last_modified_time": "2026-12-17",
+    "level": "High",
+    "mps_id": "MPS-p6ri-xg1m",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-17",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-p6ri-xg1m",
+        "name": "https://www.oscs1024.com/hd/MPS-p6ri-xg1m"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-93692",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-93692"
+      },
+      {
+        "url": "https://access.redhat.com/security/cve/CVE-2026-93692",
+        "name": ""
+      },
+      {
+        "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2536965",
+        "name": "RHBZ#2536965"
+      },
+      {
+        "url": "https://github.com/openshift/installer/blob/883cadff3d150f00eff8ad4395eee52ed69ceed2/pkg/asset/agent/image/ignition.go#L424",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [],
+    "title": "OpenShift Agent 安装器中间人命令注入漏洞"
+  },
+  "first_saved_at": "2026-12-16T23:42:26+00:00"
+}
