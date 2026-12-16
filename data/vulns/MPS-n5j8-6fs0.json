@@ -1,0 +1,201 @@
+{
+  "saved_at": "2026-12-16T17:44:12+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-n5j8-6fs0",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-154202",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-674",
+    "description": "Grav（GitHub 项目 venomous-maker/Grav）是一个以 C++ 实现编译器与运行时的新兴静态类型编程语言，语言源文件以 .grav 为后缀，其标准库（std.data）提供 JSON、XML、YAML、TOML 等数据格式的解析与序列化模块以及 HttpServer 网络服务组件，项目完全开源并通过 GitHub 发布源码版本，截至 2026-12-16 在 GitHub 仅约 2 个 star，生态规模极小。\n受影响版本中，标准库入口 Xml.parse（lib/data/xml.grav 的 XmlParser.element）、Yaml.parse（lib/data/yaml.grav 的 YamlParser.flow）与 Toml.parse（lib/data/toml.grav 的 TomlParser.value）以递归下降方式解析嵌套结构，每层嵌套产生一级递归调用且从不统计深度，而同为标准库的 JSON 解析器早已在深度超过 512 层时抛出 ValueError，这三个解析器缺少对应检查；未授权远程攻击者向任何使用这些解析器处理不可信输入的入口（典型场景为 HttpServer 服务读取请求体后调用 Xml.parse、Yaml.parse 或 Toml.parse）提交一份嵌套数百层的 XML、YAML 或 TOML 文档，线程栈即被递归耗尽并触发 SIGSEGV；由于运行时故障处理器的备用信号栈（sigaltstack）只在主线程注册，工作线程上的栈溢出无法转入 panic 恢复流程，整个服务进程以 SIGSEGV（退出码 139）终止，所有在途连接被断开。\n修复版本中通过为三个解析器补充与 JSON 一致的深度上限（XmlParser.element 拆分为深度计数入口与 elementHere 实现、YamlParser 新增 enter 计数、TomlParser.value 拆分为 value/valueHere 实现，嵌套超过 512 层即抛出 ValueError），运行时同时在每个线程开始执行 Grav 代码时映射独立的 64 KiB 备用信号栈并记录线程栈边界，任意线程上的栈溢出转为可被恢复点捕获的 panic，HttpServer 对应请求返回 500 而非进程退出，切断深层嵌套文档终止整个服务进程的利用链路。",
+    "effects": [
+      {
+        "comp_name": "grav",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.12.0,1.19.3)",
+            "min_fixed_version": "1.19.3",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "未经控制的递归",
+    "kind_en": "Uncontrolled Recursion",
+    "last_modified_time": "2026-12-16",
+    "level": "High",
+    "mps_id": "MPS-n5j8-6fs0",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-16",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-n5j8-6fs0",
+        "name": "https://www.oscs1024.com/hd/MPS-n5j8-6fs0"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154202",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-154202"
+      },
+      {
+        "url": "https://github.com/venomous-maker/Grav/issues/2",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/venomous-maker/Grav/commit/4d08baa0e3d62f4499c9abef71434a904e1ce9a6",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/venomous-maker/Grav/releases/tag/v1.19.3",
+        "name": "Grav v1.19.3 Release Notes"
+      },
+      {
+        "url": "https://github.com/venomous-maker/Grav/blob/v1.19.2/lib/data/xml.grav#L190-L244",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/venomous-maker/Grav/blob/v1.19.2/lib/data/toml.grav#L220-L260",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/venomous-maker-grav-before-1.19.3-denial-of-service-via-uncontrolled-recursion-in-parsers",
+        "name": "VulnCheck Advisory: venomous-maker Grav before 1.19.3 Denial of Service via Uncontrolled Recursion in Parsers"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Grav 标准库 XML/YAML/TOML 解析器拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-154202",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-674",
+    "description": "Grav（GitHub 项目 venomous-maker/Grav）是一个以 C++ 实现编译器与运行时的新兴静态类型编程语言，语言源文件以 .grav 为后缀，其标准库（std.data）提供 JSON、XML、YAML、TOML 等数据格式的解析与序列化模块以及 HttpServer 网络服务组件，项目完全开源并通过 GitHub 发布源码版本，截至 2026-12-16 在 GitHub 仅约 2 个 star，生态规模极小。\n受影响版本中，标准库入口 Xml.parse（lib/data/xml.grav 的 XmlParser.element）、Yaml.parse（lib/data/yaml.grav 的 YamlParser.flow）与 Toml.parse（lib/data/toml.grav 的 TomlParser.value）以递归下降方式解析嵌套结构，每层嵌套产生一级递归调用且从不统计深度，而同为标准库的 JSON 解析器早已在深度超过 512 层时抛出 ValueError，这三个解析器缺少对应检查；未授权远程攻击者向任何使用这些解析器处理不可信输入的入口（典型场景为 HttpServer 服务读取请求体后调用 Xml.parse、Yaml.parse 或 Toml.parse）提交一份嵌套数百层的 XML、YAML 或 TOML 文档，线程栈即被递归耗尽并触发 SIGSEGV；由于运行时故障处理器的备用信号栈（sigaltstack）只在主线程注册，工作线程上的栈溢出无法转入 panic 恢复流程，整个服务进程以 SIGSEGV（退出码 139）终止，所有在途连接被断开。\n修复版本中通过为三个解析器补充与 JSON 一致的深度上限（XmlParser.element 拆分为深度计数入口与 elementHere 实现、YamlParser 新增 enter 计数、TomlParser.value 拆分为 value/valueHere 实现，嵌套超过 512 层即抛出 ValueError），运行时同时在每个线程开始执行 Grav 代码时映射独立的 64 KiB 备用信号栈并记录线程栈边界，任意线程上的栈溢出转为可被恢复点捕获的 panic，HttpServer 对应请求返回 500 而非进程退出，切断深层嵌套文档终止整个服务进程的利用链路。",
+    "effects": [
+      {
+        "comp_name": "grav",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.12.0,1.19.3)",
+            "min_fixed_version": "1.19.3",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "未经控制的递归",
+    "kind_en": "Uncontrolled Recursion",
+    "last_modified_time": "2026-12-16",
+    "level": "High",
+    "mps_id": "MPS-n5j8-6fs0",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-16",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-n5j8-6fs0",
+        "name": "https://www.oscs1024.com/hd/MPS-n5j8-6fs0"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154202",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-154202"
+      },
+      {
+        "url": "https://github.com/venomous-maker/Grav/issues/2",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/venomous-maker/Grav/commit/4d08baa0e3d62f4499c9abef71434a904e1ce9a6",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/venomous-maker/Grav/releases/tag/v1.19.3",
+        "name": "Grav v1.19.3 Release Notes"
+      },
+      {
+        "url": "https://github.com/venomous-maker/Grav/blob/v1.19.2/lib/data/xml.grav#L190-L244",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/venomous-maker/Grav/blob/v1.19.2/lib/data/toml.grav#L220-L260",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/venomous-maker-grav-before-1.19.3-denial-of-service-via-uncontrolled-recursion-in-parsers",
+        "name": "VulnCheck Advisory: venomous-maker Grav before 1.19.3 Denial of Service via Uncontrolled Recursion in Parsers"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Grav 标准库 XML/YAML/TOML 解析器拒绝服务漏洞"
+  },
+  "first_saved_at": "2026-12-16T17:44:12+00:00"
+}
