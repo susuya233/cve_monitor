@@ -1,0 +1,153 @@
+{
+  "saved_at": "2026-12-17T11:24:33+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-0204-5ace",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序在处理用户输入时的不完善或缺乏验证机制，所以攻击者能够通过向应用程序发送恶意输入，利用应用程序对输入数据的错误处理方式来注入自己的恶意代码。这些恶意代码会被应用程序误认为是合法的指令或数据，并在执行过程中被执行。",
+        "title": "什么是代码注入"
+      },
+      {
+        "content": "应用程序使用可执行动态代码的函数来执行用户可控的参数，当应用程序对于用户输入过滤不完全时，攻击者可以注入恶意代码并控制代码执行流程。",
+        "title": "代码注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对所有用户输入进行验证和过滤，确保只接受预期的有效输入。这包括对输入数据进行输入长度验证、类型检查和格式验证等。\r\n- 使用参数化查询或预编译语句：对于数据库查询操作，应该使用参数化查询或预编译语句，确保输入数据不会被误认为是执行代码。\r\n- 最小特权原则：应用程序在执行操作系统命令或动态代码时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。\r\n- 安全编码实践：开发人员应该采用安全编码实践，包括避免使用eval函数、避免拼接用户输入的字符串作为代码执行等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止代码注入攻击。",
+        "title": "如何预防代码注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-138350",
+    "cvss": {},
+    "cvss_score": 8.8,
+    "cvss_vector": "",
+    "cwe": "CWE-94",
+    "description": "Apache Pinot 是 Apache 软件基金会开源的实时分布式 OLAP 分析数据库，使用 Java 编写，GitHub 星标约 6200，官方 Docker 镜像累计拉取量超过 1870 万次，主要用于对大规模事件流进行低延迟 SQL 分析，支持实时摄取与离线批量导入，常见于用户行为分析、实时看板与风控等场景。\n受影响版本中，用于禁用摄取 Groovy 的 Controller 配置 controller.disable.ingestion.groovy 只在表配置校验路径生效，Schema 校验路径未读取该策略：PinotSchemaRestletResource 的 /schemas、/schemas/{schemaName} 与 /schemas/validate 接口在校验 Schema 时经 validateSchemaInternal 进入 SchemaUtils.validate，对携带 transformFunction 的 FieldSpec 调用 FunctionEvaluatorFactory.getExpressionEvaluator 构造 GroovyFunctionEvaluator，校验链路全程未检查 Groovy 禁用状态，其中 Groovy({...}, col) 形式的脚本在 Controller 内以默认 CompilerConfiguration 编译（未配置 pinot.groovy.ingestion.static.analyzer 时不含静态分析沙箱），且 /schemas/validate 的权限检查发生在校验之后；具备 Schema 新增或更新权限的认证用户（Schema 作者）提交携带 Groovy transformFunction 的 Schema 可绕过禁用配置，Schema 存储后对应表在 Server 或 Minion 上执行数据摄取时，摄取过程逐条编译并执行该 Groovy 转换函数，导致以 Pinot Server 进程身份在摄取过程内执行任意代码。\n修复版本中通过在 TableConfigValidationUtils 新增 validateSchemaGroovy 检查，在 Schema 校验前遍历全部 FieldSpec，发现 Groovy transformFunction 且集群禁用策略生效时直接抛出异常拒绝；通过 ServiceStartableUtils 与集群配置变更监听从 ZooKeeper 集群配置读取 controller.disable.ingestion.groovy 并实时下发到 Controller、Server 与 Minion，GroovyFunctionEvaluator 新增 setIngestionGroovyDisabled 编译总闸并对缺失或非法配置按失败关闭处理，同时 PinotSchemaRestletResource 与 TableConfigsRestletResource 将权限检查调整到校验之前，从校验与执行两端阻断 Schema 作者绕过禁用配置在摄取过程执行代码的利用链路。",
+    "effects": [
+      {
+        "comp_name": "apache pinot",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0.10.0,1.6.1)",
+            "min_fixed_version": "1.6.1",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "代码注入",
+    "kind_en": "代码生成控制不当（“代码注入”）",
+    "last_modified_time": "2026-12-17",
+    "level": "High",
+    "mps_id": "MPS-0204-5ace",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-17",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/17/1",
+        "name": ""
+      },
+      {
+        "url": "https://lists.apache.org/thread/d0jmbzrjq4464c1qskp9s7m1xc7kprp0",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/pinot/commit/ab8435a9a0d8dd7b47ac1c6e977a6ab65f084881",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Apache Pinot Schema 校验 Groovy 代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序在处理用户输入时的不完善或缺乏验证机制，所以攻击者能够通过向应用程序发送恶意输入，利用应用程序对输入数据的错误处理方式来注入自己的恶意代码。这些恶意代码会被应用程序误认为是合法的指令或数据，并在执行过程中被执行。",
+        "title": "什么是代码注入"
+      },
+      {
+        "content": "应用程序使用可执行动态代码的函数来执行用户可控的参数，当应用程序对于用户输入过滤不完全时，攻击者可以注入恶意代码并控制代码执行流程。",
+        "title": "代码注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对所有用户输入进行验证和过滤，确保只接受预期的有效输入。这包括对输入数据进行输入长度验证、类型检查和格式验证等。\r\n- 使用参数化查询或预编译语句：对于数据库查询操作，应该使用参数化查询或预编译语句，确保输入数据不会被误认为是执行代码。\r\n- 最小特权原则：应用程序在执行操作系统命令或动态代码时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。\r\n- 安全编码实践：开发人员应该采用安全编码实践，包括避免使用eval函数、避免拼接用户输入的字符串作为代码执行等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止代码注入攻击。",
+        "title": "如何预防代码注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-138350",
+    "cvss": {},
+    "cvss_score": 8.8,
+    "cvss_vector": "",
+    "cwe": "CWE-94",
+    "description": "Apache Pinot 是 Apache 软件基金会开源的实时分布式 OLAP 分析数据库，使用 Java 编写，GitHub 星标约 6200，官方 Docker 镜像累计拉取量超过 1870 万次，主要用于对大规模事件流进行低延迟 SQL 分析，支持实时摄取与离线批量导入，常见于用户行为分析、实时看板与风控等场景。\n受影响版本中，用于禁用摄取 Groovy 的 Controller 配置 controller.disable.ingestion.groovy 只在表配置校验路径生效，Schema 校验路径未读取该策略：PinotSchemaRestletResource 的 /schemas、/schemas/{schemaName} 与 /schemas/validate 接口在校验 Schema 时经 validateSchemaInternal 进入 SchemaUtils.validate，对携带 transformFunction 的 FieldSpec 调用 FunctionEvaluatorFactory.getExpressionEvaluator 构造 GroovyFunctionEvaluator，校验链路全程未检查 Groovy 禁用状态，其中 Groovy({...}, col) 形式的脚本在 Controller 内以默认 CompilerConfiguration 编译（未配置 pinot.groovy.ingestion.static.analyzer 时不含静态分析沙箱），且 /schemas/validate 的权限检查发生在校验之后；具备 Schema 新增或更新权限的认证用户（Schema 作者）提交携带 Groovy transformFunction 的 Schema 可绕过禁用配置，Schema 存储后对应表在 Server 或 Minion 上执行数据摄取时，摄取过程逐条编译并执行该 Groovy 转换函数，导致以 Pinot Server 进程身份在摄取过程内执行任意代码。\n修复版本中通过在 TableConfigValidationUtils 新增 validateSchemaGroovy 检查，在 Schema 校验前遍历全部 FieldSpec，发现 Groovy transformFunction 且集群禁用策略生效时直接抛出异常拒绝；通过 ServiceStartableUtils 与集群配置变更监听从 ZooKeeper 集群配置读取 controller.disable.ingestion.groovy 并实时下发到 Controller、Server 与 Minion，GroovyFunctionEvaluator 新增 setIngestionGroovyDisabled 编译总闸并对缺失或非法配置按失败关闭处理，同时 PinotSchemaRestletResource 与 TableConfigsRestletResource 将权限检查调整到校验之前，从校验与执行两端阻断 Schema 作者绕过禁用配置在摄取过程执行代码的利用链路。",
+    "effects": [
+      {
+        "comp_name": "apache pinot",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0.10.0,1.6.1)",
+            "min_fixed_version": "1.6.1",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "代码注入",
+    "kind_en": "Improper Control of Generation of Code ('Code Injection')",
+    "last_modified_time": "2026-12-17",
+    "level": "High",
+    "mps_id": "MPS-0204-5ace",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-17",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/17/1",
+        "name": ""
+      },
+      {
+        "url": "https://lists.apache.org/thread/d0jmbzrjq4464c1qskp9s7m1xc7kprp0",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/pinot/commit/ab8435a9a0d8dd7b47ac1c6e977a6ab65f084881",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Apache Pinot Schema 校验 Groovy 代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-17T11:24:33+00:00"
+}
