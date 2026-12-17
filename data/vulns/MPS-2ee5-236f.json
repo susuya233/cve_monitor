@@ -1,0 +1,183 @@
+{
+  "saved_at": "2026-12-17T21:42:17+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-2ee5-236f",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145740",
+    "cvss": {},
+    "cvss_score": 8.5,
+    "cvss_vector": "",
+    "cwe": "CWE-862",
+    "description": "OpenStack Glance 是 OpenStack 云平台的开源镜像服务组件（Python，Apache-2.0 许可），负责虚拟机镜像的注册、元数据管理与存储分发，是 OpenStack 计算实例创建链路的核心服务，被公有云与私有云广泛部署。\n受影响版本中，Glance v2 API 的 JSON-PATCH 处理只在 replace 操作路径（_do_replace）对 owner 字段强制管理员校验：拥有项目 member 角色的认证用户向 PATCH /v2/images/{image_id}（Content-Type: application/openstack-images-v2.1-json-patch）提交包含 {\"op\":\"add\",\"path\":\"/owner\"} 的 JSON-PATCH 文档时，请求经 glance/api/v2/images.py 的 ImagesController.update 按 op 字段分发到 _do_add，该函数仅执行 modify_image 策略检查（镜像属主的项目成员天然满足）后即通过 setattr 将 owner 值无条件写入镜像对象，非管理员可借此把自有镜像所有权转移到任意项目使其计入对方配额；由于数据库层 _image_update 的行可见性复查仅在变更后的行仍对调用者可见时放行，攻击者在同一 PATCH 中先 add /visibility 为 community（member 默认允许）即可绕过该复查完成转移，直接 add /owner 为 null 则使镜像脱离所有项目配额，并在默认 secure-RBAC 策略下对全部非管理员不可见，形成配额漂白与失管孤儿镜像，仅使用 v2 API 的部署受影响。\n修复版本中通过在 _do_add 中新增与 _do_replace 相同的 owner 守卫（elif path_root == 'owner' and not req.context.is_admin 分支，非管理员直接返回 403 Forbidden），非管理员经 add 操作修改镜像 owner 的请求被 API 层直接拒绝，并新增 test_images_owner.py 功能测试覆盖 replace、add 与 add 配对 community 三类请求，阻断非管理员经 JSON-PATCH add 操作转移或孤儿化镜像所有权的利用链路。",
+    "effects": [
+      {
+        "comp_name": "glance",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[32.0.0,32.0.0]",
+            "min_fixed_version": "",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[11.0.0,31.1.1)",
+            "min_fixed_version": "31.1.1",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[33.0.0,33.0.0]",
+            "min_fixed_version": "",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "授权检查缺失",
+    "kind_en": "缺少授权",
+    "last_modified_time": "2026-12-18",
+    "level": "High",
+    "mps_id": "MPS-2ee5-236f",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-18",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/17/9",
+        "name": ""
+      },
+      {
+        "url": "https://security.openstack.org/ossa/OSSA-2026-061.html",
+        "name": ""
+      },
+      {
+        "url": "https://opendev.org/openstack/glance/commit/f75738797ccd3b8007b5bbf1fe1c438b23e7aa71",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "OpenStack Glance JSON-PATCH 镜像所有权越权修改漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-145740",
+    "cvss": {},
+    "cvss_score": 8.5,
+    "cvss_vector": "",
+    "cwe": "CWE-862",
+    "description": "OpenStack Glance 是 OpenStack 云平台的开源镜像服务组件（Python，Apache-2.0 许可），负责虚拟机镜像的注册、元数据管理与存储分发，是 OpenStack 计算实例创建链路的核心服务，被公有云与私有云广泛部署。\n受影响版本中，Glance v2 API 的 JSON-PATCH 处理只在 replace 操作路径（_do_replace）对 owner 字段强制管理员校验：拥有项目 member 角色的认证用户向 PATCH /v2/images/{image_id}（Content-Type: application/openstack-images-v2.1-json-patch）提交包含 {\"op\":\"add\",\"path\":\"/owner\"} 的 JSON-PATCH 文档时，请求经 glance/api/v2/images.py 的 ImagesController.update 按 op 字段分发到 _do_add，该函数仅执行 modify_image 策略检查（镜像属主的项目成员天然满足）后即通过 setattr 将 owner 值无条件写入镜像对象，非管理员可借此把自有镜像所有权转移到任意项目使其计入对方配额；由于数据库层 _image_update 的行可见性复查仅在变更后的行仍对调用者可见时放行，攻击者在同一 PATCH 中先 add /visibility 为 community（member 默认允许）即可绕过该复查完成转移，直接 add /owner 为 null 则使镜像脱离所有项目配额，并在默认 secure-RBAC 策略下对全部非管理员不可见，形成配额漂白与失管孤儿镜像，仅使用 v2 API 的部署受影响。\n修复版本中通过在 _do_add 中新增与 _do_replace 相同的 owner 守卫（elif path_root == 'owner' and not req.context.is_admin 分支，非管理员直接返回 403 Forbidden），非管理员经 add 操作修改镜像 owner 的请求被 API 层直接拒绝，并新增 test_images_owner.py 功能测试覆盖 replace、add 与 add 配对 community 三类请求，阻断非管理员经 JSON-PATCH add 操作转移或孤儿化镜像所有权的利用链路。",
+    "effects": [
+      {
+        "comp_name": "glance",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[32.0.0,32.0.0]",
+            "min_fixed_version": "",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[11.0.0,31.1.1)",
+            "min_fixed_version": "31.1.1",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[33.0.0,33.0.0]",
+            "min_fixed_version": "",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "授权检查缺失",
+    "kind_en": "Missing Authorization",
+    "last_modified_time": "2026-12-18",
+    "level": "High",
+    "mps_id": "MPS-2ee5-236f",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-18",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/17/9",
+        "name": ""
+      },
+      {
+        "url": "https://security.openstack.org/ossa/OSSA-2026-061.html",
+        "name": ""
+      },
+      {
+        "url": "https://opendev.org/openstack/glance/commit/f75738797ccd3b8007b5bbf1fe1c438b23e7aa71",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "OpenStack Glance JSON-PATCH 镜像所有权越权修改漏洞"
+  },
+  "first_saved_at": "2026-12-17T21:42:17+00:00"
+}

@@ -1,0 +1,183 @@
+{
+  "saved_at": "2026-12-17T21:42:20+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-gu23-4bcw",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用已释放的内存区域。当一个对象被释放后，程序可能继续引用该内存地址，导致使用了无效的内存。攻击者可以利用这个漏洞，通过修改已释放的内存内容来执行恶意代码或者获取敏感信息。",
+        "title": "什么是UAF"
+      },
+      {
+        "content": "- 悬空指针攻击：攻击者利用程序中的已释放指针，重新分配内存并故意将指针指向已释放的内存区域。然后，当程序继续使用该指针时，攻击者可以执行恶意代码或者篡改内存数据。\r\n- 虚函数表劫持：针对面向对象的程序，攻击者可以通过修改已释放对象的虚函数表（VTable）指针，来改变程序的行为。攻击者可以控制程序执行任意代码或者调用任意函数。\r\n- 堆喷射：攻击者通过大量分配和释放特定大小的内存块，以创建特定的内存布局。然后，攻击者可以利用UAF漏洞来操作特定的内存块，例如修改函数指针，从而实现代码执行。",
+        "title": "UAF常见的攻击方式"
+      },
+      {
+        "content": "- 释放后置空指针：在释放内存后，立即将指针置为空，防止后续误用。\r\n- 使用析构函数：在对象被释放时，使用析构函数来清理相关资源，避免UAF漏洞的发生。\r\n- 使用引用计数或垃圾回收机制：引入引用计数或垃圾回收机制可以自动处理内存释放，减少UAF的发生。\r\n- 使用现代化的编程语言和框架：现代编程语言和框架通常具有内存管理机制，如自动内存回收和强类型检查，可以有效减少UAF漏洞的发生。\r\n- 定期更新和修复：及时更新和修复软件，包括操作系统、应用程序和库文件，以防止已知的UAF漏洞被攻击利用。",
+        "title": "如何预防UAF"
+      }
+    ],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155242",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.6
+        }
+      ]
+    },
+    "cvss_score": 9.6,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H",
+    "cwe": "CWE-416",
+    "description": "Google Chrome 是 Google 开发的闭源桌面与移动端浏览器，基于开源 Chromium 项目构建，渲染进程默认运行在站点隔离沙箱内；Blob 与 FileAPI 模块负责文件、分片与二进制数据的读取，渲染进程通过 Mojo IPC 请求浏览器进程中的存储服务读取 blob 数据。\n受影响版本中，远程攻击者可诱导用户打开恶意 HTML 页面，借助 FileAPI 构造包含多个数据项的 blob 并发起读取；浏览器进程内 MojoBlobReader 将 Mojo data pipe 的可写缓冲区包装为引用计数的 NetToMojoIOBuffer，交由后台文件读取线程异步写入，当读取流中途出现错误（例如多数据项 blob 中较早数据项产生的迟到错误）时，MojoBlobReader::DidRead 的错误分支调用 pending_write_->Complete(0) 立即结束两阶段写入并关闭管道，将浏览器进程内仍被工作线程持有的共享内存缓冲区解除映射，工作线程随后继续向该地址写入文件数据，形成 use-after-unmap 写访问，可导致浏览器内存破坏，进而在沙箱外执行任意代码。\n修复版本中通过重写 MojoBlobReader::DidRead 的错误路径完成修复：不再调用 pending_write_->Complete(0)，先取消 peer_closed_handle_watcher_ 再直接释放 pending_write_，使共享内存映射由 NetToMojoPendingBuffer 引用计数维护，全部引用释放后才结束写入并关闭管道，同时在 ReadMore() 同步调用 DidRead() 前释放局部 IOBuffer 引用，并补充覆盖迟到错误与后台写入竞态的回归测试，阻断将活动缓冲区提前解除映射并遭后续写入的利用链路。",
+    "effects": [
+      {
+        "comp_name": "chrome",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,159.0.8154.112)",
+            "min_fixed_version": "159.0.8154.112",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "UAF",
+    "kind_en": "免费后使用",
+    "last_modified_time": "2026-12-18",
+    "level": "Critical",
+    "mps_id": "MPS-gu23-4bcw",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-18",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-gu23-4bcw",
+        "name": "https://www.oscs1024.com/hd/MPS-gu23-4bcw"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155242",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155242"
+      },
+      {
+        "url": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01147941507.html",
+        "name": ""
+      },
+      {
+        "url": "https://issues.chromium.org/issues/589815779",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Google Chrome FileAPI 远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用已释放的内存区域。当一个对象被释放后，程序可能继续引用该内存地址，导致使用了无效的内存。攻击者可以利用这个漏洞，通过修改已释放的内存内容来执行恶意代码或者获取敏感信息。",
+        "title": "什么是UAF"
+      },
+      {
+        "content": "- 悬空指针攻击：攻击者利用程序中的已释放指针，重新分配内存并故意将指针指向已释放的内存区域。然后，当程序继续使用该指针时，攻击者可以执行恶意代码或者篡改内存数据。\r\n- 虚函数表劫持：针对面向对象的程序，攻击者可以通过修改已释放对象的虚函数表（VTable）指针，来改变程序的行为。攻击者可以控制程序执行任意代码或者调用任意函数。\r\n- 堆喷射：攻击者通过大量分配和释放特定大小的内存块，以创建特定的内存布局。然后，攻击者可以利用UAF漏洞来操作特定的内存块，例如修改函数指针，从而实现代码执行。",
+        "title": "UAF常见的攻击方式"
+      },
+      {
+        "content": "- 释放后置空指针：在释放内存后，立即将指针置为空，防止后续误用。\r\n- 使用析构函数：在对象被释放时，使用析构函数来清理相关资源，避免UAF漏洞的发生。\r\n- 使用引用计数或垃圾回收机制：引入引用计数或垃圾回收机制可以自动处理内存释放，减少UAF的发生。\r\n- 使用现代化的编程语言和框架：现代编程语言和框架通常具有内存管理机制，如自动内存回收和强类型检查，可以有效减少UAF漏洞的发生。\r\n- 定期更新和修复：及时更新和修复软件，包括操作系统、应用程序和库文件，以防止已知的UAF漏洞被攻击利用。",
+        "title": "如何预防UAF"
+      }
+    ],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155242",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.6
+        }
+      ]
+    },
+    "cvss_score": 9.6,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H",
+    "cwe": "CWE-416",
+    "description": "Google Chrome 是 Google 开发的闭源桌面与移动端浏览器，基于开源 Chromium 项目构建，渲染进程默认运行在站点隔离沙箱内；Blob 与 FileAPI 模块负责文件、分片与二进制数据的读取，渲染进程通过 Mojo IPC 请求浏览器进程中的存储服务读取 blob 数据。\n受影响版本中，远程攻击者可诱导用户打开恶意 HTML 页面，借助 FileAPI 构造包含多个数据项的 blob 并发起读取；浏览器进程内 MojoBlobReader 将 Mojo data pipe 的可写缓冲区包装为引用计数的 NetToMojoIOBuffer，交由后台文件读取线程异步写入，当读取流中途出现错误（例如多数据项 blob 中较早数据项产生的迟到错误）时，MojoBlobReader::DidRead 的错误分支调用 pending_write_->Complete(0) 立即结束两阶段写入并关闭管道，将浏览器进程内仍被工作线程持有的共享内存缓冲区解除映射，工作线程随后继续向该地址写入文件数据，形成 use-after-unmap 写访问，可导致浏览器内存破坏，进而在沙箱外执行任意代码。\n修复版本中通过重写 MojoBlobReader::DidRead 的错误路径完成修复：不再调用 pending_write_->Complete(0)，先取消 peer_closed_handle_watcher_ 再直接释放 pending_write_，使共享内存映射由 NetToMojoPendingBuffer 引用计数维护，全部引用释放后才结束写入并关闭管道，同时在 ReadMore() 同步调用 DidRead() 前释放局部 IOBuffer 引用，并补充覆盖迟到错误与后台写入竞态的回归测试，阻断将活动缓冲区提前解除映射并遭后续写入的利用链路。",
+    "effects": [
+      {
+        "comp_name": "chrome",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,159.0.8154.112)",
+            "min_fixed_version": "159.0.8154.112",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "UAF",
+    "kind_en": "Use After Free",
+    "last_modified_time": "2026-12-18",
+    "level": "Critical",
+    "mps_id": "MPS-gu23-4bcw",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-18",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-gu23-4bcw",
+        "name": "https://www.oscs1024.com/hd/MPS-gu23-4bcw"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155242",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155242"
+      },
+      {
+        "url": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01147941507.html",
+        "name": ""
+      },
+      {
+        "url": "https://issues.chromium.org/issues/589815779",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Google Chrome FileAPI 远程代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-17T21:42:20+00:00"
+}
