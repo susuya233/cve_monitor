@@ -1,0 +1,177 @@
+{
+  "saved_at": "2026-12-17T17:31:28+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-u728-td15",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155113",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:L",
+          "severity": "critical",
+          "base_score": 9.4
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-798",
+    "description": "lab-dash 是一款基于 Node.js、TypeScript 与 React 开发的自托管 Homelab 仪表盘，源代码以 GPL-3.0 许可证在 GitHub 公开，主要用于集中展示媒体服务器、下载客户端、DNS 过滤器和系统资源状态。\n受影响版本中，`backend/src/middleware/auth.middleware.ts`、`backend/src/routes/auth.route.ts`、`backend/src/routes/config.route.ts` 与 `backend/src/utils/crypto.ts` 均将 `process.env.SECRET` 的回退值设为公开字符串 `@jZCgtn^qg8So*^^6A2M`，官方 `docker-compose.yml` 还默认配置了同样公开的占位值 `YOUR_SECRET_KEY`；未授权远程攻击者可使用该已知密钥自行签发包含 `role: \"admin\"` 的 HS256 JWT，`authenticateToken` 从 `access_token` Cookie 或 `Authorization` 头读取令牌并经 `jwt.verify` 验证后直接将载荷写入 `req.user`，`requireAdmin` 仅检查 `req.user.role === \"admin\"` 而不核对用户和会话记录，从而获得完整管理员权限；攻击者可调用 `GET /api/config/export` 导出包含加密凭据的配置，再使用同一 `SECRET` 通过 `crypto.scryptSync` 派生 AES-256-CBC 密钥解密 `ENC:` 值窃取第三方服务密码与 API 密钥，也可调用 `POST /api/system/update-container` 触发服务端 `child_process.exec` 执行容器拉取与重启操作。\n修复版本中通过 `backend/src/utils/secret.ts` 的 `secretProblem` 与 `loadSecret` 移除内置回退密钥，拒绝空值及 `@jZCgtn^qg8So*^^6A2M`、`YOUR_SECRET_KEY`、`changeme` 等公开占位符并在配置无效时终止启动，同时使用 `crypto.createHmac` 分别派生访问令牌与刷新令牌密钥；`backend/src/middleware/auth.middleware.ts` 将验证算法限定为 HS256，`backend/src/services/users.ts` 的 `verifyAccessToken` 进一步要求令牌中的 `sid` 对应账号已存储的会话哈希，阻断攻击者使用公开硬编码密钥伪造管理员令牌并调用管理员接口的利用链路。",
+    "effects": [
+      {
+        "comp_name": "lab-dash",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.0.0,2.0.0)",
+            "min_fixed_version": "2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "使用硬编码的凭证",
+    "kind_en": "使用硬编码凭证",
+    "last_modified_time": "2026-12-17",
+    "level": "Critical",
+    "mps_id": "MPS-u728-td15",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-18",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-u728-td15",
+        "name": "https://www.oscs1024.com/hd/MPS-u728-td15"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155113",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155113"
+      },
+      {
+        "url": "https://github.com/AnthonyGress/lab-dash/releases#release-v2.0.0",
+        "name": "Vendor Patch"
+      },
+      {
+        "url": "https://github.com/AnthonyGress/lab-dash/commit/d0697d1947664bce3e668eb0423ae35c3bb7e723",
+        "name": "Vendor Patch Commit"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/lab-dash-before-2.0.0-hard-coded-jwt-secret-admin-token-forgery",
+        "name": "VulnCheck Advisory: lab-dash before 2.0.0 Hard-coded JWT Secret Admin Token Forgery"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "lab-dash 硬编码 JWT 密钥管理员身份伪造漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155113",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:L",
+          "severity": "critical",
+          "base_score": 9.4
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-798",
+    "description": "lab-dash 是一款基于 Node.js、TypeScript 与 React 开发的自托管 Homelab 仪表盘，源代码以 GPL-3.0 许可证在 GitHub 公开，主要用于集中展示媒体服务器、下载客户端、DNS 过滤器和系统资源状态。\n受影响版本中，`backend/src/middleware/auth.middleware.ts`、`backend/src/routes/auth.route.ts`、`backend/src/routes/config.route.ts` 与 `backend/src/utils/crypto.ts` 均将 `process.env.SECRET` 的回退值设为公开字符串 `@jZCgtn^qg8So*^^6A2M`，官方 `docker-compose.yml` 还默认配置了同样公开的占位值 `YOUR_SECRET_KEY`；未授权远程攻击者可使用该已知密钥自行签发包含 `role: \"admin\"` 的 HS256 JWT，`authenticateToken` 从 `access_token` Cookie 或 `Authorization` 头读取令牌并经 `jwt.verify` 验证后直接将载荷写入 `req.user`，`requireAdmin` 仅检查 `req.user.role === \"admin\"` 而不核对用户和会话记录，从而获得完整管理员权限；攻击者可调用 `GET /api/config/export` 导出包含加密凭据的配置，再使用同一 `SECRET` 通过 `crypto.scryptSync` 派生 AES-256-CBC 密钥解密 `ENC:` 值窃取第三方服务密码与 API 密钥，也可调用 `POST /api/system/update-container` 触发服务端 `child_process.exec` 执行容器拉取与重启操作。\n修复版本中通过 `backend/src/utils/secret.ts` 的 `secretProblem` 与 `loadSecret` 移除内置回退密钥，拒绝空值及 `@jZCgtn^qg8So*^^6A2M`、`YOUR_SECRET_KEY`、`changeme` 等公开占位符并在配置无效时终止启动，同时使用 `crypto.createHmac` 分别派生访问令牌与刷新令牌密钥；`backend/src/middleware/auth.middleware.ts` 将验证算法限定为 HS256，`backend/src/services/users.ts` 的 `verifyAccessToken` 进一步要求令牌中的 `sid` 对应账号已存储的会话哈希，阻断攻击者使用公开硬编码密钥伪造管理员令牌并调用管理员接口的利用链路。",
+    "effects": [
+      {
+        "comp_name": "lab-dash",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.0.0,2.0.0)",
+            "min_fixed_version": "2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "使用硬编码的凭证",
+    "kind_en": "Use of Hard-coded Credentials",
+    "last_modified_time": "2026-12-17",
+    "level": "Critical",
+    "mps_id": "MPS-u728-td15",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-18",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-u728-td15",
+        "name": "https://www.oscs1024.com/hd/MPS-u728-td15"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155113",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155113"
+      },
+      {
+        "url": "https://github.com/AnthonyGress/lab-dash/releases#release-v2.0.0",
+        "name": "Vendor Patch"
+      },
+      {
+        "url": "https://github.com/AnthonyGress/lab-dash/commit/d0697d1947664bce3e668eb0423ae35c3bb7e723",
+        "name": "Vendor Patch Commit"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/lab-dash-before-2.0.0-hard-coded-jwt-secret-admin-token-forgery",
+        "name": "VulnCheck Advisory: lab-dash before 2.0.0 Hard-coded JWT Secret Admin Token Forgery"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "lab-dash 硬编码 JWT 密钥管理员身份伪造漏洞"
+  },
+  "first_saved_at": "2026-12-17T17:31:28+00:00"
+}
