@@ -1,0 +1,165 @@
+{
+  "saved_at": "2026-12-17T04:17:08+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-kjvy-64bh",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "",
+    "cvss": {},
+    "cvss_score": 7.9,
+    "cvss_vector": "",
+    "cwe": "CWE-367",
+    "description": "设备绑定会话凭据（DBSC）是 Chromium 网络栈 net/device_bound_sessions 中的会话保护机制，浏览器使用非导出的 P-256 密钥对站点下发的刷新挑战进行签名，用于防止脱离设备的攻击者窃取并复用登录会话 Cookie。\n受影响版本中，会话仅以包含站点与会话 ID 的 SessionKey 索引，绑定密钥的持久化解包通过 SessionStoreImpl::RestoreSessionBindingKey 异步完成；SessionServiceImpl::OnSessionKeyRestored 在恢复回调中仅按该 SessionKey 重新查找会话，未校验会话是否已被替换。同一站点不同源、注册相同会话 ID 的攻击者会话能够在解包等待窗口内替换受害者会话条目，回调随后把受害者的非导出密钥 ID 写入攻击者会话，RefreshSessionInternal 使用攻击者会话的刷新 URL 与挑战、受害者密钥生成签名证明并交付给攻击者；攻击者把该证明回放到受害者刷新端点后能够获得受害者已认证会话 Cookie，实现跨会话密钥混淆与账户会话接管。\n修复版本中通过在 OnSessionKeyRestored 应用恢复密钥前增加会话状态校验缓解该漏洞：仅当当前会话仍处于等待密钥恢复状态，或同一 wrapped key 的重叠恢复已写入相同密钥 ID 时才传递密钥，被替换会话保留自身密钥，等待请求以 kTransientSigningError 解除阻塞，阻断受害者密钥被用于攻击者会话刷新的路径。",
+    "effects": [
+      {
+        "comp_name": "chrome",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,161.0.8198.0)",
+            "min_fixed_version": "161.0.8198.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "chromium",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,161.0.8198.0)",
+            "min_fixed_version": "161.0.8198.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "检查时间与使用时间(TOCTOU)的竞争条件",
+    "kind_en": "检查时间使用时间 (TOCTOU) 竞争条件",
+    "last_modified_time": "2026-12-17",
+    "level": "High",
+    "mps_id": "MPS-kjvy-64bh",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-17",
+    "reference_url_list": [
+      {
+        "url": "https://issues.chromium.org/issues/536301614",
+        "name": ""
+      },
+      {
+        "url": "https://chromium-review.googlesource.com/c/chromium/src/+/8876254",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/commit/47c062f8f14029575c3e7f42128b97e130a5f9be",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/releases/tag/161.0.8198.0",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Google Chrome < 161.0.8198.0 设备绑定会话凭据密钥混淆漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "",
+    "cvss": {},
+    "cvss_score": 7.9,
+    "cvss_vector": "",
+    "cwe": "CWE-367",
+    "description": "设备绑定会话凭据（DBSC）是 Chromium 网络栈 net/device_bound_sessions 中的会话保护机制，浏览器使用非导出的 P-256 密钥对站点下发的刷新挑战进行签名，用于防止脱离设备的攻击者窃取并复用登录会话 Cookie。\n受影响版本中，会话仅以包含站点与会话 ID 的 SessionKey 索引，绑定密钥的持久化解包通过 SessionStoreImpl::RestoreSessionBindingKey 异步完成；SessionServiceImpl::OnSessionKeyRestored 在恢复回调中仅按该 SessionKey 重新查找会话，未校验会话是否已被替换。同一站点不同源、注册相同会话 ID 的攻击者会话能够在解包等待窗口内替换受害者会话条目，回调随后把受害者的非导出密钥 ID 写入攻击者会话，RefreshSessionInternal 使用攻击者会话的刷新 URL 与挑战、受害者密钥生成签名证明并交付给攻击者；攻击者把该证明回放到受害者刷新端点后能够获得受害者已认证会话 Cookie，实现跨会话密钥混淆与账户会话接管。\n修复版本中通过在 OnSessionKeyRestored 应用恢复密钥前增加会话状态校验缓解该漏洞：仅当当前会话仍处于等待密钥恢复状态，或同一 wrapped key 的重叠恢复已写入相同密钥 ID 时才传递密钥，被替换会话保留自身密钥，等待请求以 kTransientSigningError 解除阻塞，阻断受害者密钥被用于攻击者会话刷新的路径。",
+    "effects": [
+      {
+        "comp_name": "chrome",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,161.0.8198.0)",
+            "min_fixed_version": "161.0.8198.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "chromium",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,161.0.8198.0)",
+            "min_fixed_version": "161.0.8198.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "检查时间与使用时间(TOCTOU)的竞争条件",
+    "kind_en": "Time-of-check Time-of-use (TOCTOU) Race Condition",
+    "last_modified_time": "2026-12-17",
+    "level": "High",
+    "mps_id": "MPS-kjvy-64bh",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-17",
+    "reference_url_list": [
+      {
+        "url": "https://issues.chromium.org/issues/536301614",
+        "name": ""
+      },
+      {
+        "url": "https://chromium-review.googlesource.com/c/chromium/src/+/8876254",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/commit/47c062f8f14029575c3e7f42128b97e130a5f9be",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/releases/tag/161.0.8198.0",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Google Chrome < 161.0.8198.0 设备绑定会话凭据密钥混淆漏洞"
+  },
+  "first_saved_at": "2026-12-17T04:17:08+00:00"
+}
