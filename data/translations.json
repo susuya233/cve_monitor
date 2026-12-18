@@ -2792,5 +2792,7 @@
   "62491c217a7c066f60d61f08daa14a082bb73923": "XStream RecordConverter 安全白名单绕过导致远程代码执行",
   "132fa447a0bcd547a3e7d510221ff31080a3d628": "在 JDK 14+ 上将 XML 反序列化为 Java 记录时，XStream 的 RecordConverter 错误地绕过了配置的类型权限白名单。它直接使用 Class.forName() 加载攻击者控制的类，而不根据 SecurityMapper 允许列表对其进行验证。此缺陷允许攻击者加载任意类路径类、执行其静态初始化程序并利用现有的反序列化小工具。最终，这可能导致在服务帐户权限下远程执行代码。",
   "1b4e2e6878d57eb5ce0abcae8f7ea4cec2a7ddd5": "XStream `collectionUpdateLimit` 防护绕过导致拒绝服务 (DoS)",
-  "87b57f642a0d1b15f7b8f1cbd5973940c3cea812": "XStream 的 collectionUpdateLimit 防御机制中的一个缺陷允许攻击者绕过拒绝服务防护，并使用几十 KB 的有效负载将 CPU 核心固定在 100% 利用率。由于现有的保护仅对项目成功添加到集合后经过的时间进行采样，因此无法拦截长时间运行的操作。攻击者可以通过在单个顶级 HashSet 中嵌套相互引用的 ArrayList 来利用此漏洞，这将所有计算成本推迟到单个高度递归的 hashCode 循环中。在执行添加后时间检查之前，这种深度递归会永久地卡在 AbstractList.hashCode 中，从而有效地耗尽服务器资源并导致完全的可用性拒绝服务。"
+  "87b57f642a0d1b15f7b8f1cbd5973940c3cea812": "XStream 的 collectionUpdateLimit 防御机制中的一个缺陷允许攻击者绕过拒绝服务防护，并使用几十 KB 的有效负载将 CPU 核心固定在 100% 利用率。由于现有的保护仅对项目成功添加到集合后经过的时间进行采样，因此无法拦截长时间运行的操作。攻击者可以通过在单个顶级 HashSet 中嵌套相互引用的 ArrayList 来利用此漏洞，这将所有计算成本推迟到单个高度递归的 hashCode 循环中。在执行添加后时间检查之前，这种深度递归会永久地卡在 AbstractList.hashCode 中，从而有效地耗尽服务器资源并导致完全的可用性拒绝服务。",
+  "e902e477e64ebc6cf2db2c8d5cce27bb6353c0fa": "使用非规范 URL 路径进行授权决策",
+  "9f9e94ce3707fa98a8ad999510e73d657ae58433": "空字节或 NUL 字符的不正确中和"
 }
