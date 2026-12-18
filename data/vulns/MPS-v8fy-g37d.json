@@ -1,0 +1,171 @@
+{
+  "saved_at": "2026-12-18T01:09:29+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-v8fy-g37d",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-93417",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "security-advisories@github.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9
+        }
+      ]
+    },
+    "cvss_score": 9,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-787",
+    "description": "Kata Containers 是一个开源的轻量级虚拟机容器运行时，为每个工作负载运行独立虚拟机以提供内核级隔离；Dragonball 是其 runtime-rs 运行时默认内置的 Rust VMM（虚拟机监视器），作为线程运行在宿主机 root 权限的 containerd-shim-kata-v2 进程内，负责为虚拟机模拟 virtio-blk 块设备等硬件。\n受影响版本中，控制目标虚拟机 guest 内核（具备 guest ring-0 权限）的攻击者通过向 virtio-blk virtqueue 写入原始描述符发起请求：Dragonball 的 InnerBlockEpollHandler::process_aio_request() 以 GuestMemory::get_host_address() 转换每个数据描述符地址时只校验首字节是否位于 guest 内存映射内，描述符中客户机可控的 data_len 长度未经边界校验便构造成 iovec，经 io_uring 或 Linux-AIO 后端（IoUring::readv/writev）直接提交宿主内核执行；guest RAM 以无 PROT_NONE 守护页的普通 MmapRegion::build() 映射，映射末尾紧邻 shim 进程的线程栈与堆内存，以 guest RAM 末页为起点、长度取上限 1MiB 的描述符使 root 权限的 shim 进程越界读写映射外约 1MiB 自身内存：写磁盘方向（VIRTIO_BLK_T_OUT）把 shim 内存泄露到租户可读的磁盘镜像并击穿 ASLR，读磁盘方向（VIRTIO_BLK_T_IN）把攻击者预先布置的磁盘内容写入 shim 内存，最终在宿主机节点上以 root 权限执行代码，节点上全部共租工作负载随之暴露；Kata 自带的 kernel-nvidia-gpu guest 内核开启可加载模块且未强制签名，guest root 可直接触达 virtqueue，默认 stock guest 内核则需再链接一个 guest 内核提权漏洞。\n修复版本中通过在 InnerBlockEpollHandler::process_aio_request() 内改用 GuestMemory::get_slice(data_addr, data_len) 校验整个 [data_addr, data_addr + data_len) 区间位于同一段连续 guest 内存映射，越界描述符在该处被拒绝并返回 BadRequest，不再向 io_uring 或 Linux-AIO 后端提交越界 iovec，阻断越界读写 shim 内存的利用链路。",
+    "effects": [
+      {
+        "comp_name": "kata-containers",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[3.0.0,4.0.0)",
+            "min_fixed_version": "4.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "越界写入",
+    "kind_en": "越界写入",
+    "last_modified_time": "2026-12-18",
+    "level": "Critical",
+    "mps_id": "MPS-v8fy-g37d",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-18",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-v8fy-g37d",
+        "name": "https://www.oscs1024.com/hd/MPS-v8fy-g37d"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-93417",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-93417"
+      },
+      {
+        "url": "https://github.com/kata-containers/kata-containers/security/advisories/GHSA-fgm4-mv68-h344",
+        "name": "https://github.com/kata-containers/kata-containers/security/advisories/GHSA-fgm4-mv68-h344"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Kata Containers Dragonball virtio-blk 虚拟机逃逸漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-93417",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "security-advisories@github.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9
+        }
+      ]
+    },
+    "cvss_score": 9,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-787",
+    "description": "Kata Containers 是一个开源的轻量级虚拟机容器运行时，为每个工作负载运行独立虚拟机以提供内核级隔离；Dragonball 是其 runtime-rs 运行时默认内置的 Rust VMM（虚拟机监视器），作为线程运行在宿主机 root 权限的 containerd-shim-kata-v2 进程内，负责为虚拟机模拟 virtio-blk 块设备等硬件。\n受影响版本中，控制目标虚拟机 guest 内核（具备 guest ring-0 权限）的攻击者通过向 virtio-blk virtqueue 写入原始描述符发起请求：Dragonball 的 InnerBlockEpollHandler::process_aio_request() 以 GuestMemory::get_host_address() 转换每个数据描述符地址时只校验首字节是否位于 guest 内存映射内，描述符中客户机可控的 data_len 长度未经边界校验便构造成 iovec，经 io_uring 或 Linux-AIO 后端（IoUring::readv/writev）直接提交宿主内核执行；guest RAM 以无 PROT_NONE 守护页的普通 MmapRegion::build() 映射，映射末尾紧邻 shim 进程的线程栈与堆内存，以 guest RAM 末页为起点、长度取上限 1MiB 的描述符使 root 权限的 shim 进程越界读写映射外约 1MiB 自身内存：写磁盘方向（VIRTIO_BLK_T_OUT）把 shim 内存泄露到租户可读的磁盘镜像并击穿 ASLR，读磁盘方向（VIRTIO_BLK_T_IN）把攻击者预先布置的磁盘内容写入 shim 内存，最终在宿主机节点上以 root 权限执行代码，节点上全部共租工作负载随之暴露；Kata 自带的 kernel-nvidia-gpu guest 内核开启可加载模块且未强制签名，guest root 可直接触达 virtqueue，默认 stock guest 内核则需再链接一个 guest 内核提权漏洞。\n修复版本中通过在 InnerBlockEpollHandler::process_aio_request() 内改用 GuestMemory::get_slice(data_addr, data_len) 校验整个 [data_addr, data_addr + data_len) 区间位于同一段连续 guest 内存映射，越界描述符在该处被拒绝并返回 BadRequest，不再向 io_uring 或 Linux-AIO 后端提交越界 iovec，阻断越界读写 shim 内存的利用链路。",
+    "effects": [
+      {
+        "comp_name": "kata-containers",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[3.0.0,4.0.0)",
+            "min_fixed_version": "4.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "越界写入",
+    "kind_en": "Out-of-bounds Write",
+    "last_modified_time": "2026-12-18",
+    "level": "Critical",
+    "mps_id": "MPS-v8fy-g37d",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-18",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-v8fy-g37d",
+        "name": "https://www.oscs1024.com/hd/MPS-v8fy-g37d"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-93417",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-93417"
+      },
+      {
+        "url": "https://github.com/kata-containers/kata-containers/security/advisories/GHSA-fgm4-mv68-h344",
+        "name": "https://github.com/kata-containers/kata-containers/security/advisories/GHSA-fgm4-mv68-h344"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Kata Containers Dragonball virtio-blk 虚拟机逃逸漏洞"
+  },
+  "first_saved_at": "2026-12-18T01:09:29+00:00"
+}

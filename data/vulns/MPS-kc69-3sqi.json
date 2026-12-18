@@ -1,0 +1,153 @@
+{
+  "saved_at": "2026-12-18T01:09:35+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-kc69-3sqi",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-154294",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "9119a7d8-5eab-497f-8521-727c672e3725",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-674",
+    "description": "XStream 的 collectionUpdateLimit 防御机制中的一个缺陷允许攻击者绕过拒绝服务防护，并使用几十 KB 的有效负载将 CPU 核心固定在 100% 利用率。由于现有的保护仅对项目成功添加到集合后经过的时间进行采样，因此无法拦截长时间运行的操作。攻击者可以通过在单个顶级 HashSet 中嵌套相互引用的 ArrayList 来利用此漏洞，这将所有计算成本推迟到单个高度递归的 hashCode 循环中。在执行添加后时间检查之前，这种深度递归会永久地卡在 AbstractList.hashCode 中，从而有效地耗尽服务器资源并导致完全的可用性拒绝服务。",
+    "effects": [
+      {
+        "comp_name": "XStream",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.4.19]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "未经控制的递归",
+    "kind_en": "Uncontrolled Recursion",
+    "last_modified_time": "2026-12-18",
+    "level": "High",
+    "mps_id": "MPS-kc69-3sqi",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-18",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-kc69-3sqi",
+        "name": "https://www.oscs1024.com/hd/MPS-kc69-3sqi"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154294",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-154294"
+      },
+      {
+        "url": "https://github.com/tomasilluminati/security-research/blob/main/CVE-2026-154294/README.md",
+        "name": "url"
+      },
+      {
+        "url": "https://github.com/x-stream/xstream",
+        "name": "url"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "XStream `collectionUpdateLimit` 防护绕过导致拒绝服务 (DoS)",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-154294",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "9119a7d8-5eab-497f-8521-727c672e3725",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-674",
+    "description": "A flaw in XStream’s collectionUpdateLimit defense mechanism allows attackers to bypass the Denial of Service guard and pin a CPU core at 100% utilization using a payload of just a few tens of kilobytes. Because the existing protection only samples elapsed time after an item is successfully added to a collection, it fails to intercept long-running operations. An attacker can exploit this by nesting mutually referencing ArrayLists inside a single top-level HashSet, which defers all computational costs into a single highly recursive hashCode loop. This deep recursion gets stuck permanently inside AbstractList.hashCode before the post-add time check can ever execute, effectively exhausting server resources and causing a complete availability denial of service.",
+    "effects": [
+      {
+        "comp_name": "XStream",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.4.19]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "未经控制的递归",
+    "kind_en": "Uncontrolled Recursion",
+    "last_modified_time": "2026-12-18",
+    "level": "High",
+    "mps_id": "MPS-kc69-3sqi",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-18",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-kc69-3sqi",
+        "name": "https://www.oscs1024.com/hd/MPS-kc69-3sqi"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154294",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-154294"
+      },
+      {
+        "url": "https://github.com/tomasilluminati/security-research/blob/main/CVE-2026-154294/README.md",
+        "name": "url"
+      },
+      {
+        "url": "https://github.com/x-stream/xstream",
+        "name": "url"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "XStream `collectionUpdateLimit` Guard Bypass Leading to Denial of Service (DoS)"
+  },
+  "first_saved_at": "2026-12-18T01:09:35+00:00"
+}
