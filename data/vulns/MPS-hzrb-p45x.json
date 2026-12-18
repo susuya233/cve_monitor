@@ -1,0 +1,179 @@
+{
+  "saved_at": "2026-12-18T23:17:20+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-hzrb-p45x",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155911",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-306",
+    "description": "LinkPi ENC1 是紧凑型硬件音视频编码器，用于采集并编码音视频信号，再推流至 RTMP、SRT、NDI 或 HLS 等目标；其 Web 管理界面由 PHP 实现，官方固件以二进制镜像分发且未公开对应源码，nginx 与 PHP-FPM 均以 root 权限运行。\n受影响版本中，Web 入口 /link/webflex/link/relay.php 未引入 link/session.php 的会话校验。该脚本将 JSON url 参数按 / 拆分为多段，除最后一段外的片段依次拼接为 Link\\Ctx 命名空间下的类名，最后一段作为方法名，再通过 ReflectionClass、getMethod 与 invokeArgs 实例化类并传入 JSON data 参数调用目标方法。由于入口既未校验登录状态，也未限制可调用方法，未授权远程攻击者可通过 url 参数反射调用 Link\\Ctx\\Root 等类的公开方法；调用 Link\\Ctx\\Root::delResFile 时，data 参数被直接拼接到 exec('rm /link/res/' . $param) 的命令字符串中，攻击者可利用 shell 元字符以 root 权限执行任意命令。由于 PHP-FPM 与 nginx 均以 root 运行，命令执行权限直接为 root，且攻击者可将命令输出写入 /link/config/ 并通过无需认证的 /config/ 路径读取。\n修复版本中通过，可通过将 Web 管理界面限制在专用或可信网络、阻断来自不可信网络的访问来降低暴露风险；同时应排查设备进程、配置文件和推流凭据是否被篡改，轮换 RTMP 密钥与 SRT 口令，并监测异常推流访问。截至 2026-12-19 尚无已验证的官方修复版本，网络隔离只能减少暴露面，无法消除未授权反射调用与命令注入缺陷。",
+    "effects": [
+      {
+        "comp_name": "linkpi_enc1",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[20231130,20260930]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "关键功能的认证机制缺失",
+    "kind_en": "缺少关键功能的身份验证",
+    "last_modified_time": "2026-12-19",
+    "level": "Critical",
+    "mps_id": "MPS-hzrb-p45x",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-hzrb-p45x",
+        "name": "https://www.oscs1024.com/hd/MPS-hzrb-p45x"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155911",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155911"
+      },
+      {
+        "url": "https://blog.quarkslab.com/linkpi-enc1-youre-live-as-root.html",
+        "name": ""
+      },
+      {
+        "url": "https://www.linkpi.cn/",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/linkpi-enc1-builds-20231130-through-20260930-unauthenticated-rce-via-link-relay-php",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "LinkPi ENC1 未认证反射调用远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155911",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-306",
+    "description": "LinkPi ENC1 是紧凑型硬件音视频编码器，用于采集并编码音视频信号，再推流至 RTMP、SRT、NDI 或 HLS 等目标；其 Web 管理界面由 PHP 实现，官方固件以二进制镜像分发且未公开对应源码，nginx 与 PHP-FPM 均以 root 权限运行。\n受影响版本中，Web 入口 /link/webflex/link/relay.php 未引入 link/session.php 的会话校验。该脚本将 JSON url 参数按 / 拆分为多段，除最后一段外的片段依次拼接为 Link\\Ctx 命名空间下的类名，最后一段作为方法名，再通过 ReflectionClass、getMethod 与 invokeArgs 实例化类并传入 JSON data 参数调用目标方法。由于入口既未校验登录状态，也未限制可调用方法，未授权远程攻击者可通过 url 参数反射调用 Link\\Ctx\\Root 等类的公开方法；调用 Link\\Ctx\\Root::delResFile 时，data 参数被直接拼接到 exec('rm /link/res/' . $param) 的命令字符串中，攻击者可利用 shell 元字符以 root 权限执行任意命令。由于 PHP-FPM 与 nginx 均以 root 运行，命令执行权限直接为 root，且攻击者可将命令输出写入 /link/config/ 并通过无需认证的 /config/ 路径读取。\n修复版本中通过，可通过将 Web 管理界面限制在专用或可信网络、阻断来自不可信网络的访问来降低暴露风险；同时应排查设备进程、配置文件和推流凭据是否被篡改，轮换 RTMP 密钥与 SRT 口令，并监测异常推流访问。截至 2026-12-19 尚无已验证的官方修复版本，网络隔离只能减少暴露面，无法消除未授权反射调用与命令注入缺陷。",
+    "effects": [
+      {
+        "comp_name": "linkpi_enc1",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[20231130,20260930]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "关键功能的认证机制缺失",
+    "kind_en": "Missing Authentication for Critical Function",
+    "last_modified_time": "2026-12-19",
+    "level": "Critical",
+    "mps_id": "MPS-hzrb-p45x",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-hzrb-p45x",
+        "name": "https://www.oscs1024.com/hd/MPS-hzrb-p45x"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155911",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155911"
+      },
+      {
+        "url": "https://blog.quarkslab.com/linkpi-enc1-youre-live-as-root.html",
+        "name": ""
+      },
+      {
+        "url": "https://www.linkpi.cn/",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/linkpi-enc1-builds-20231130-through-20260930-unauthenticated-rce-via-link-relay-php",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "LinkPi ENC1 未认证反射调用远程代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-18T23:17:20+00:00"
+}

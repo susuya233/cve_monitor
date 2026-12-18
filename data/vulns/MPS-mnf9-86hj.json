@@ -1,0 +1,229 @@
+{
+  "saved_at": "2026-12-18T23:17:15+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-mnf9-86hj",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "由于整数类型的有限范围，在进行算术运算或操作时，结果可能超出类型的表示范围，导致溢出或环绕。溢出指的是结果超过了类型的最大值或小于了最小值，而环绕指的是结果绕回到类型的最小值或最大值。",
+        "title": "什么是整数溢出或环绕"
+      },
+      {
+        "content": "- 缓冲区溢出：整数溢出可能导致缓冲区溢出漏洞。当整数溢出导致分配的缓冲区大小不足以容纳结果时，攻击者可以利用这个漏洞覆盖相邻的内存区域，执行恶意代码或篡改程序的状态。\r\n- 身份验证绕过：在进行身份验证或访问控制时，整数溢出可能导致绕过验证的漏洞。攻击者可以构造特殊的输入，使溢出的整数值绕过了预期的验证逻辑，从而获得未经授权的访问权限。\r\n- 数据篡改：整数溢出可能导致数据篡改漏洞。攻击者可以通过使整数溢出，修改计数器、索引或其他控制数据的值，导致程序在处理数据时发生错误或执行意外的操作。",
+        "title": "整数溢出或环绕常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与限制：对用户输入的整数进行合理的验证和限制，确保其在允许的范围内。\r\n- 使用安全的整数操作函数：使用安全的整数操作函数，如`add_with_overflow()`、`sub_with_overflow()`、`mul_with_overflow()`等，这些函数会检查并处理溢出情况，确保计算结果在安全范围内。\r\n- 类型检查和转换：在进行整数运算或操作之前，进行类型检查和转换，确保操作数的类型和范围是合适的。\r\n- 强制性编码标准和最佳实践：制定强制性的编码标准和最佳实践，包括对整数运算和操作的规范和限制，以帮助程序员编写更可靠、安全的代码。\r\n- 静态代码分析和测试：使用静态代码分析工具和测试技术来检测和识别潜在的整数溢出问题。这些工具可以帮助发现代码中可能存在的溢出漏洞，并及时修复。",
+        "title": "如何预防整数溢出或环绕"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155919",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-190",
+    "description": "Lightpanda Browser 是开源的无头浏览器，采用 Zig 编写并以 AGPL-3.0 许可发布，主要面向自动化抓取、测试与 AI 代理等需要执行网页脚本的场景，并提供 WebCodecs 等 Web API。\n受影响版本中，未授权远程攻击者可通过构造网页，诱导使用受影响版本 Lightpanda 的用户加载页面内容。WebCodecs AudioData 构造函数由 AudioData.init() 处理，该函数使用 `@as(u64, frames) * channels * format.bytesPerSample()` 计算音频数据总字节数，乘法结果超出 u64 表示范围时没有溢出检查。当 numberOfFrames 与 numberOfChannels 均为 2^31 且格式为每采样 4 字节时，乘积 2^64 被截断为 0，`data.len < total_size` 的缓冲区长度检查因此通过，空 ArrayBuffer 也可以创建 AudioData 对象，而对象内部仍保存超大的帧数和声道数。随后页面调用 AudioData.copyTo() 时，computeCopy() 仅校验 planeIndex 小于 numberOfChannels，copyTo() 在相同格式路径按 `(@as(usize, copy.plane_index) * frames + copy.frame_offset) * bps` 计算读取起点并切片 `self._data[start..][0..dest.len]`，从而发生越界读取，导致 CDP 模式下的共享浏览器进程崩溃。\n修复版本中通过新增 byteSize() 函数将尺寸计算改为 std.math.mul(u64, @as(u64, frames) * channels, format.bytesPerSample()) 并检测乘法溢出，AudioData.init() 在溢出时返回 TypeError，阻止超大帧数和声道数通过缓冲区长度检查，copyTo() 不再读取越界缓冲区。structuredDeserialize() 也重新计算 total_size 并要求 data.len 与 total_size 相等，拒绝通过结构化克隆构造不一致的 AudioData 对象；StructuredWriter.writeBytes() 在字节长度超过 u32 时返回 DataClone。",
+    "effects": [
+      {
+        "comp_name": "lightpanda-browser",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.0.2,1.0.10)",
+            "min_fixed_version": "1.0.10",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "整数溢出或环绕",
+    "kind_en": "整数溢出或环绕",
+    "last_modified_time": "2026-12-19",
+    "level": "High",
+    "mps_id": "MPS-mnf9-86hj",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-mnf9-86hj",
+        "name": "https://www.oscs1024.com/hd/MPS-mnf9-86hj"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155919",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155919"
+      },
+      {
+        "url": "https://github.com/lightpanda-io/browser/blob/1.0.9/src/browser/webapi/webcodecs/AudioData.zig#L262-L268",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/lightpanda-io/browser/blob/1.0.9/src/browser/webapi/webcodecs/AudioData.zig#L92-L96",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/lightpanda-io/browser/commit/72b6668966a548c6d6503edad8a5bcc5ca05e2a9",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/lightpanda-io/browser/pull/5149",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/lightpanda-io/browser/releases/tag/1.0.10",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/lightpanda-browser-1.0.2-before-1.0.10-integer-overflow-dos-via-webcodecs-audiodata",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Lightpanda AudioData 整数溢出拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "由于整数类型的有限范围，在进行算术运算或操作时，结果可能超出类型的表示范围，导致溢出或环绕。溢出指的是结果超过了类型的最大值或小于了最小值，而环绕指的是结果绕回到类型的最小值或最大值。",
+        "title": "什么是整数溢出或环绕"
+      },
+      {
+        "content": "- 缓冲区溢出：整数溢出可能导致缓冲区溢出漏洞。当整数溢出导致分配的缓冲区大小不足以容纳结果时，攻击者可以利用这个漏洞覆盖相邻的内存区域，执行恶意代码或篡改程序的状态。\r\n- 身份验证绕过：在进行身份验证或访问控制时，整数溢出可能导致绕过验证的漏洞。攻击者可以构造特殊的输入，使溢出的整数值绕过了预期的验证逻辑，从而获得未经授权的访问权限。\r\n- 数据篡改：整数溢出可能导致数据篡改漏洞。攻击者可以通过使整数溢出，修改计数器、索引或其他控制数据的值，导致程序在处理数据时发生错误或执行意外的操作。",
+        "title": "整数溢出或环绕常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与限制：对用户输入的整数进行合理的验证和限制，确保其在允许的范围内。\r\n- 使用安全的整数操作函数：使用安全的整数操作函数，如`add_with_overflow()`、`sub_with_overflow()`、`mul_with_overflow()`等，这些函数会检查并处理溢出情况，确保计算结果在安全范围内。\r\n- 类型检查和转换：在进行整数运算或操作之前，进行类型检查和转换，确保操作数的类型和范围是合适的。\r\n- 强制性编码标准和最佳实践：制定强制性的编码标准和最佳实践，包括对整数运算和操作的规范和限制，以帮助程序员编写更可靠、安全的代码。\r\n- 静态代码分析和测试：使用静态代码分析工具和测试技术来检测和识别潜在的整数溢出问题。这些工具可以帮助发现代码中可能存在的溢出漏洞，并及时修复。",
+        "title": "如何预防整数溢出或环绕"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155919",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-190",
+    "description": "Lightpanda Browser 是开源的无头浏览器，采用 Zig 编写并以 AGPL-3.0 许可发布，主要面向自动化抓取、测试与 AI 代理等需要执行网页脚本的场景，并提供 WebCodecs 等 Web API。\n受影响版本中，未授权远程攻击者可通过构造网页，诱导使用受影响版本 Lightpanda 的用户加载页面内容。WebCodecs AudioData 构造函数由 AudioData.init() 处理，该函数使用 `@as(u64, frames) * channels * format.bytesPerSample()` 计算音频数据总字节数，乘法结果超出 u64 表示范围时没有溢出检查。当 numberOfFrames 与 numberOfChannels 均为 2^31 且格式为每采样 4 字节时，乘积 2^64 被截断为 0，`data.len < total_size` 的缓冲区长度检查因此通过，空 ArrayBuffer 也可以创建 AudioData 对象，而对象内部仍保存超大的帧数和声道数。随后页面调用 AudioData.copyTo() 时，computeCopy() 仅校验 planeIndex 小于 numberOfChannels，copyTo() 在相同格式路径按 `(@as(usize, copy.plane_index) * frames + copy.frame_offset) * bps` 计算读取起点并切片 `self._data[start..][0..dest.len]`，从而发生越界读取，导致 CDP 模式下的共享浏览器进程崩溃。\n修复版本中通过新增 byteSize() 函数将尺寸计算改为 std.math.mul(u64, @as(u64, frames) * channels, format.bytesPerSample()) 并检测乘法溢出，AudioData.init() 在溢出时返回 TypeError，阻止超大帧数和声道数通过缓冲区长度检查，copyTo() 不再读取越界缓冲区。structuredDeserialize() 也重新计算 total_size 并要求 data.len 与 total_size 相等，拒绝通过结构化克隆构造不一致的 AudioData 对象；StructuredWriter.writeBytes() 在字节长度超过 u32 时返回 DataClone。",
+    "effects": [
+      {
+        "comp_name": "lightpanda-browser",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.0.2,1.0.10)",
+            "min_fixed_version": "1.0.10",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "整数溢出或环绕",
+    "kind_en": "Integer Overflow or Wraparound",
+    "last_modified_time": "2026-12-19",
+    "level": "High",
+    "mps_id": "MPS-mnf9-86hj",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-mnf9-86hj",
+        "name": "https://www.oscs1024.com/hd/MPS-mnf9-86hj"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155919",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155919"
+      },
+      {
+        "url": "https://github.com/lightpanda-io/browser/blob/1.0.9/src/browser/webapi/webcodecs/AudioData.zig#L262-L268",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/lightpanda-io/browser/blob/1.0.9/src/browser/webapi/webcodecs/AudioData.zig#L92-L96",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/lightpanda-io/browser/commit/72b6668966a548c6d6503edad8a5bcc5ca05e2a9",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/lightpanda-io/browser/pull/5149",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/lightpanda-io/browser/releases/tag/1.0.10",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/lightpanda-browser-1.0.2-before-1.0.10-integer-overflow-dos-via-webcodecs-audiodata",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Lightpanda AudioData 整数溢出拒绝服务漏洞"
+  },
+  "first_saved_at": "2026-12-18T23:17:15+00:00"
+}

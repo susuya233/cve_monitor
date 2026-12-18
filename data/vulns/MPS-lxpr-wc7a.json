@@ -1,0 +1,215 @@
+{
+  "saved_at": "2026-12-18T23:17:18+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-lxpr-wc7a",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序在处理用户输入时的不完善或缺乏验证机制，所以攻击者能够通过向应用程序发送恶意输入，利用应用程序对输入数据的错误处理方式来注入自己的恶意代码。这些恶意代码会被应用程序误认为是合法的指令或数据，并在执行过程中被执行。",
+        "title": "什么是代码注入"
+      },
+      {
+        "content": "应用程序使用可执行动态代码的函数来执行用户可控的参数，当应用程序对于用户输入过滤不完全时，攻击者可以注入恶意代码并控制代码执行流程。",
+        "title": "代码注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对所有用户输入进行验证和过滤，确保只接受预期的有效输入。这包括对输入数据进行输入长度验证、类型检查和格式验证等。\r\n- 使用参数化查询或预编译语句：对于数据库查询操作，应该使用参数化查询或预编译语句，确保输入数据不会被误认为是执行代码。\r\n- 最小特权原则：应用程序在执行操作系统命令或动态代码时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。\r\n- 安全编码实践：开发人员应该采用安全编码实践，包括避免使用eval函数、避免拼接用户输入的字符串作为代码执行等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止代码注入攻击。",
+        "title": "如何预防代码注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155915",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.5
+        }
+      ]
+    },
+    "cvss_score": 8.5,
+    "cvss_vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-94",
+    "description": "yq 是开源 Go 命令行数据处理器，可用于在 YAML、JSON、XML 等格式之间转换，其中 Lua 输出编码器负责将解析后的文档生成为 Lua 源码。\n受影响版本中，cmd/root.go 的 -o=lua 输出选项会调用 Lua 输出编码器；pkg/yqlib/encoder_lua.go 的 luaEncoder.encodeAny() 在处理标签为 !!bool、!!int 或 !!float 的标量时，未校验节点值是否为合法的 Lua 布尔值、整数或浮点字面量，直接将 node.Value 原样写入生成结果。攻击者控制输入 YAML 文档并设置上述标签后，可将 os.execute(...) 等 Lua 表达式作为标量值注入输出；受害方使用 yq -o=lua 转换该文档，且任意 Lua 进程加载生成源码时，其中的表达式会被执行，导致代码执行。\n修复版本中通过提交 4390645 在 luaEncoder.encodeAny() 中为 !!bool、!!int、!!float 标量增加白名单正则与取值校验，并新增 --security-allow-unsafe-lua-scalars 选项仅在可信输入场景恢复旧行为；截至 2026-12-18，包含该提交的修复尚未进入正式版本，最新正式版 v4.55.1 仍受影响，在官方修复版本发布前应避免使用 yq -o=lua 转换不可信文档，并在发布后升级。",
+    "effects": [
+      {
+        "comp_name": "github.com/mikefarah/yq/v4",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[4.35.1,4.55.1]",
+            "min_fixed_version": "",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "代码注入",
+    "kind_en": "代码生成控制不当（“代码注入”）",
+    "last_modified_time": "2026-12-19",
+    "level": "High",
+    "mps_id": "MPS-lxpr-wc7a",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-lxpr-wc7a",
+        "name": "https://www.oscs1024.com/hd/MPS-lxpr-wc7a"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155915",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155915"
+      },
+      {
+        "url": "https://github.com/mikefarah/yq/blob/v4.55.1/pkg/yqlib/encoder_lua.go#L282-L305",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mikefarah/yq/commit/439064596bab0d4438dd228ca58b94407165b37a",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mikefarah/yq/pull/3045",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/yq-4.35.1-through-4.55.1-lua-code-injection-via-tagged-scalars-in-lua-encoder",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "yq Lua输出编码器代码注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序在处理用户输入时的不完善或缺乏验证机制，所以攻击者能够通过向应用程序发送恶意输入，利用应用程序对输入数据的错误处理方式来注入自己的恶意代码。这些恶意代码会被应用程序误认为是合法的指令或数据，并在执行过程中被执行。",
+        "title": "什么是代码注入"
+      },
+      {
+        "content": "应用程序使用可执行动态代码的函数来执行用户可控的参数，当应用程序对于用户输入过滤不完全时，攻击者可以注入恶意代码并控制代码执行流程。",
+        "title": "代码注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对所有用户输入进行验证和过滤，确保只接受预期的有效输入。这包括对输入数据进行输入长度验证、类型检查和格式验证等。\r\n- 使用参数化查询或预编译语句：对于数据库查询操作，应该使用参数化查询或预编译语句，确保输入数据不会被误认为是执行代码。\r\n- 最小特权原则：应用程序在执行操作系统命令或动态代码时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。\r\n- 安全编码实践：开发人员应该采用安全编码实践，包括避免使用eval函数、避免拼接用户输入的字符串作为代码执行等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止代码注入攻击。",
+        "title": "如何预防代码注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155915",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.5
+        }
+      ]
+    },
+    "cvss_score": 8.5,
+    "cvss_vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-94",
+    "description": "yq 是开源 Go 命令行数据处理器，可用于在 YAML、JSON、XML 等格式之间转换，其中 Lua 输出编码器负责将解析后的文档生成为 Lua 源码。\n受影响版本中，cmd/root.go 的 -o=lua 输出选项会调用 Lua 输出编码器；pkg/yqlib/encoder_lua.go 的 luaEncoder.encodeAny() 在处理标签为 !!bool、!!int 或 !!float 的标量时，未校验节点值是否为合法的 Lua 布尔值、整数或浮点字面量，直接将 node.Value 原样写入生成结果。攻击者控制输入 YAML 文档并设置上述标签后，可将 os.execute(...) 等 Lua 表达式作为标量值注入输出；受害方使用 yq -o=lua 转换该文档，且任意 Lua 进程加载生成源码时，其中的表达式会被执行，导致代码执行。\n修复版本中通过提交 4390645 在 luaEncoder.encodeAny() 中为 !!bool、!!int、!!float 标量增加白名单正则与取值校验，并新增 --security-allow-unsafe-lua-scalars 选项仅在可信输入场景恢复旧行为；截至 2026-12-18，包含该提交的修复尚未进入正式版本，最新正式版 v4.55.1 仍受影响，在官方修复版本发布前应避免使用 yq -o=lua 转换不可信文档，并在发布后升级。",
+    "effects": [
+      {
+        "comp_name": "github.com/mikefarah/yq/v4",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[4.35.1,4.55.1]",
+            "min_fixed_version": "",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "代码注入",
+    "kind_en": "Improper Control of Generation of Code ('Code Injection')",
+    "last_modified_time": "2026-12-19",
+    "level": "High",
+    "mps_id": "MPS-lxpr-wc7a",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-lxpr-wc7a",
+        "name": "https://www.oscs1024.com/hd/MPS-lxpr-wc7a"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155915",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155915"
+      },
+      {
+        "url": "https://github.com/mikefarah/yq/blob/v4.55.1/pkg/yqlib/encoder_lua.go#L282-L305",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mikefarah/yq/commit/439064596bab0d4438dd228ca58b94407165b37a",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mikefarah/yq/pull/3045",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/yq-4.35.1-through-4.55.1-lua-code-injection-via-tagged-scalars-in-lua-encoder",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "yq Lua输出编码器代码注入漏洞"
+  },
+  "first_saved_at": "2026-12-18T23:17:18+00:00"
+}

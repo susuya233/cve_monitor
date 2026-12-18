@@ -1,0 +1,195 @@
+{
+  "saved_at": "2026-12-18T23:17:17+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-brx7-fov1",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155918",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:L/AC:H/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.3
+        }
+      ]
+    },
+    "cvss_score": 7.3,
+    "cvss_vector": "CVSS:4.0/AV:L/AC:H/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-636",
+    "description": "Sudo 是 Unix 和 Linux 系统中广泛使用的开源权限管理工具，其 sudoers 策略插件可以从 SSSD 获取 sudo 规则和全局 Defaults 配置，包括规则未显式指定运行用户时采用的 runas_default。\n受影响版本中，sudo_sss_getdefs() 通过 fn_send_recv_defaults() 向 SSSD 查询 cn=defaults。除 ENOMEM 外的返回码都会进入 default 分支并返回 0，sudoers_init() 随后把查询视为成功，使用空的解析树调用 update_defaults()，导致站点在 SSSD 中配置的 runas_default 等 Defaults 没有生效。拥有 SSSD sudo 规则的本地普通用户可以在查询进行时通过 cgroup v2 freezer 冻结 sudo 进程，等待 sssd_sudo 断开连接后再恢复进程。之后 sudo 进程继续查询并应用该用户的 SSSD sudo 规则，而 runas_default 仍保持编译时的 root 默认值，使用户能够以 root 身份执行原本限制为非 root 运行的命令。\n修复版本中通过提交 202323bcec3d0b150a24e0f50873ffc98e55ee74 和 f18a2a7479d03cb101b9850ac7cec35c42ac3a3b 修复该问题：前者只把 ENOENT 和 ECONNREFUSED 视为非致命错误，其他 SSSD 连接错误返回 -1；后者让 sudoers_init() 和 sudoers_reinit_defaults() 在 getdefs() 返回 -1 时终止处理，不再继续使用未成功应用的 Defaults。截至 2026-12-19，上述修复位于上游 main 分支的 1.9.18 开发代码，尚未发布包含修复的正式版本；在官方修复发布前，可通过在 SSSD sudoRole 中为每条规则显式指定受限的 RunAsUser，或在受影响主机上停用 SSSD sudoers 后端并改用受控本地 sudoers 配置，同时限制普通用户对 cgroup v2 freezer 的控制权限，降低利用风险。",
+    "effects": [
+      {
+        "comp_name": "sudo",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.8.6,1.9.17p2]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "未能安全地进行程序失效（Failing Open）",
+    "kind_en": "未安全失败（“打开失败”）",
+    "last_modified_time": "2026-12-19",
+    "level": "High",
+    "mps_id": "MPS-brx7-fov1",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-brx7-fov1",
+        "name": "https://www.oscs1024.com/hd/MPS-brx7-fov1"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155918",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155918"
+      },
+      {
+        "url": "https://github.com/sudo-project/sudo/blob/v1.9.17p2/plugins/sudoers/sssd.c#L759-L774",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sudo-project/sudo/blob/v1.9.17p2/plugins/sudoers/sudoers.c#L247-L254",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sudo-project/sudo/commit/202323bcec3d0b150a24e0f50873ffc98e55ee74",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sudo-project/sudo/commit/f18a2a7479d03cb101b9850ac7cec35c42ac3a3b",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/sudo-1.8.6-through-1.9-17p2-privilege-escalation-via-sssd-defaults-query-failure",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Sudo SSSD默认查询失败本地权限提升漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155918",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:L/AC:H/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.3
+        }
+      ]
+    },
+    "cvss_score": 7.3,
+    "cvss_vector": "CVSS:4.0/AV:L/AC:H/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-636",
+    "description": "Sudo 是 Unix 和 Linux 系统中广泛使用的开源权限管理工具，其 sudoers 策略插件可以从 SSSD 获取 sudo 规则和全局 Defaults 配置，包括规则未显式指定运行用户时采用的 runas_default。\n受影响版本中，sudo_sss_getdefs() 通过 fn_send_recv_defaults() 向 SSSD 查询 cn=defaults。除 ENOMEM 外的返回码都会进入 default 分支并返回 0，sudoers_init() 随后把查询视为成功，使用空的解析树调用 update_defaults()，导致站点在 SSSD 中配置的 runas_default 等 Defaults 没有生效。拥有 SSSD sudo 规则的本地普通用户可以在查询进行时通过 cgroup v2 freezer 冻结 sudo 进程，等待 sssd_sudo 断开连接后再恢复进程。之后 sudo 进程继续查询并应用该用户的 SSSD sudo 规则，而 runas_default 仍保持编译时的 root 默认值，使用户能够以 root 身份执行原本限制为非 root 运行的命令。\n修复版本中通过提交 202323bcec3d0b150a24e0f50873ffc98e55ee74 和 f18a2a7479d03cb101b9850ac7cec35c42ac3a3b 修复该问题：前者只把 ENOENT 和 ECONNREFUSED 视为非致命错误，其他 SSSD 连接错误返回 -1；后者让 sudoers_init() 和 sudoers_reinit_defaults() 在 getdefs() 返回 -1 时终止处理，不再继续使用未成功应用的 Defaults。截至 2026-12-19，上述修复位于上游 main 分支的 1.9.18 开发代码，尚未发布包含修复的正式版本；在官方修复发布前，可通过在 SSSD sudoRole 中为每条规则显式指定受限的 RunAsUser，或在受影响主机上停用 SSSD sudoers 后端并改用受控本地 sudoers 配置，同时限制普通用户对 cgroup v2 freezer 的控制权限，降低利用风险。",
+    "effects": [
+      {
+        "comp_name": "sudo",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.8.6,1.9.17p2]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "未能安全地进行程序失效（Failing Open）",
+    "kind_en": "Not Failing Securely ('Failing Open')",
+    "last_modified_time": "2026-12-19",
+    "level": "High",
+    "mps_id": "MPS-brx7-fov1",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-brx7-fov1",
+        "name": "https://www.oscs1024.com/hd/MPS-brx7-fov1"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155918",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155918"
+      },
+      {
+        "url": "https://github.com/sudo-project/sudo/blob/v1.9.17p2/plugins/sudoers/sssd.c#L759-L774",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sudo-project/sudo/blob/v1.9.17p2/plugins/sudoers/sudoers.c#L247-L254",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sudo-project/sudo/commit/202323bcec3d0b150a24e0f50873ffc98e55ee74",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/sudo-project/sudo/commit/f18a2a7479d03cb101b9850ac7cec35c42ac3a3b",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/sudo-1.8.6-through-1.9-17p2-privilege-escalation-via-sssd-defaults-query-failure",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Sudo SSSD默认查询失败本地权限提升漏洞"
+  },
+  "first_saved_at": "2026-12-18T23:17:17+00:00"
+}
