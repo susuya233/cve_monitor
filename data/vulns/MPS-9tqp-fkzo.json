@@ -1,0 +1,149 @@
+{
+  "saved_at": "2026-12-19T22:42:50+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-9tqp-fkzo",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150191",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "wolfSSL",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "",
+    "cwe": "CWE-296",
+    "description": "wolfSSL 是一个用 C 语言编写的开源嵌入式 TLS/SSL 与密码学库，GitHub 仓库为 wolfSSL/wolfssl，面向物联网、嵌入式设备与轻量服务场景提供 TLS/DTLS 与 X.509 证书处理能力，并提供兼容 OpenSSL API 的兼容层（OPENSSL_EXTRA 构建）。\n受影响版本中，OPENSSL_EXTRA 构建下兼容层的 wolfSSL_X509_verify_cert()（src/x509_str.c）逐级构建证书链：先从调用方提供的不可信证书中选出当前证书的候选签发者，再经 X509StoreAddCa() 将其作为 WOLFSSL_TEMP_CA 临时装入共享 CertManager，随后由 X509StoreVerifyCert() 让 CertManager 从当前持有的全部信任锚与临时 CA 中自选签名者完成当前链路校验。该流程依赖候选签发者在校验时是唯一驻留的不可信签名者，但代码未在装载每个候选签发者前清理此前的临时 CA：X509StoreRemoveCa() 按证书 subjKeyId 扩展定位待移除项，无 SKID 扩展的失败 CA 按公钥哈希登记而无法移除；链路校验失败时为该链路装入的签发者保持驻留；链路全部成功时，较低链路装入的临时 CA 在校验较高链路期间继续驻留。未授权远程攻击者据此向直接调用该 API 校验不可信证书链的应用提交含同名伪造 CA 的证书链，使攻击者密钥签发的叶子证书借助滞留临时 CA 通过校验，同时链构建经同名真实中间 CA 到达受信任根，接口返回验证成功。\n修复版本中通过在每次装载候选签发者之前调用 wolfSSL_CertManagerUnloadTempIntermediateCerts() 清空全部 WOLFSSL_TEMP_CA 临时签名者，调用失败时按错误退出，保证每条链路仅针对受信任 CA 与当前候选签发者校验；修复同时删除无调用方的 X509StoreRemoveCa()，并新增回归测试 test_X509_verify_cert_stale_temp_ca 覆盖诚实链路与各类伪造情形。该修复经 PR #11834 于 2026-10-30 合入，随 v5.9.6-stable 发布，受影响用户应升级至 wolfSSL 5.9.6 或包含 commit 64645f70e 的版本。",
+    "effects": [
+      {
+        "comp_name": "wolfssl",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[5.8.4,5.9.6)",
+            "min_fixed_version": "5.9.6",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "证书信任链回溯不恰当",
+    "kind_en": "不正确地遵循证书的信任链",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-9tqp-fkzo",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-9tqp-fkzo",
+        "name": "https://www.oscs1024.com/hd/MPS-9tqp-fkzo"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150191",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150191"
+      },
+      {
+        "url": "https://github.com/wolfSSL/wolfssl/pull/11834",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "wolfSSL X509_verify_cert 临时CA滞留致证书验证绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150191",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "wolfSSL",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "",
+    "cwe": "CWE-296",
+    "description": "wolfSSL 是一个用 C 语言编写的开源嵌入式 TLS/SSL 与密码学库，GitHub 仓库为 wolfSSL/wolfssl，面向物联网、嵌入式设备与轻量服务场景提供 TLS/DTLS 与 X.509 证书处理能力，并提供兼容 OpenSSL API 的兼容层（OPENSSL_EXTRA 构建）。\n受影响版本中，OPENSSL_EXTRA 构建下兼容层的 wolfSSL_X509_verify_cert()（src/x509_str.c）逐级构建证书链：先从调用方提供的不可信证书中选出当前证书的候选签发者，再经 X509StoreAddCa() 将其作为 WOLFSSL_TEMP_CA 临时装入共享 CertManager，随后由 X509StoreVerifyCert() 让 CertManager 从当前持有的全部信任锚与临时 CA 中自选签名者完成当前链路校验。该流程依赖候选签发者在校验时是唯一驻留的不可信签名者，但代码未在装载每个候选签发者前清理此前的临时 CA：X509StoreRemoveCa() 按证书 subjKeyId 扩展定位待移除项，无 SKID 扩展的失败 CA 按公钥哈希登记而无法移除；链路校验失败时为该链路装入的签发者保持驻留；链路全部成功时，较低链路装入的临时 CA 在校验较高链路期间继续驻留。未授权远程攻击者据此向直接调用该 API 校验不可信证书链的应用提交含同名伪造 CA 的证书链，使攻击者密钥签发的叶子证书借助滞留临时 CA 通过校验，同时链构建经同名真实中间 CA 到达受信任根，接口返回验证成功。\n修复版本中通过在每次装载候选签发者之前调用 wolfSSL_CertManagerUnloadTempIntermediateCerts() 清空全部 WOLFSSL_TEMP_CA 临时签名者，调用失败时按错误退出，保证每条链路仅针对受信任 CA 与当前候选签发者校验；修复同时删除无调用方的 X509StoreRemoveCa()，并新增回归测试 test_X509_verify_cert_stale_temp_ca 覆盖诚实链路与各类伪造情形。该修复经 PR #11834 于 2026-10-30 合入，随 v5.9.6-stable 发布，受影响用户应升级至 wolfSSL 5.9.6 或包含 commit 64645f70e 的版本。",
+    "effects": [
+      {
+        "comp_name": "wolfssl",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[5.8.4,5.9.6)",
+            "min_fixed_version": "5.9.6",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "证书信任链回溯不恰当",
+    "kind_en": "Improper Following of a Certificate's Chain of Trust",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-9tqp-fkzo",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-9tqp-fkzo",
+        "name": "https://www.oscs1024.com/hd/MPS-9tqp-fkzo"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150191",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150191"
+      },
+      {
+        "url": "https://github.com/wolfSSL/wolfssl/pull/11834",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "wolfSSL X509_verify_cert 临时CA滞留致证书验证绕过漏洞"
+  },
+  "first_saved_at": "2026-12-19T22:42:50+00:00"
+}

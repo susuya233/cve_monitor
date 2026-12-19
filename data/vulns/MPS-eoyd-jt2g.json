@@ -1,0 +1,197 @@
+{
+  "saved_at": "2026-12-19T22:42:52+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-eoyd-jt2g",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 当攻击者欺骗合法的基于 Web 的应用程序或站点接受来自可信来源的请求时，就会发生跨站点脚本攻击。\r\n- 这是通过转义 Web 应用程序的上下文来完成的； 然后，Web 应用程序将该数据与其他受信任的动态内容一起交付给其用户，而无需对其进行验证。 浏览器不知不觉地在客户端执行恶意脚本（通过客户端语言；通常是 JavaScript 或 HTML）以执行通常被浏览器的同源策略阻止的操作。\r\n- ֿ注入恶意代码是最普遍的XSS利用方式； 因此，转义字符以防止这种操作是保护代码免受此漏洞影响的首要方法。\r\n- 转义意味着应用程序被编码以标记关键字符，特别是用户输入中包含的关键字符，以防止这些字符在危险的上下文中被解释。 例如，在 HTML 中，< 可以编码为 &lt; 并且>可以被编码为&gt; 为了在文本中被解释和显示为它们自己，而在代码本身中，它们被用于 HTML 标记。 如果将恶意内容注入到转义特殊字符的应用程序中，并且该恶意内容使用 < 和 > 作为 HTML 标记，那么如果这些字符在应用程序代码中正确转义，那么这些字符将不会被浏览器解释为 HTML 标记。 转移未遂攻击的方式。\r\n- XSS 最突出的用途是窃取 cookie（来源：OWASP HttpOnly）和劫持用户会话，但 XSS 漏洞已被用于暴露敏感信息、允许访问特权服务和功能以及传播恶意软件。",
+        "title": "什么是XSS"
+      },
+      {
+        "content": "| 类型        | 描述                                                         |\r\n| ----------- | ------------------------------------------------------------ |\r\n| 存储型      | 攻击者将恶意代码插入到应用程序中（通常作为链接）。 每次用户单击链接时，代码都会被激活。 |\r\n| 反射型      | 攻击者从易受攻击的网站应用程序外部向用户提供恶意链接。 单击时，恶意代码将发送到易受攻击的网站，将攻击反映回用户的浏览器。 |\r\n| 基于 DOM 的 | 攻击者强制用户的浏览器呈现恶意页面。 页面中的数据本身提供跨站点脚本数据。 |\r\n| 变异        | 攻击者注入看似安全的代码，但随后在解析标记时被浏览器重写和修改。 一个例子是重新平衡未闭合的引号，甚至为未引用的参数添加引号。 |",
+        "title": "XSS常见的攻击方式"
+      },
+      {
+        "content": "- 在将 HTTP 请求中的数据输入反射回来之前对其进行清理，确保在将任何数据回显给用户之前验证、过滤或转义所有数据，例如搜索期间的查询参数值。\r\n- 将特殊字符（如 ?、&、/、<、> 和空格）转换为其各自的 HTML 或 URL 编码等价物。\r\n- 为用户提供禁用客户端脚本的选项。\r\n- 重定向无效请求。\r\n- 检测同时登录，包括来自两个不同 IP 地址的登录，并使这些会话无效。\r\n- 使用并执行内容安全策略（Content Safe Policy）来禁用可能被 XSS 攻击操纵的任何功能。\r\n- 阅读代码中引用的所有库的文档，了解哪些元素允许嵌入 HTML。",
+        "title": "如何预防XSS"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-146651",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "Fluid Attacks",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:P/VC:H/VI:H/VA:N/SC:L/SI:L/SA:N",
+          "severity": "high",
+          "base_score": 7.4
+        }
+      ]
+    },
+    "cvss_score": 7.4,
+    "cvss_vector": "",
+    "cwe": "CWE-79",
+    "description": "LimeSurvey 是基于 PHP 与 Yii 框架的开源在线问卷调查系统，社区版在 GitHub 以 GPL 许可开源，提供问卷设计、逻辑配置、多语言分发与结果统计能力，广泛用于企业、高校与科研机构的调查场景。\n受影响版本中，拥有全局 Surveys: Create 权限的认证用户可以在问卷导入页上传一个题目代码包含 HTML 的 LSA 问卷归档。导入逻辑 application/helpers/admin/import_helper.php 的 importSurveyFile() 对 .lss 文件传入的题号转换参数为 true，对 .lsa 归档内提取的 .lss 却传入 $bConvertInvalidQuestionCodes=false，正常路径的题号转换被跳过，含 HTML 的子问题代码原样写入数据库。管理员打开该问卷的逻辑概览页面时，LimeExpressionManager::ShowSurveyLogicFile()（application/helpers/expressions/em_manager_helper.php）把每个题目的派生变量名与逻辑规则渲染成表格，该函数在子问题行、题目行、答案行与属性表的拼接中直接输出 $varName、$rootVarName、$ansInfo 等由题目代码派生的值，未调用 CHtml::encode() 做 HTML 编码。注入的 JavaScript 随后在管理员的 LimeSurvey 会话中执行，攻击者可借管理员身份操作问卷系统并访问其权限范围内的数据。\n修复版本中通过在 ShowSurveyLogicFile() 的子问题行、题目行、答案行、属性表与类型描述等全部拼接点补上 CHtml::encode() 编码，使含 HTML 的题目代码按纯文本渲染，并新增 SurveyLogicFileEncodedCodesTest 单元测试覆盖含 HTML 题号的 LSA 归档导入场景；主修复版本为 7.15.1，对应 commit 29ad44f266b4d89bb369bedddfcd54e119943161，官方下载站于 2026-12-17 发布 7.15.1+261217 构建包含该修复。",
+    "effects": [
+      {
+        "comp_name": "limesurvey",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[7.0.0,7.15.1)",
+            "min_fixed_version": "7.15.1",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "XSS",
+    "kind_en": "网页生成期间输入的不正确中和（“跨站点脚本”）",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-eoyd-jt2g",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-eoyd-jt2g",
+        "name": "https://www.oscs1024.com/hd/MPS-eoyd-jt2g"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146651",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-146651"
+      },
+      {
+        "url": "https://fluidattacks.com/advisories/clementine",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/LimeSurvey/LimeSurvey",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/LimeSurvey/LimeSurvey/blob/master/application/helpers/admin/import_helper.php",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/LimeSurvey/LimeSurvey/commit/29ad44f266b4d89bb369bedddfcd54e119943161",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "LimeSurvey 问卷逻辑概览题号未编码输出存储型XSS漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 当攻击者欺骗合法的基于 Web 的应用程序或站点接受来自可信来源的请求时，就会发生跨站点脚本攻击。\r\n- 这是通过转义 Web 应用程序的上下文来完成的； 然后，Web 应用程序将该数据与其他受信任的动态内容一起交付给其用户，而无需对其进行验证。 浏览器不知不觉地在客户端执行恶意脚本（通过客户端语言；通常是 JavaScript 或 HTML）以执行通常被浏览器的同源策略阻止的操作。\r\n- ֿ注入恶意代码是最普遍的XSS利用方式； 因此，转义字符以防止这种操作是保护代码免受此漏洞影响的首要方法。\r\n- 转义意味着应用程序被编码以标记关键字符，特别是用户输入中包含的关键字符，以防止这些字符在危险的上下文中被解释。 例如，在 HTML 中，< 可以编码为 &lt; 并且>可以被编码为&gt; 为了在文本中被解释和显示为它们自己，而在代码本身中，它们被用于 HTML 标记。 如果将恶意内容注入到转义特殊字符的应用程序中，并且该恶意内容使用 < 和 > 作为 HTML 标记，那么如果这些字符在应用程序代码中正确转义，那么这些字符将不会被浏览器解释为 HTML 标记。 转移未遂攻击的方式。\r\n- XSS 最突出的用途是窃取 cookie（来源：OWASP HttpOnly）和劫持用户会话，但 XSS 漏洞已被用于暴露敏感信息、允许访问特权服务和功能以及传播恶意软件。",
+        "title": "什么是XSS"
+      },
+      {
+        "content": "| 类型        | 描述                                                         |\r\n| ----------- | ------------------------------------------------------------ |\r\n| 存储型      | 攻击者将恶意代码插入到应用程序中（通常作为链接）。 每次用户单击链接时，代码都会被激活。 |\r\n| 反射型      | 攻击者从易受攻击的网站应用程序外部向用户提供恶意链接。 单击时，恶意代码将发送到易受攻击的网站，将攻击反映回用户的浏览器。 |\r\n| 基于 DOM 的 | 攻击者强制用户的浏览器呈现恶意页面。 页面中的数据本身提供跨站点脚本数据。 |\r\n| 变异        | 攻击者注入看似安全的代码，但随后在解析标记时被浏览器重写和修改。 一个例子是重新平衡未闭合的引号，甚至为未引用的参数添加引号。 |",
+        "title": "XSS常见的攻击方式"
+      },
+      {
+        "content": "- 在将 HTTP 请求中的数据输入反射回来之前对其进行清理，确保在将任何数据回显给用户之前验证、过滤或转义所有数据，例如搜索期间的查询参数值。\r\n- 将特殊字符（如 ?、&、/、<、> 和空格）转换为其各自的 HTML 或 URL 编码等价物。\r\n- 为用户提供禁用客户端脚本的选项。\r\n- 重定向无效请求。\r\n- 检测同时登录，包括来自两个不同 IP 地址的登录，并使这些会话无效。\r\n- 使用并执行内容安全策略（Content Safe Policy）来禁用可能被 XSS 攻击操纵的任何功能。\r\n- 阅读代码中引用的所有库的文档，了解哪些元素允许嵌入 HTML。",
+        "title": "如何预防XSS"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-146651",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "Fluid Attacks",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:P/VC:H/VI:H/VA:N/SC:L/SI:L/SA:N",
+          "severity": "high",
+          "base_score": 7.4
+        }
+      ]
+    },
+    "cvss_score": 7.4,
+    "cvss_vector": "",
+    "cwe": "CWE-79",
+    "description": "LimeSurvey 是基于 PHP 与 Yii 框架的开源在线问卷调查系统，社区版在 GitHub 以 GPL 许可开源，提供问卷设计、逻辑配置、多语言分发与结果统计能力，广泛用于企业、高校与科研机构的调查场景。\n受影响版本中，拥有全局 Surveys: Create 权限的认证用户可以在问卷导入页上传一个题目代码包含 HTML 的 LSA 问卷归档。导入逻辑 application/helpers/admin/import_helper.php 的 importSurveyFile() 对 .lss 文件传入的题号转换参数为 true，对 .lsa 归档内提取的 .lss 却传入 $bConvertInvalidQuestionCodes=false，正常路径的题号转换被跳过，含 HTML 的子问题代码原样写入数据库。管理员打开该问卷的逻辑概览页面时，LimeExpressionManager::ShowSurveyLogicFile()（application/helpers/expressions/em_manager_helper.php）把每个题目的派生变量名与逻辑规则渲染成表格，该函数在子问题行、题目行、答案行与属性表的拼接中直接输出 $varName、$rootVarName、$ansInfo 等由题目代码派生的值，未调用 CHtml::encode() 做 HTML 编码。注入的 JavaScript 随后在管理员的 LimeSurvey 会话中执行，攻击者可借管理员身份操作问卷系统并访问其权限范围内的数据。\n修复版本中通过在 ShowSurveyLogicFile() 的子问题行、题目行、答案行、属性表与类型描述等全部拼接点补上 CHtml::encode() 编码，使含 HTML 的题目代码按纯文本渲染，并新增 SurveyLogicFileEncodedCodesTest 单元测试覆盖含 HTML 题号的 LSA 归档导入场景；主修复版本为 7.15.1，对应 commit 29ad44f266b4d89bb369bedddfcd54e119943161，官方下载站于 2026-12-17 发布 7.15.1+261217 构建包含该修复。",
+    "effects": [
+      {
+        "comp_name": "limesurvey",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[7.0.0,7.15.1)",
+            "min_fixed_version": "7.15.1",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "XSS",
+    "kind_en": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-eoyd-jt2g",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-eoyd-jt2g",
+        "name": "https://www.oscs1024.com/hd/MPS-eoyd-jt2g"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146651",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-146651"
+      },
+      {
+        "url": "https://fluidattacks.com/advisories/clementine",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/LimeSurvey/LimeSurvey",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/LimeSurvey/LimeSurvey/blob/master/application/helpers/admin/import_helper.php",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/LimeSurvey/LimeSurvey/commit/29ad44f266b4d89bb369bedddfcd54e119943161",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "LimeSurvey 问卷逻辑概览题号未编码输出存储型XSS漏洞"
+  },
+  "first_saved_at": "2026-12-19T22:42:52+00:00"
+}

@@ -1,0 +1,149 @@
+{
+  "saved_at": "2026-12-19T22:42:48+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-srfm-htky",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150192",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "wolfSSL",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "",
+    "cwe": "CWE-347",
+    "description": "wolfSSL 是一个开源的嵌入式 TLS/SSL 协议库（C 语言实现），面向物联网设备、嵌入式系统、汽车与工业控制等资源受限场景，提供 TLS 1.2、TLS 1.3 与 DTLS 能力，被大量设备与商业产品作为传输安全组件集成。\n受影响版本中，应用可通过 wolfSSL_clear() 将同一 WOLFSSL 对象复位后发起下一次握手；该函数复位了对端临时密钥标志（peerEccKeyPresent、peerX25519KeyPresent、peerX448KeyPresent），但没有释放前一次握手遗留的对端证书公钥槽位 peerRsaKey、peerEccDsaKey、peerEd25519Key、peerEd448Key、peerFalconKey、peerMlDsaKey、peerSlhDsaKey 及对应 Present 标志。未认证的远程攻击者先促成一次在对端证书解析完成后中断的握手（例如域名不匹配或证书签名验证失败），使自己所持私钥对应的证书公钥留在槽位中。应用随后调用 wolfSSL_clear() 复用该对象时，下一次握手呈现的证书只更新自身密钥类型对应的槽位；TLS 1.2 的 DoServerKeyExchange() 按协商的签名算法取用对应槽位中的残留公钥验证服务器签名，TLS 1.3 的 DoTls13CertificateVerify() 按 peerRsaKeyPresent 到 peerEccDsaKeyPresent 的顺序取第一个存在的槽位。攻击者随后呈现另一张客户端会信任的证书，并用前次握手遗留私钥对应的密钥完成签名，签名验证与所呈现证书脱钩，握手以未持有该证书私钥的身份通过验证，攻击者得以伪造受信任服务器身份并读取、篡改后续 TLS 会话内容。\n修复版本中通过 PR #11835 在 master 分支合并修复提交 afb800a91892b44c93b1df6bb119eafff16223e3：新增 FreePeerCertKeys() 统一释放各对端证书公钥槽位并清零 Present 标志，wolfSSL_clear() 复位时调用该函数，ProcessPeerCertDecodeKey() 在存入新证书公钥前调用该函数，FreeHandshakeResources() 将原内联释放代码替换为该函数调用；截至 2026-12-20 该修复尚未包含在任何正式发布版本（最新正式版仍为 5.9.4），暂无可升级版本，受影响应用应避免在对端证书解析后中断的握手后调用 wolfSSL_clear() 复用对象，改为释放对象后新建。",
+    "effects": [
+      {
+        "comp_name": "wolfssl",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.6.0,5.9.4]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "密码学签名的验证不恰当",
+    "kind_en": "密码签名验证不当",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-srfm-htky",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-srfm-htky",
+        "name": "https://www.oscs1024.com/hd/MPS-srfm-htky"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150192",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150192"
+      },
+      {
+        "url": "https://github.com/wolfSSL/wolfssl/pull/11835",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "wolfSSL wolfSSL_clear 对端证书公钥残留身份验证绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-150192",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "wolfSSL",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "",
+    "cwe": "CWE-347",
+    "description": "wolfSSL 是一个开源的嵌入式 TLS/SSL 协议库（C 语言实现），面向物联网设备、嵌入式系统、汽车与工业控制等资源受限场景，提供 TLS 1.2、TLS 1.3 与 DTLS 能力，被大量设备与商业产品作为传输安全组件集成。\n受影响版本中，应用可通过 wolfSSL_clear() 将同一 WOLFSSL 对象复位后发起下一次握手；该函数复位了对端临时密钥标志（peerEccKeyPresent、peerX25519KeyPresent、peerX448KeyPresent），但没有释放前一次握手遗留的对端证书公钥槽位 peerRsaKey、peerEccDsaKey、peerEd25519Key、peerEd448Key、peerFalconKey、peerMlDsaKey、peerSlhDsaKey 及对应 Present 标志。未认证的远程攻击者先促成一次在对端证书解析完成后中断的握手（例如域名不匹配或证书签名验证失败），使自己所持私钥对应的证书公钥留在槽位中。应用随后调用 wolfSSL_clear() 复用该对象时，下一次握手呈现的证书只更新自身密钥类型对应的槽位；TLS 1.2 的 DoServerKeyExchange() 按协商的签名算法取用对应槽位中的残留公钥验证服务器签名，TLS 1.3 的 DoTls13CertificateVerify() 按 peerRsaKeyPresent 到 peerEccDsaKeyPresent 的顺序取第一个存在的槽位。攻击者随后呈现另一张客户端会信任的证书，并用前次握手遗留私钥对应的密钥完成签名，签名验证与所呈现证书脱钩，握手以未持有该证书私钥的身份通过验证，攻击者得以伪造受信任服务器身份并读取、篡改后续 TLS 会话内容。\n修复版本中通过 PR #11835 在 master 分支合并修复提交 afb800a91892b44c93b1df6bb119eafff16223e3：新增 FreePeerCertKeys() 统一释放各对端证书公钥槽位并清零 Present 标志，wolfSSL_clear() 复位时调用该函数，ProcessPeerCertDecodeKey() 在存入新证书公钥前调用该函数，FreeHandshakeResources() 将原内联释放代码替换为该函数调用；截至 2026-12-20 该修复尚未包含在任何正式发布版本（最新正式版仍为 5.9.4），暂无可升级版本，受影响应用应避免在对端证书解析后中断的握手后调用 wolfSSL_clear() 复用对象，改为释放对象后新建。",
+    "effects": [
+      {
+        "comp_name": "wolfssl",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.6.0,5.9.4]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "密码学签名的验证不恰当",
+    "kind_en": "Improper Verification of Cryptographic Signature",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-srfm-htky",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-srfm-htky",
+        "name": "https://www.oscs1024.com/hd/MPS-srfm-htky"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150192",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-150192"
+      },
+      {
+        "url": "https://github.com/wolfSSL/wolfssl/pull/11835",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "wolfSSL wolfSSL_clear 对端证书公钥残留身份验证绕过漏洞"
+  },
+  "first_saved_at": "2026-12-19T22:42:48+00:00"
+}
