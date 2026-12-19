@@ -1,0 +1,171 @@
+{
+  "saved_at": "2026-12-19T19:28:31+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-vch9-tp86",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155441",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "mitre",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.9
+        }
+      ]
+    },
+    "cvss_score": 9.9,
+    "cvss_vector": "",
+    "cwe": "CWE-590",
+    "description": "MIT Kerberos 5（krb5）是开源的 Kerberos 网络认证协议实现，其 kadmind 守护进程提供管理服务与 kpasswd 密码修改服务，广泛部署于企业和 Unix 身份认证环境。\n受影响版本中，MIT Kerberos 5 1.22.4 的 kadmind 通过 dispatch() 接收 kpasswd 请求后调用 process_chpw_request()。该函数完成 AP-REQ 校验并生成 AP-REP 后，将 cipher.data 指向请求缓冲区中 AP-REQ 之后的剩余字节；具有普通用户权限的远程攻击者持有有效 Kerberos 凭据并能够访问 kadmind kpasswd 服务时，可提交包含有效 AP-REQ 且后续数据不符合 KRB-PRIV 头部的请求。此时 krb5_is_krb_priv(&cipher) 校验失败并直接跳转 bailout，随后 free(cipher.data) 释放指向 req->data 缓冲区内部的非堆起始指针，触发无效释放并导致 kadmind 进程崩溃，造成拒绝服务。\n修复版本中通过为输入的 KRB-PRIV 编码使用独立的 krb_priv 变量，并仅在响应构造阶段将 cipher 设为库分配的缓冲区，使 bailout 中的 free(cipher.data) 不再释放指向请求缓冲区的内部指针。升级至 MIT Kerberos 5 1.22.5 可消除该无效指针释放路径。",
+    "effects": [
+      {
+        "comp_name": "krb5",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.22.4,1.22.5)",
+            "min_fixed_version": "1.22.5",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "堆缓冲区溢出",
+    "kind_en": "释放不在堆上的内存",
+    "last_modified_time": "2026-12-20",
+    "level": "Critical",
+    "mps_id": "MPS-vch9-tp86",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-vch9-tp86",
+        "name": "https://www.oscs1024.com/hd/MPS-vch9-tp86"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155441",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155441"
+      },
+      {
+        "url": "https://web.mit.edu/kerberos/",
+        "name": ""
+      },
+      {
+        "url": "https://web.mit.edu/kerberos/krb5-1.22/krb5-1.22.5.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/krb5/krb5/commit/7481bbaa80b6865b5af2bf6cae57bc06020826bd",
+        "name": ""
+      },
+      {
+        "url": "https://web.mit.edu/kerberos/krb5-1.22/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "MIT Kerberos kadmind kpasswd 无效指针释放拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155441",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "mitre",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.9
+        }
+      ]
+    },
+    "cvss_score": 9.9,
+    "cvss_vector": "",
+    "cwe": "CWE-590",
+    "description": "MIT Kerberos 5（krb5）是开源的 Kerberos 网络认证协议实现，其 kadmind 守护进程提供管理服务与 kpasswd 密码修改服务，广泛部署于企业和 Unix 身份认证环境。\n受影响版本中，MIT Kerberos 5 1.22.4 的 kadmind 通过 dispatch() 接收 kpasswd 请求后调用 process_chpw_request()。该函数完成 AP-REQ 校验并生成 AP-REP 后，将 cipher.data 指向请求缓冲区中 AP-REQ 之后的剩余字节；具有普通用户权限的远程攻击者持有有效 Kerberos 凭据并能够访问 kadmind kpasswd 服务时，可提交包含有效 AP-REQ 且后续数据不符合 KRB-PRIV 头部的请求。此时 krb5_is_krb_priv(&cipher) 校验失败并直接跳转 bailout，随后 free(cipher.data) 释放指向 req->data 缓冲区内部的非堆起始指针，触发无效释放并导致 kadmind 进程崩溃，造成拒绝服务。\n修复版本中通过为输入的 KRB-PRIV 编码使用独立的 krb_priv 变量，并仅在响应构造阶段将 cipher 设为库分配的缓冲区，使 bailout 中的 free(cipher.data) 不再释放指向请求缓冲区的内部指针。升级至 MIT Kerberos 5 1.22.5 可消除该无效指针释放路径。",
+    "effects": [
+      {
+        "comp_name": "krb5",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.22.4,1.22.5)",
+            "min_fixed_version": "1.22.5",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "堆缓冲区溢出",
+    "kind_en": "Free of Memory not on the Heap",
+    "last_modified_time": "2026-12-20",
+    "level": "Critical",
+    "mps_id": "MPS-vch9-tp86",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-vch9-tp86",
+        "name": "https://www.oscs1024.com/hd/MPS-vch9-tp86"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155441",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155441"
+      },
+      {
+        "url": "https://web.mit.edu/kerberos/",
+        "name": ""
+      },
+      {
+        "url": "https://web.mit.edu/kerberos/krb5-1.22/krb5-1.22.5.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/krb5/krb5/commit/7481bbaa80b6865b5af2bf6cae57bc06020826bd",
+        "name": ""
+      },
+      {
+        "url": "https://web.mit.edu/kerberos/krb5-1.22/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "MIT Kerberos kadmind kpasswd 无效指针释放拒绝服务漏洞"
+  },
+  "first_saved_at": "2026-12-19T19:28:31+00:00"
+}

@@ -1,0 +1,129 @@
+{
+  "saved_at": "2026-12-19T19:28:38+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-zoqy-swlr",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-85461",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "redhat",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ]
+    },
+    "cvss_score": 7.5,
+    "cvss_vector": "",
+    "cwe": "CWE-532",
+    "description": "Red Hat Quay 是 Red Hat 推出的企业级容器镜像仓库，对应的开源上游为 Project Quay，用于存储、签名和分发容器镜像。quay-builder 是其中负责执行容器镜像构建的构建器组件，以独立容器形式运行，通过 gRPC 与 Quay build manager 通信领取构建任务。\n受影响版本中，quay-builder 启动时在 cmd/quay-builder/main.go 的 main() 函数内从环境变量 TOKEN 读取 build manager 签发的注册 JWT，随后在调用 grpcbuild 包的 RegisterBuildJob() 注册构建任务之前，执行 log.Infof(\"registering job for registration token: %s\", token) 将完整 JWT 原样写入容器 stdout 日志（master 分支提交 0cf0bf0b975dc0dbc4d2d79a99220789fc247ac9 中该语句位于 main.go 第 84 行）。在 OpenShift 部署中，集群日志会收集容器 stdout，拥有目标命名空间 view 权限的用户或日志平台操作员均能读到该 JWT；拥有此类权限的攻击者向 build manager 重放该 JWT 便能冒充构建器完成构建任务注册，进而取得该构建任务参数中的镜像推送/拉取令牌与 SSH deploy key，实施未授权的镜像仓库操作。\n修复版本中通过，Red Hat 尚未发布修复版本，也未提供满足 Red Hat Product Security 标准的缓解措施。持有命名空间 view 权限或日志平台操作权限的账号是主要暴露面，建议最小化构建命名空间的 view 权限分配、收紧日志平台操作权限、缩短容器日志保留周期并清理历史构建日志，同时关注 Red Hat Quay 后续安全公告。",
+    "effects": [],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "日志敏感信息泄露",
+    "kind_en": "将敏感信息插入日志文件",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-zoqy-swlr",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-zoqy-swlr",
+        "name": "https://www.oscs1024.com/hd/MPS-zoqy-swlr"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-85461",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-85461"
+      },
+      {
+        "url": "https://access.redhat.com/security/cve/CVE-2026-85461",
+        "name": ""
+      },
+      {
+        "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2528207",
+        "name": "RHBZ#2528207"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Red Hat Quay builder 注册 JWT 日志明文凭证泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-85461",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "redhat",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ]
+    },
+    "cvss_score": 7.5,
+    "cvss_vector": "",
+    "cwe": "CWE-532",
+    "description": "Red Hat Quay 是 Red Hat 推出的企业级容器镜像仓库，对应的开源上游为 Project Quay，用于存储、签名和分发容器镜像。quay-builder 是其中负责执行容器镜像构建的构建器组件，以独立容器形式运行，通过 gRPC 与 Quay build manager 通信领取构建任务。\n受影响版本中，quay-builder 启动时在 cmd/quay-builder/main.go 的 main() 函数内从环境变量 TOKEN 读取 build manager 签发的注册 JWT，随后在调用 grpcbuild 包的 RegisterBuildJob() 注册构建任务之前，执行 log.Infof(\"registering job for registration token: %s\", token) 将完整 JWT 原样写入容器 stdout 日志（master 分支提交 0cf0bf0b975dc0dbc4d2d79a99220789fc247ac9 中该语句位于 main.go 第 84 行）。在 OpenShift 部署中，集群日志会收集容器 stdout，拥有目标命名空间 view 权限的用户或日志平台操作员均能读到该 JWT；拥有此类权限的攻击者向 build manager 重放该 JWT 便能冒充构建器完成构建任务注册，进而取得该构建任务参数中的镜像推送/拉取令牌与 SSH deploy key，实施未授权的镜像仓库操作。\n修复版本中通过，Red Hat 尚未发布修复版本，也未提供满足 Red Hat Product Security 标准的缓解措施。持有命名空间 view 权限或日志平台操作权限的账号是主要暴露面，建议最小化构建命名空间的 view 权限分配、收紧日志平台操作权限、缩短容器日志保留周期并清理历史构建日志，同时关注 Red Hat Quay 后续安全公告。",
+    "effects": [],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "日志敏感信息泄露",
+    "kind_en": "Insertion of Sensitive Information into Log File",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-zoqy-swlr",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-zoqy-swlr",
+        "name": "https://www.oscs1024.com/hd/MPS-zoqy-swlr"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-85461",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-85461"
+      },
+      {
+        "url": "https://access.redhat.com/security/cve/CVE-2026-85461",
+        "name": ""
+      },
+      {
+        "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2528207",
+        "name": "RHBZ#2528207"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Red Hat Quay builder 注册 JWT 日志明文凭证泄露漏洞"
+  },
+  "first_saved_at": "2026-12-19T19:28:38+00:00"
+}

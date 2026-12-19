@@ -1,0 +1,157 @@
+{
+  "saved_at": "2026-12-19T19:28:37+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-d4rb-uhs8",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-85462",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "redhat",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "",
+    "cwe": "CWE-250",
+    "description": "quay-operator 是 Red Hat 开源 Project Quay 的官方 Kubernetes Operator（GitHub 仓库 quay/quay-operator，Go 语言实现，以 OLM bundle 容器镜像分发），用于在 Kubernetes 与 OpenShift 集群中自动化部署和管理 Red Hat Quay 企业级容器镜像仓库及其 Clair、PostgreSQL、Redis 等配套组件；通过 OperatorHub 安装后，其 RBAC 权限与安装模式由 ClusterServiceVersion（CSV）清单声明。\n受影响版本中，CSV 清单的 spec.install.spec.permissions 块对 pods、services、secrets、configmaps、serviceaccounts、persistentvolumeclaims、deployments、jobs、roles、rolebindings、routes 等资源声明 verbs: '*' 通配符，并对 namespaces 声明 get/watch/list/update/patch，同时 installModes 声明 AllNamespaces supported: true；同一仓库 kubebuilder 生成的 config/rbac/role.yaml 也直接定义为 ClusterRole。当用户以 AllNamespaces 或 MultiNamespace 模式安装时，OLM 会将该 permissions 块提升为 ClusterRole 与 ClusterRoleBinding，使 operator 服务账户在全部命名空间持有上述权限，而 operator 实际只在 QuayRegistry 所在命名空间创建对象，集群全域的 secrets 读写与 roles 写权限并非运行必需。已控制运行中 operator Pod 的攻击者（例如经供应链投毒、同节点容器逃逸或窃取其服务账户令牌）可借用该服务账户读取并写入全部命名空间中的 Secret，在任意命名空间创建 Pod、Deployment、Job 等工作负载或创建 RoleBinding，其保密性与完整性效果接近 cluster-admin，全程无需集群用户交互。\n修复版本中通过，可通过以下方式缓解：避免以 AllNamespaces 或 MultiNamespace 模式安装 quay-operator，改用 OwnNamespace 或 SingleNamespace 模式，使 OLM 保留命名空间作用域的权限；排查并收紧集群中 quay-operator 服务账户绑定的 RoleBinding 与 ClusterRoleBinding；限制 operator Pod 所在命名空间与节点的访问面，并通过 API 审计日志监控该服务账户对 secrets 资源的异常读取。Red Hat Bugzilla 2528208 处于 NEW 状态且未登记修复版本，上述缓解无法消除清单中已声明的过宽权限本身，完整修复仍需等待上游发布最小化 RBAC 的新版本。",
+    "effects": [
+      {
+        "comp_name": "quay-operator",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[3.4.0,3.7.10]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "带着不必要的权限执行",
+    "kind_en": "使用不必要的权限执行",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-d4rb-uhs8",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-d4rb-uhs8",
+        "name": "https://www.oscs1024.com/hd/MPS-d4rb-uhs8"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-85462",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-85462"
+      },
+      {
+        "url": "https://access.redhat.com/security/cve/CVE-2026-85462",
+        "name": ""
+      },
+      {
+        "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2528208",
+        "name": "RHBZ#2528208"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Red Hat Quay Operator RBAC 通配符权限过宽集群提权漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-85462",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "redhat",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "",
+    "cwe": "CWE-250",
+    "description": "quay-operator 是 Red Hat 开源 Project Quay 的官方 Kubernetes Operator（GitHub 仓库 quay/quay-operator，Go 语言实现，以 OLM bundle 容器镜像分发），用于在 Kubernetes 与 OpenShift 集群中自动化部署和管理 Red Hat Quay 企业级容器镜像仓库及其 Clair、PostgreSQL、Redis 等配套组件；通过 OperatorHub 安装后，其 RBAC 权限与安装模式由 ClusterServiceVersion（CSV）清单声明。\n受影响版本中，CSV 清单的 spec.install.spec.permissions 块对 pods、services、secrets、configmaps、serviceaccounts、persistentvolumeclaims、deployments、jobs、roles、rolebindings、routes 等资源声明 verbs: '*' 通配符，并对 namespaces 声明 get/watch/list/update/patch，同时 installModes 声明 AllNamespaces supported: true；同一仓库 kubebuilder 生成的 config/rbac/role.yaml 也直接定义为 ClusterRole。当用户以 AllNamespaces 或 MultiNamespace 模式安装时，OLM 会将该 permissions 块提升为 ClusterRole 与 ClusterRoleBinding，使 operator 服务账户在全部命名空间持有上述权限，而 operator 实际只在 QuayRegistry 所在命名空间创建对象，集群全域的 secrets 读写与 roles 写权限并非运行必需。已控制运行中 operator Pod 的攻击者（例如经供应链投毒、同节点容器逃逸或窃取其服务账户令牌）可借用该服务账户读取并写入全部命名空间中的 Secret，在任意命名空间创建 Pod、Deployment、Job 等工作负载或创建 RoleBinding，其保密性与完整性效果接近 cluster-admin，全程无需集群用户交互。\n修复版本中通过，可通过以下方式缓解：避免以 AllNamespaces 或 MultiNamespace 模式安装 quay-operator，改用 OwnNamespace 或 SingleNamespace 模式，使 OLM 保留命名空间作用域的权限；排查并收紧集群中 quay-operator 服务账户绑定的 RoleBinding 与 ClusterRoleBinding；限制 operator Pod 所在命名空间与节点的访问面，并通过 API 审计日志监控该服务账户对 secrets 资源的异常读取。Red Hat Bugzilla 2528208 处于 NEW 状态且未登记修复版本，上述缓解无法消除清单中已声明的过宽权限本身，完整修复仍需等待上游发布最小化 RBAC 的新版本。",
+    "effects": [
+      {
+        "comp_name": "quay-operator",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[3.4.0,3.7.10]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "带着不必要的权限执行",
+    "kind_en": "Execution with Unnecessary Privileges",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-d4rb-uhs8",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-19",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-d4rb-uhs8",
+        "name": "https://www.oscs1024.com/hd/MPS-d4rb-uhs8"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-85462",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-85462"
+      },
+      {
+        "url": "https://access.redhat.com/security/cve/CVE-2026-85462",
+        "name": ""
+      },
+      {
+        "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2528208",
+        "name": "RHBZ#2528208"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Red Hat Quay Operator RBAC 通配符权限过宽集群提权漏洞"
+  },
+  "first_saved_at": "2026-12-19T19:28:37+00:00"
+}
