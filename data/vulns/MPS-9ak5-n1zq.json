@@ -1,0 +1,155 @@
+{
+  "saved_at": "2026-12-20T01:37:38+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-9ak5-n1zq",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-156263",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "mitre",
+          "vector": "CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 7.3
+        }
+      ]
+    },
+    "cvss_score": 7.3,
+    "cvss_vector": "",
+    "cwe": "CWE-282",
+    "description": "do-agent 是 DigitalOcean 官方为其 Droplet 云主机提供的开源主机监控代理（Go 语言编写，Apache-2.0 许可），以 deb/rpm 软件包安装到 /opt/digitalocean 目录，随 systemd 服务采集系统指标，并通过 /etc/cron.daily/do-agent 每日以 root 身份自动升级自身。\n受影响版本中，软件包构建流水线把 root 执行与加载的文件以 uid 1000 属主记录发货，而非 root，涉及代理二进制 /opt/digitalocean/bin/do-agent、自升级脚本 /opt/digitalocean/scripts/update.sh、systemd unit /etc/systemd/system/do-agent.service 及其父目录；在 Droplet 上 uid 1000 通常归属创建的第一个非 root 账号，持有该账号的本地攻击者可改写上述文件，其中 update.sh 由 root 每日经 /etc/cron.daily/do-agent 执行，攻击者替换其内容后，下一次每日定时任务会以 root 身份执行注入的任意代码；unit 文件由以 root 身份运行的 systemd（PID 1）加载且服务默认 Restart=always，把其中 User=do-agent 改成 root 后，服务重启时注入命令将以 root 身份执行，从而完成本地权限提升。\n修复版本中通过在安装与升级后置脚本 packaging/scripts/after_install.sh 新增 fix_ownership() 函数，在服务重载或重启前把上述目录、二进制、update.sh、cron 文件与 unit 文件统一改为 root:root 属主并收紧权限位，新安装自 3.18.18 起属主正确，存量安装经每日自动升级触发该脚本完成属主修复，无需人工干预。",
+    "effects": [
+      {
+        "comp_name": "do-agent",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,3.18.18)",
+            "min_fixed_version": "3.18.18",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "属主管理不恰当",
+    "kind_en": "所有权管理不当",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-9ak5-n1zq",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-20",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-9ak5-n1zq",
+        "name": "https://www.oscs1024.com/hd/MPS-9ak5-n1zq"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156263",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-156263"
+      },
+      {
+        "url": "https://github.com/digitalocean/do-agent/pull/370",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/digitalocean/do-agent/releases/tag/3.18.18",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "do-agent root 执行文件属主错误本地权限提升漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-156263",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "mitre",
+          "vector": "CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 7.3
+        }
+      ]
+    },
+    "cvss_score": 7.3,
+    "cvss_vector": "",
+    "cwe": "CWE-282",
+    "description": "do-agent 是 DigitalOcean 官方为其 Droplet 云主机提供的开源主机监控代理（Go 语言编写，Apache-2.0 许可），以 deb/rpm 软件包安装到 /opt/digitalocean 目录，随 systemd 服务采集系统指标，并通过 /etc/cron.daily/do-agent 每日以 root 身份自动升级自身。\n受影响版本中，软件包构建流水线把 root 执行与加载的文件以 uid 1000 属主记录发货，而非 root，涉及代理二进制 /opt/digitalocean/bin/do-agent、自升级脚本 /opt/digitalocean/scripts/update.sh、systemd unit /etc/systemd/system/do-agent.service 及其父目录；在 Droplet 上 uid 1000 通常归属创建的第一个非 root 账号，持有该账号的本地攻击者可改写上述文件，其中 update.sh 由 root 每日经 /etc/cron.daily/do-agent 执行，攻击者替换其内容后，下一次每日定时任务会以 root 身份执行注入的任意代码；unit 文件由以 root 身份运行的 systemd（PID 1）加载且服务默认 Restart=always，把其中 User=do-agent 改成 root 后，服务重启时注入命令将以 root 身份执行，从而完成本地权限提升。\n修复版本中通过在安装与升级后置脚本 packaging/scripts/after_install.sh 新增 fix_ownership() 函数，在服务重载或重启前把上述目录、二进制、update.sh、cron 文件与 unit 文件统一改为 root:root 属主并收紧权限位，新安装自 3.18.18 起属主正确，存量安装经每日自动升级触发该脚本完成属主修复，无需人工干预。",
+    "effects": [
+      {
+        "comp_name": "do-agent",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,3.18.18)",
+            "min_fixed_version": "3.18.18",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "属主管理不恰当",
+    "kind_en": "Improper Ownership Management",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-9ak5-n1zq",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-20",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-9ak5-n1zq",
+        "name": "https://www.oscs1024.com/hd/MPS-9ak5-n1zq"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156263",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-156263"
+      },
+      {
+        "url": "https://github.com/digitalocean/do-agent/pull/370",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/digitalocean/do-agent/releases/tag/3.18.18",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "do-agent root 执行文件属主错误本地权限提升漏洞"
+  },
+  "first_saved_at": "2026-12-20T01:37:38+00:00"
+}
