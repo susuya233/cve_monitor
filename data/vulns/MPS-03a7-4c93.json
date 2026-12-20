@@ -1,0 +1,155 @@
+{
+  "saved_at": "2026-12-20T18:13:24+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-03a7-4c93",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用已释放的内存区域。当一个对象被释放后，程序可能继续引用该内存地址，导致使用了无效的内存。攻击者可以利用这个漏洞，通过修改已释放的内存内容来执行恶意代码或者获取敏感信息。",
+        "title": "什么是UAF"
+      },
+      {
+        "content": "- 悬空指针攻击：攻击者利用程序中的已释放指针，重新分配内存并故意将指针指向已释放的内存区域。然后，当程序继续使用该指针时，攻击者可以执行恶意代码或者篡改内存数据。\r\n- 虚函数表劫持：针对面向对象的程序，攻击者可以通过修改已释放对象的虚函数表（VTable）指针，来改变程序的行为。攻击者可以控制程序执行任意代码或者调用任意函数。\r\n- 堆喷射：攻击者通过大量分配和释放特定大小的内存块，以创建特定的内存布局。然后，攻击者可以利用UAF漏洞来操作特定的内存块，例如修改函数指针，从而实现代码执行。",
+        "title": "UAF常见的攻击方式"
+      },
+      {
+        "content": "- 释放后置空指针：在释放内存后，立即将指针置为空，防止后续误用。\r\n- 使用析构函数：在对象被释放时，使用析构函数来清理相关资源，避免UAF漏洞的发生。\r\n- 使用引用计数或垃圾回收机制：引入引用计数或垃圾回收机制可以自动处理内存释放，减少UAF的发生。\r\n- 使用现代化的编程语言和框架：现代编程语言和框架通常具有内存管理机制，如自动内存回收和强类型检查，可以有效减少UAF漏洞的发生。\r\n- 定期更新和修复：及时更新和修复软件，包括操作系统、应用程序和库文件，以防止已知的UAF漏洞被攻击利用。",
+        "title": "如何预防UAF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-140112",
+    "cvss": {},
+    "cvss_score": 8.8,
+    "cvss_vector": "",
+    "cwe": "CWE-416",
+    "description": "7-Zip ZS 是 7-Zip 的开源分支（GitHub 仓库 mcmilk/7-Zip-zstd），在原版压缩能力之外加入 Brotli、Lizard、LZ4、LZ5、Zstandard 等额外编解码器，提供 Windows 与 Linux 的命令行和图形界面版本，被个人用户和自动化解压管道广泛用于压缩包处理。\n受影响版本中，zstdmt 库为 LZ4、LZ5、Lizard 提供的多线程解压器存在释放后使用缺陷。C/zstdmt/lizard-mt_decompress.c、lz4-mt_decompress.c 与 lz5-mt_decompress.c 三个同型文件中的 pt_decompress 工作线程函数负责领取输入帧并解压，输出缓冲节点通过 write_mutex 保护的共享双链表 writelist_free 与 writelist_busy 管理；该函数在 pt_read 返回错误时，错误分支在未持有 write_mutex 的情况下执行 list_move 将节点移回 writelist_free，而函数内其余 list_move 均在持锁后进行，此处成为唯一的无锁链表操作。7-Zip ZS 默认线程数等于 CPU 核心数，未授权远程攻击者构造一个指定 LZ4、LZ5 或 Lizard 编解码并带有多线程分帧（skippable frame）格式的恶意 .7z 压缩包，用户或解压服务打开该压缩包时并发线程可同时改写链表，损坏 writelist_free 节点的前后指针；解压结束后 LIZARDMT_decompressDCtx 的清理循环按损坏指针计算节点地址，对悬空的堆指针执行 list_del 写入与 free()，构成堆释放后使用（写），可破坏堆元数据或相邻对象，指针落在 LizardDecoder.cpp CDecoder::CodeSpec 栈帧上时 free() 收到栈地址形成 bad-free。7-Zip ZS 关闭了 -GS- 与 Control Flow Guard 等栈保护，公告判定代码执行可能性成立，解压过程亦可能出现概率性崩溃。\n修复版本中通过删除错误分支里未持锁的 list_move 调用，使出错节点仅经由 error_lock 分支在持有 write_mutex 后移回 writelist_free，消除竞态窗口与双重移动；该修复由提交 d573cd2 于 2026-06-07 应用到全部三个解压器文件，并随 v26.01-v1.5.7-R1（2026-06-13）发布。本漏洞自 v26.01-v1.5.7-R1 起已修复，建议升级至 v26.05-v1.5.7-R1 以同时获得同批 GHSL-2026-136 至 GHSL-2026-139 四项缺陷的完整修复；旧 v25.01 维护线（v25.01-v1.5.7-R4 及更早）未收到回移补丁，升级前应避免使用 7-Zip ZS 解压不受信的 .7z、.lz4 或 SquashFS 压缩包。",
+    "effects": [
+      {
+        "comp_name": "7-zip-zs",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[v1.1.2-r2,v26.01-v1.5.7-R1)",
+            "min_fixed_version": "v26.01-v1.5.7-R1",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "UAF",
+    "kind_en": "免费后使用",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-03a7-4c93",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-20",
+    "reference_url_list": [
+      {
+        "url": "https://securityonline.info/7-zip-zs-vulnerabilities-cve-2026-140112-poc/",
+        "name": ""
+      },
+      {
+        "url": "https://securitylab.github.com/advisories/GHSL-2026-135_GHSL-2026-139_7-Zip_ZS/",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mcmilk/7-Zip-zstd/commit/d573cd250ee5e0519b0131f79c2f628bf1f6874f",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "7-Zip ZS 多线程解压器链表竞态释放后使用漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用已释放的内存区域。当一个对象被释放后，程序可能继续引用该内存地址，导致使用了无效的内存。攻击者可以利用这个漏洞，通过修改已释放的内存内容来执行恶意代码或者获取敏感信息。",
+        "title": "什么是UAF"
+      },
+      {
+        "content": "- 悬空指针攻击：攻击者利用程序中的已释放指针，重新分配内存并故意将指针指向已释放的内存区域。然后，当程序继续使用该指针时，攻击者可以执行恶意代码或者篡改内存数据。\r\n- 虚函数表劫持：针对面向对象的程序，攻击者可以通过修改已释放对象的虚函数表（VTable）指针，来改变程序的行为。攻击者可以控制程序执行任意代码或者调用任意函数。\r\n- 堆喷射：攻击者通过大量分配和释放特定大小的内存块，以创建特定的内存布局。然后，攻击者可以利用UAF漏洞来操作特定的内存块，例如修改函数指针，从而实现代码执行。",
+        "title": "UAF常见的攻击方式"
+      },
+      {
+        "content": "- 释放后置空指针：在释放内存后，立即将指针置为空，防止后续误用。\r\n- 使用析构函数：在对象被释放时，使用析构函数来清理相关资源，避免UAF漏洞的发生。\r\n- 使用引用计数或垃圾回收机制：引入引用计数或垃圾回收机制可以自动处理内存释放，减少UAF的发生。\r\n- 使用现代化的编程语言和框架：现代编程语言和框架通常具有内存管理机制，如自动内存回收和强类型检查，可以有效减少UAF漏洞的发生。\r\n- 定期更新和修复：及时更新和修复软件，包括操作系统、应用程序和库文件，以防止已知的UAF漏洞被攻击利用。",
+        "title": "如何预防UAF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-140112",
+    "cvss": {},
+    "cvss_score": 8.8,
+    "cvss_vector": "",
+    "cwe": "CWE-416",
+    "description": "7-Zip ZS 是 7-Zip 的开源分支（GitHub 仓库 mcmilk/7-Zip-zstd），在原版压缩能力之外加入 Brotli、Lizard、LZ4、LZ5、Zstandard 等额外编解码器，提供 Windows 与 Linux 的命令行和图形界面版本，被个人用户和自动化解压管道广泛用于压缩包处理。\n受影响版本中，zstdmt 库为 LZ4、LZ5、Lizard 提供的多线程解压器存在释放后使用缺陷。C/zstdmt/lizard-mt_decompress.c、lz4-mt_decompress.c 与 lz5-mt_decompress.c 三个同型文件中的 pt_decompress 工作线程函数负责领取输入帧并解压，输出缓冲节点通过 write_mutex 保护的共享双链表 writelist_free 与 writelist_busy 管理；该函数在 pt_read 返回错误时，错误分支在未持有 write_mutex 的情况下执行 list_move 将节点移回 writelist_free，而函数内其余 list_move 均在持锁后进行，此处成为唯一的无锁链表操作。7-Zip ZS 默认线程数等于 CPU 核心数，未授权远程攻击者构造一个指定 LZ4、LZ5 或 Lizard 编解码并带有多线程分帧（skippable frame）格式的恶意 .7z 压缩包，用户或解压服务打开该压缩包时并发线程可同时改写链表，损坏 writelist_free 节点的前后指针；解压结束后 LIZARDMT_decompressDCtx 的清理循环按损坏指针计算节点地址，对悬空的堆指针执行 list_del 写入与 free()，构成堆释放后使用（写），可破坏堆元数据或相邻对象，指针落在 LizardDecoder.cpp CDecoder::CodeSpec 栈帧上时 free() 收到栈地址形成 bad-free。7-Zip ZS 关闭了 -GS- 与 Control Flow Guard 等栈保护，公告判定代码执行可能性成立，解压过程亦可能出现概率性崩溃。\n修复版本中通过删除错误分支里未持锁的 list_move 调用，使出错节点仅经由 error_lock 分支在持有 write_mutex 后移回 writelist_free，消除竞态窗口与双重移动；该修复由提交 d573cd2 于 2026-06-07 应用到全部三个解压器文件，并随 v26.01-v1.5.7-R1（2026-06-13）发布。本漏洞自 v26.01-v1.5.7-R1 起已修复，建议升级至 v26.05-v1.5.7-R1 以同时获得同批 GHSL-2026-136 至 GHSL-2026-139 四项缺陷的完整修复；旧 v25.01 维护线（v25.01-v1.5.7-R4 及更早）未收到回移补丁，升级前应避免使用 7-Zip ZS 解压不受信的 .7z、.lz4 或 SquashFS 压缩包。",
+    "effects": [
+      {
+        "comp_name": "7-zip-zs",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[v1.1.2-r2,v26.01-v1.5.7-R1)",
+            "min_fixed_version": "v26.01-v1.5.7-R1",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "UAF",
+    "kind_en": "Use After Free",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-03a7-4c93",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-20",
+    "reference_url_list": [
+      {
+        "url": "https://securityonline.info/7-zip-zs-vulnerabilities-cve-2026-140112-poc/",
+        "name": ""
+      },
+      {
+        "url": "https://securitylab.github.com/advisories/GHSL-2026-135_GHSL-2026-139_7-Zip_ZS/",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mcmilk/7-Zip-zstd/commit/d573cd250ee5e0519b0131f79c2f628bf1f6874f",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "7-Zip ZS 多线程解压器链表竞态释放后使用漏洞"
+  },
+  "first_saved_at": "2026-12-20T18:13:24+00:00"
+}
