@@ -1,0 +1,243 @@
+{
+  "saved_at": "2026-12-20T14:00:02+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-65f7-60ab",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-154253",
+    "cvss": {},
+    "cvss_score": 7.5,
+    "cvss_vector": "",
+    "cwe": "CWE-787",
+    "description": "Samba AD DC 内嵌的 Heimdal KDC 在 libhx509 证书名称比较中使用 libwind 的 wind_stringprep() 做 Unicode 规范化（CVE-2026-154253）；wind_stringprep() 按输入长度分配临时堆缓冲区，却把调用方输出缓冲区的上限当作规范化写入上限传给 normalize 模块，缓冲区边界不一致导致堆越界写。\n受影响版本中，未认证攻击者向 KDC 发送单个 PKINIT 请求，附带证书名称含长兼容分解字符（如 U+2167 罗马数字八）或前导组合字符的构造证书；名称比较发生在签名与信任链校验之前，lib/hx509/name.c 的 dsstringprep() 重试路径把输出上限逐次翻倍，lib/wind/normalize.c 的 combine() 向按 in_len*3 分配的临时缓冲区写入远超其容量的数据，使 KDC 进程崩溃，已演示崩溃结果，未排除以 root 权限执行代码的可能。\n修复版本中通过把临时缓冲区按调用方输出上限重新分配、增加长度计算的 SIZE_MAX 溢出检查并为前导组合字符补上写入边界检查完成修复；Samba 4.25.4、4.24.11、4.23.15 与 Heimdal 7.9.0 已包含修复，无法立即升级时可按官方建议在 KDC 配置中关闭 PKINIT 作为缓解。",
+    "effects": [
+      {
+        "comp_name": "heimdal",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,7.9.0)",
+            "min_fixed_version": "7.9.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "samba",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.25.0,4.25.4)",
+            "min_fixed_version": "4.25.4",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.0.0,4.23.15)",
+            "min_fixed_version": "4.23.15",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.24.0,4.24.11)",
+            "min_fixed_version": "4.24.11",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "高",
+    "fix_suggestion": "建议修复",
+    "kind": "越界写入",
+    "kind_en": "越界写入",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-65f7-60ab",
+    "poc": true,
+    "poc_url": [],
+    "published_time": "2026-12-20",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/20/2",
+        "name": ""
+      },
+      {
+        "url": "https://www.samba.org/samba/security/CVE-2026-154253.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/heimdal/heimdal/security/advisories/GHSA-xc34-wp49-wv54",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/samba-team/samba/commit/0a80125c46048e447f4915d4c87e1f735232ecd5",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/samba-team/samba/commit/2c35a59feadfe50e263d6b12245828c98876e8b8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/heimdal/heimdal/commit/16329df8fcc392da73804a7ef4194958219223b9",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/heimdal/heimdal/commit/c334a7407aade96f51bcda05e2d31e7b8f4515e5",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "poc",
+      "应用软件"
+    ],
+    "title": "Samba AD DC PKINIT wind_stringprep 堆越界写漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-154253",
+    "cvss": {},
+    "cvss_score": 7.5,
+    "cvss_vector": "",
+    "cwe": "CWE-787",
+    "description": "Samba AD DC 内嵌的 Heimdal KDC 在 libhx509 证书名称比较中使用 libwind 的 wind_stringprep() 做 Unicode 规范化（CVE-2026-154253）；wind_stringprep() 按输入长度分配临时堆缓冲区，却把调用方输出缓冲区的上限当作规范化写入上限传给 normalize 模块，缓冲区边界不一致导致堆越界写。\n受影响版本中，未认证攻击者向 KDC 发送单个 PKINIT 请求，附带证书名称含长兼容分解字符（如 U+2167 罗马数字八）或前导组合字符的构造证书；名称比较发生在签名与信任链校验之前，lib/hx509/name.c 的 dsstringprep() 重试路径把输出上限逐次翻倍，lib/wind/normalize.c 的 combine() 向按 in_len*3 分配的临时缓冲区写入远超其容量的数据，使 KDC 进程崩溃，已演示崩溃结果，未排除以 root 权限执行代码的可能。\n修复版本中通过把临时缓冲区按调用方输出上限重新分配、增加长度计算的 SIZE_MAX 溢出检查并为前导组合字符补上写入边界检查完成修复；Samba 4.25.4、4.24.11、4.23.15 与 Heimdal 7.9.0 已包含修复，无法立即升级时可按官方建议在 KDC 配置中关闭 PKINIT 作为缓解。",
+    "effects": [
+      {
+        "comp_name": "heimdal",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,7.9.0)",
+            "min_fixed_version": "7.9.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "samba",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.25.0,4.25.4)",
+            "min_fixed_version": "4.25.4",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.0.0,4.23.15)",
+            "min_fixed_version": "4.23.15",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.24.0,4.24.11)",
+            "min_fixed_version": "4.24.11",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "高",
+    "fix_suggestion": "Recommend",
+    "kind": "越界写入",
+    "kind_en": "Out-of-bounds Write",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-65f7-60ab",
+    "poc": true,
+    "poc_url": [],
+    "published_time": "2026-12-20",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/20/2",
+        "name": ""
+      },
+      {
+        "url": "https://www.samba.org/samba/security/CVE-2026-154253.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/heimdal/heimdal/security/advisories/GHSA-xc34-wp49-wv54",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/samba-team/samba/commit/0a80125c46048e447f4915d4c87e1f735232ecd5",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/samba-team/samba/commit/2c35a59feadfe50e263d6b12245828c98876e8b8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/heimdal/heimdal/commit/16329df8fcc392da73804a7ef4194958219223b9",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/heimdal/heimdal/commit/c334a7407aade96f51bcda05e2d31e7b8f4515e5",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "poc",
+      "应用软件"
+    ],
+    "title": "Samba AD DC PKINIT wind_stringprep 堆越界写漏洞"
+  },
+  "first_saved_at": "2026-12-20T14:00:02+00:00"
+}

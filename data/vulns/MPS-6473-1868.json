@@ -1,0 +1,183 @@
+{
+  "saved_at": "2026-12-20T13:59:56+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-6473-1868",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-142147",
+    "cvss": {},
+    "cvss_score": 8.8,
+    "cvss_vector": "",
+    "cwe": "CWE-787",
+    "description": "Samba 是 SMB/CIFS 协议与 Active Directory 域服务的开源实现，其 AD DC 角色在企业与 NAS 场景中提供域控和文件共享服务，默认以捆绑的 Heimdal 实现承担 Kerberos KDC 身份认证。\n受影响版本中，Samba AD DC 内置 Heimdal KDC 的 transited 字段解码函数 krb5_domain_x500_decode() 通过静态函数 make_path() 展开省略写法的域名。transited 字段中出现空域名分量（例如 \"ABCD,,AB\" 中的连续逗号）时，make_paths() 会把相邻两个域名传入 make_path() 展开补全。当这两个域名互为前缀且都不含 \"/\" 字符（例如 \"ABCD\" 与 \"AB\"）时，make_path() 中向后扫描 \"/\" 的循环条件 p >= from（p 为扫描指针，from 为域名起始地址）允许 p 越过域名首字节、停在其前一位置，随后长度计算 p - from 得到 -1；函数继续执行 malloc(p - from + 1) 分配零大小堆缓冲区，再用 memcpy() 向其中复制 SIZE_MAX 字节，堆结构被破坏，KDC 进程崩溃。S4U2Proxy（约束委派）请求的证据票据使用请求账号自身的长期密钥加密，KDC 在检查该账号是否允许委派之前先行解密并解码其 transited 字段，因此任何知晓自身密钥的账号（如计算机账号）都能伪造该票据触发漏洞；默认配额 ms-DS-MachineAccountQuota 允许普通域用户创建计算机账号，实践中任意已认证域用户均可远程触发。受信任的域也可通过跨域票据的 transited 字段触达同一代码。KDC 进程以 root 权限运行，该漏洞至少导致域控 KDC 进程崩溃；报告者在特定构建上结合同一批修复的内存泄露问题 CVE-2026-154254 演示了以 root 权限执行代码，不能排除一般情形下的远程代码执行。\n修复版本中通过把 make_path() 内向后扫描的循环条件收紧为 p > from，使扫描停在域名首字节并经既有检查返回 KRB5KDC_ERR_POLICY，无效 transited 字段被直接拒绝；同一提交还新增 check_invalid_path() 回归测试。Samba 4.25.4、4.24.11、4.23.15 已包含该修复；使用 MIT Kerberos 构建的 Samba 不受影响，链接系统 Heimdal 库的构建需依赖该库的相应修复。官方安全公告未提供临时缓解措施。",
+    "effects": [
+      {
+        "comp_name": "samba",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.24.0,4.24.11)",
+            "min_fixed_version": "4.24.11",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.0.0,4.23.15)",
+            "min_fixed_version": "4.23.15",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.25.0,4.25.4)",
+            "min_fixed_version": "4.25.4",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "越界写入",
+    "kind_en": "越界写入",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-6473-1868",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-20",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/20/2",
+        "name": ""
+      },
+      {
+        "url": "https://www.samba.org/samba/security/CVE-2026-142147.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/samba-team/samba/commit/f85e30f19c3532951caf088028ce3aaec85bc519",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Samba AD DC Heimdal KDC 票据 transited 字段堆溢出漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-142147",
+    "cvss": {},
+    "cvss_score": 8.8,
+    "cvss_vector": "",
+    "cwe": "CWE-787",
+    "description": "Samba 是 SMB/CIFS 协议与 Active Directory 域服务的开源实现，其 AD DC 角色在企业与 NAS 场景中提供域控和文件共享服务，默认以捆绑的 Heimdal 实现承担 Kerberos KDC 身份认证。\n受影响版本中，Samba AD DC 内置 Heimdal KDC 的 transited 字段解码函数 krb5_domain_x500_decode() 通过静态函数 make_path() 展开省略写法的域名。transited 字段中出现空域名分量（例如 \"ABCD,,AB\" 中的连续逗号）时，make_paths() 会把相邻两个域名传入 make_path() 展开补全。当这两个域名互为前缀且都不含 \"/\" 字符（例如 \"ABCD\" 与 \"AB\"）时，make_path() 中向后扫描 \"/\" 的循环条件 p >= from（p 为扫描指针，from 为域名起始地址）允许 p 越过域名首字节、停在其前一位置，随后长度计算 p - from 得到 -1；函数继续执行 malloc(p - from + 1) 分配零大小堆缓冲区，再用 memcpy() 向其中复制 SIZE_MAX 字节，堆结构被破坏，KDC 进程崩溃。S4U2Proxy（约束委派）请求的证据票据使用请求账号自身的长期密钥加密，KDC 在检查该账号是否允许委派之前先行解密并解码其 transited 字段，因此任何知晓自身密钥的账号（如计算机账号）都能伪造该票据触发漏洞；默认配额 ms-DS-MachineAccountQuota 允许普通域用户创建计算机账号，实践中任意已认证域用户均可远程触发。受信任的域也可通过跨域票据的 transited 字段触达同一代码。KDC 进程以 root 权限运行，该漏洞至少导致域控 KDC 进程崩溃；报告者在特定构建上结合同一批修复的内存泄露问题 CVE-2026-154254 演示了以 root 权限执行代码，不能排除一般情形下的远程代码执行。\n修复版本中通过把 make_path() 内向后扫描的循环条件收紧为 p > from，使扫描停在域名首字节并经既有检查返回 KRB5KDC_ERR_POLICY，无效 transited 字段被直接拒绝；同一提交还新增 check_invalid_path() 回归测试。Samba 4.25.4、4.24.11、4.23.15 已包含该修复；使用 MIT Kerberos 构建的 Samba 不受影响，链接系统 Heimdal 库的构建需依赖该库的相应修复。官方安全公告未提供临时缓解措施。",
+    "effects": [
+      {
+        "comp_name": "samba",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.24.0,4.24.11)",
+            "min_fixed_version": "4.24.11",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.0.0,4.23.15)",
+            "min_fixed_version": "4.23.15",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.25.0,4.25.4)",
+            "min_fixed_version": "4.25.4",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "越界写入",
+    "kind_en": "Out-of-bounds Write",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-6473-1868",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-20",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/20/2",
+        "name": ""
+      },
+      {
+        "url": "https://www.samba.org/samba/security/CVE-2026-142147.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/samba-team/samba/commit/f85e30f19c3532951caf088028ce3aaec85bc519",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Samba AD DC Heimdal KDC 票据 transited 字段堆溢出漏洞"
+  },
+  "first_saved_at": "2026-12-20T13:59:56+00:00"
+}
