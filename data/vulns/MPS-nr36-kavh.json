@@ -1,0 +1,209 @@
+{
+  "saved_at": "2026-12-20T07:29:25+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-nr36-kavh",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用已释放的内存区域。当一个对象被释放后，程序可能继续引用该内存地址，导致使用了无效的内存。攻击者可以利用这个漏洞，通过修改已释放的内存内容来执行恶意代码或者获取敏感信息。",
+        "title": "什么是UAF"
+      },
+      {
+        "content": "- 悬空指针攻击：攻击者利用程序中的已释放指针，重新分配内存并故意将指针指向已释放的内存区域。然后，当程序继续使用该指针时，攻击者可以执行恶意代码或者篡改内存数据。\r\n- 虚函数表劫持：针对面向对象的程序，攻击者可以通过修改已释放对象的虚函数表（VTable）指针，来改变程序的行为。攻击者可以控制程序执行任意代码或者调用任意函数。\r\n- 堆喷射：攻击者通过大量分配和释放特定大小的内存块，以创建特定的内存布局。然后，攻击者可以利用UAF漏洞来操作特定的内存块，例如修改函数指针，从而实现代码执行。",
+        "title": "UAF常见的攻击方式"
+      },
+      {
+        "content": "- 释放后置空指针：在释放内存后，立即将指针置为空，防止后续误用。\r\n- 使用析构函数：在对象被释放时，使用析构函数来清理相关资源，避免UAF漏洞的发生。\r\n- 使用引用计数或垃圾回收机制：引入引用计数或垃圾回收机制可以自动处理内存释放，减少UAF的发生。\r\n- 使用现代化的编程语言和框架：现代编程语言和框架通常具有内存管理机制，如自动内存回收和强类型检查，可以有效减少UAF漏洞的发生。\r\n- 定期更新和修复：及时更新和修复软件，包括操作系统、应用程序和库文件，以防止已知的UAF漏洞被攻击利用。",
+        "title": "如何预防UAF"
+      }
+    ],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "",
+    "cvss": {},
+    "cvss_score": 7.7,
+    "cvss_vector": "",
+    "cwe": "CWE-416",
+    "description": "Blink 是 Chromium 的渲染引擎，其中 ElementRuleCollector 负责在样式重算期间为元素收集匹配的 CSS 规则，按 id、class 与 tag 遍历各规则集；元素类名保存在 SpaceSplitString 中，其 Data 对象由 cppgc 垃圾回收堆管理。\n受影响版本中，ElementRuleCollector::CollectMatchingRulesInternal 直接以范围 for 循环遍历 element.ClassNames() 返回的引用，而嵌套规则匹配可通过 :invalid 伪类触发 HTMLInputElement 的 pattern 属性校验，在 ScriptForbiddenScope::AllowUserAgentScript 下经由 ScriptRegexp::Match 执行 RegExp.prototype.exec 回调；回调内修改 className 并强制垃圾回收会使旧 SpaceSplitString::Data 失去最后一个强引用而被 cppgc 回收，类名循环随后继续读取已释放的 Vector<AtomicString> 后备存储，造成堆释放后使用，可被用于实现 V8 沙箱绕过。\n修复版本中通过在进入类名循环前以 const SpaceSplitString class_names = element.ClassNames() 按值复制类名，并对 id 匹配同样改用局部快照，使 Member<SpaceSplitString::Data> 在栈上保持根引用，阻止嵌套选择器匹配与脚本回调执行期间的数据回收，消除释放后使用。",
+    "effects": [
+      {
+        "comp_name": "chrome",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,160.0.8173.0)",
+            "min_fixed_version": "160.0.8173.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "chromium",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,160.0.8173.0)",
+            "min_fixed_version": "160.0.8173.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "UAF",
+    "kind_en": "免费后使用",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-nr36-kavh",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-20",
+    "reference_url_list": [
+      {
+        "url": "https://issues.chromium.org/issues/584336207",
+        "name": ""
+      },
+      {
+        "url": "https://chromium-review.googlesource.com/c/chromium/src/+/8816006",
+        "name": ""
+      },
+      {
+        "url": "https://chromium-review.googlesource.com/c/chromium/src/+/8843558",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/commit/7e149e35aee17032183ee1fd305d866bc49ab923",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/commit/0b6bd58886ec7da4dd6da2dff845cc70c2acc5c8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/commit/5443dacfdf6ac291673a13d4baee49d1871ce5b3",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Google Chrome < 160.0.8173.0 释放后使用导致沙箱绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用已释放的内存区域。当一个对象被释放后，程序可能继续引用该内存地址，导致使用了无效的内存。攻击者可以利用这个漏洞，通过修改已释放的内存内容来执行恶意代码或者获取敏感信息。",
+        "title": "什么是UAF"
+      },
+      {
+        "content": "- 悬空指针攻击：攻击者利用程序中的已释放指针，重新分配内存并故意将指针指向已释放的内存区域。然后，当程序继续使用该指针时，攻击者可以执行恶意代码或者篡改内存数据。\r\n- 虚函数表劫持：针对面向对象的程序，攻击者可以通过修改已释放对象的虚函数表（VTable）指针，来改变程序的行为。攻击者可以控制程序执行任意代码或者调用任意函数。\r\n- 堆喷射：攻击者通过大量分配和释放特定大小的内存块，以创建特定的内存布局。然后，攻击者可以利用UAF漏洞来操作特定的内存块，例如修改函数指针，从而实现代码执行。",
+        "title": "UAF常见的攻击方式"
+      },
+      {
+        "content": "- 释放后置空指针：在释放内存后，立即将指针置为空，防止后续误用。\r\n- 使用析构函数：在对象被释放时，使用析构函数来清理相关资源，避免UAF漏洞的发生。\r\n- 使用引用计数或垃圾回收机制：引入引用计数或垃圾回收机制可以自动处理内存释放，减少UAF的发生。\r\n- 使用现代化的编程语言和框架：现代编程语言和框架通常具有内存管理机制，如自动内存回收和强类型检查，可以有效减少UAF漏洞的发生。\r\n- 定期更新和修复：及时更新和修复软件，包括操作系统、应用程序和库文件，以防止已知的UAF漏洞被攻击利用。",
+        "title": "如何预防UAF"
+      }
+    ],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "",
+    "cvss": {},
+    "cvss_score": 7.7,
+    "cvss_vector": "",
+    "cwe": "CWE-416",
+    "description": "Blink 是 Chromium 的渲染引擎，其中 ElementRuleCollector 负责在样式重算期间为元素收集匹配的 CSS 规则，按 id、class 与 tag 遍历各规则集；元素类名保存在 SpaceSplitString 中，其 Data 对象由 cppgc 垃圾回收堆管理。\n受影响版本中，ElementRuleCollector::CollectMatchingRulesInternal 直接以范围 for 循环遍历 element.ClassNames() 返回的引用，而嵌套规则匹配可通过 :invalid 伪类触发 HTMLInputElement 的 pattern 属性校验，在 ScriptForbiddenScope::AllowUserAgentScript 下经由 ScriptRegexp::Match 执行 RegExp.prototype.exec 回调；回调内修改 className 并强制垃圾回收会使旧 SpaceSplitString::Data 失去最后一个强引用而被 cppgc 回收，类名循环随后继续读取已释放的 Vector<AtomicString> 后备存储，造成堆释放后使用，可被用于实现 V8 沙箱绕过。\n修复版本中通过在进入类名循环前以 const SpaceSplitString class_names = element.ClassNames() 按值复制类名，并对 id 匹配同样改用局部快照，使 Member<SpaceSplitString::Data> 在栈上保持根引用，阻止嵌套选择器匹配与脚本回调执行期间的数据回收，消除释放后使用。",
+    "effects": [
+      {
+        "comp_name": "chrome",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,160.0.8173.0)",
+            "min_fixed_version": "160.0.8173.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "chromium",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,160.0.8173.0)",
+            "min_fixed_version": "160.0.8173.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "UAF",
+    "kind_en": "Use After Free",
+    "last_modified_time": "2026-12-20",
+    "level": "High",
+    "mps_id": "MPS-nr36-kavh",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-20",
+    "reference_url_list": [
+      {
+        "url": "https://issues.chromium.org/issues/584336207",
+        "name": ""
+      },
+      {
+        "url": "https://chromium-review.googlesource.com/c/chromium/src/+/8816006",
+        "name": ""
+      },
+      {
+        "url": "https://chromium-review.googlesource.com/c/chromium/src/+/8843558",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/commit/7e149e35aee17032183ee1fd305d866bc49ab923",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/commit/0b6bd58886ec7da4dd6da2dff845cc70c2acc5c8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/commit/5443dacfdf6ac291673a13d4baee49d1871ce5b3",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Google Chrome < 160.0.8173.0 释放后使用导致沙箱绕过漏洞"
+  },
+  "first_saved_at": "2026-12-20T07:29:25+00:00"
+}
