@@ -1,0 +1,159 @@
+{
+  "saved_at": "2026-12-21T08:18:04+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-xyun-oq9p",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "",
+    "cvss": {},
+    "cvss_score": 7.1,
+    "cvss_vector": "",
+    "cwe": "CWE-451",
+    "description": "Chrome for Android 的 external_intents 组件负责拦截网页发起的 intent:// 导航，判断目标指向其他应用还是浏览器自身，并决定是否在当前标签页加载目标 URL。\n受影响版本中，当页面把导航重定向到指向 Chrome 本身的 intent:// URL 时，InterceptNavigationDelegateImpl.clobberMainFrame() 会把重定向目标 URL 作为新的顶级导航加载，并通过 setIsRendererInitiated(params.isRendererInitiated()) 继承原始导航的发起者类型。重新加载属于浏览器发起的导航，攻击者指定的 URL 被当作可信的浏览器发起导航，NavigationControllerImpl::GetVisibleEntry() 随后在地址栏显示该待定导航条目；攻击页面同时通过永不响应的 fetch 占满 TCP socket 连接池阻止该导航完成，使伪造登录表单持续显示在攻击者选定 URL 之下，可长期诱导用户输入凭据，造成凭据泄露。\n修复版本中通过在 clobberMainFrame() 新增发起者判定：当导航由重定向产生且 MakeRedirectsRendererInitiated 特性（默认启用）生效时，将该导航标记为 renderer-initiated，地址栏不再提前显示攻击者重定向的目标 URL，消除该欺骗。",
+    "effects": [
+      {
+        "comp_name": "chrome",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,160.0.8175.0)",
+            "min_fixed_version": "160.0.8175.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "chromium",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,160.0.8175.0)",
+            "min_fixed_version": "160.0.8175.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "关键信息的UI错误表达",
+    "kind_en": "用户界面 (UI) 错误表述关键信息",
+    "last_modified_time": "2026-12-21",
+    "level": "High",
+    "mps_id": "MPS-xyun-oq9p",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-21",
+    "reference_url_list": [
+      {
+        "url": "https://issues.chromium.org/issues/582927053",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/commit/32f6b5f380bd1da01e63e51f0be1314233d16fdc",
+        "name": ""
+      },
+      {
+        "url": "https://chromium-review.googlesource.com/c/chromium/src/+/8846322",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Google Chrome < 160.0.8175.0 地址栏欺骗漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "",
+    "cvss": {},
+    "cvss_score": 7.1,
+    "cvss_vector": "",
+    "cwe": "CWE-451",
+    "description": "Chrome for Android 的 external_intents 组件负责拦截网页发起的 intent:// 导航，判断目标指向其他应用还是浏览器自身，并决定是否在当前标签页加载目标 URL。\n受影响版本中，当页面把导航重定向到指向 Chrome 本身的 intent:// URL 时，InterceptNavigationDelegateImpl.clobberMainFrame() 会把重定向目标 URL 作为新的顶级导航加载，并通过 setIsRendererInitiated(params.isRendererInitiated()) 继承原始导航的发起者类型。重新加载属于浏览器发起的导航，攻击者指定的 URL 被当作可信的浏览器发起导航，NavigationControllerImpl::GetVisibleEntry() 随后在地址栏显示该待定导航条目；攻击页面同时通过永不响应的 fetch 占满 TCP socket 连接池阻止该导航完成，使伪造登录表单持续显示在攻击者选定 URL 之下，可长期诱导用户输入凭据，造成凭据泄露。\n修复版本中通过在 clobberMainFrame() 新增发起者判定：当导航由重定向产生且 MakeRedirectsRendererInitiated 特性（默认启用）生效时，将该导航标记为 renderer-initiated，地址栏不再提前显示攻击者重定向的目标 URL，消除该欺骗。",
+    "effects": [
+      {
+        "comp_name": "chrome",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,160.0.8175.0)",
+            "min_fixed_version": "160.0.8175.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "chromium",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,160.0.8175.0)",
+            "min_fixed_version": "160.0.8175.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "关键信息的UI错误表达",
+    "kind_en": "User Interface (UI) Misrepresentation of Critical Information",
+    "last_modified_time": "2026-12-21",
+    "level": "High",
+    "mps_id": "MPS-xyun-oq9p",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-21",
+    "reference_url_list": [
+      {
+        "url": "https://issues.chromium.org/issues/582927053",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/commit/32f6b5f380bd1da01e63e51f0be1314233d16fdc",
+        "name": ""
+      },
+      {
+        "url": "https://chromium-review.googlesource.com/c/chromium/src/+/8846322",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Google Chrome < 160.0.8175.0 地址栏欺骗漏洞"
+  },
+  "first_saved_at": "2026-12-21T08:18:04+00:00"
+}

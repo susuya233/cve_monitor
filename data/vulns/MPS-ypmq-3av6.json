@@ -1,0 +1,253 @@
+{
+  "saved_at": "2026-12-21T08:18:00+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-ypmq-3av6",
+  "detail": {
+    "analysis_status": 3,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-156101",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.5
+        },
+        {
+          "source": "murphysec",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.5
+        }
+      ]
+    },
+    "cvss_score": 8.5,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-807",
+    "description": "JupyterLab 是 Jupyter 开源的交互式计算与 Notebook 开发环境（TypeScript/React 前端，Notebook 7 内置其代码），其 HTML Sanitizer 默认允许 Markdown 中的命令链接按钮（`data-commandlinker-command`）在点击时由 `CommandLinker` 执行对应 JupyterLab 命令。\n受影响版本中，`StaticNotebook._shouldTrustMarkdown()`（4.6.x 为 `_shouldTrustCell()`）只检查 code cell：存在 code cell 且全部 `trusted` 为 true 时，`_syncMarkdownCellTrust()`/`_syncCellTrust()` 调用 `trustHandler.markTrusted()`，把全部 Markdown cell 节点加入 `CommandLinker` 信任边界。未签名 Notebook 的 code cell 可不经用户确认变为 trusted：服务器保存时为无 `display_data`/`execute_result` 输出的 Notebook 签名，重开后 `CellModel` 依据 `metadata.trusted` 初始化；`CodeCellModel.clearExecution()` 直接设置 `this.trusted = true`；向纯 Markdown Notebook 添加 code cell 时也自带 `trusted: true`。点击时 `CommandLinker._evtClick()` 经 `_isTrusted()` 命中被标记的 Markdown cell 节点，跳过 'Run Command?' 提示，直接执行 `data-commandlinker-command` 指定的任意 JupyterLab 命令。攻击者分享的 Notebook 在 Markdown cell 中放置伪装成普通链接的按钮；受害者打开后，只要保存并重新打开（默认自动保存可触发）、清除 code cell 输出，或向只含 Markdown 的 Notebook 添加一个 code cell，全部 code cell 即处于 trusted 状态。此后受害者单击该按钮，即可无提示执行攻击者指定的 JupyterLab 命令（例如运行全部 cell），进而在受害者 kernel 中以受害者权限执行代码。\n修复版本中通过 `CellModel` 仅在 `cell_type === 'code'` 时读取 `metadata.trusted`，并新增 `usertrust.ts` 以 `WeakSet` 记录用户当前会话显式 Trust 的 Notebook；`NotebookActions.trust()` 确认后调用 `setUserTrust()` 并只信任可信任 cell，`CellList._insertCells()` 按 `hasUserTrust()` 初始化新增 Markdown/raw cell，`StaticNotebook._shouldTrustCell()` 要求全部 cell 均为 trusted 才标记信任边界，`fromJSON()` 仅对空且非协作 Notebook 授予用户信任，粘贴外部 cell 时清除用户信任。修复后，重开或重载 Notebook 后 Markdown 命令链接需重新 Trust，协作 Notebook 每次点击均提示确认。升级 jupyterlab 至 4.6.7/4.7.0rc0、notebook 至 7.6.6/7.7.0rc0 可修复。",
+    "effects": [
+      {
+        "comp_name": "jupyterlab",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[4.5.7,4.6.7)",
+            "min_fixed_version": "4.6.7",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.7.0a0,4.7.0rc0)",
+            "min_fixed_version": "4.7.0rc0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "notebook",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[7.5.6,7.6.6)",
+            "min_fixed_version": "7.6.6",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.7.0a0,7.7.0rc0)",
+            "min_fixed_version": "7.7.0rc0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "低",
+    "fix_suggestion": "建议修复",
+    "kind": "在安全决策中依赖未经信任的输入",
+    "kind_en": "安全决策中对不可信输入的依赖",
+    "last_modified_time": "2026-12-21",
+    "level": "High",
+    "mps_id": "MPS-ypmq-3av6",
+    "poc": true,
+    "poc_url": [],
+    "published_time": "2026-12-21",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ypmq-3av6",
+        "name": "https://www.oscs1024.com/hd/MPS-ypmq-3av6"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156101",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-156101"
+      },
+      {
+        "url": "https://github.com/jupyterlab/jupyterlab/commit/23f12acededb5b2281bb564090b655bcac96d173",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jupyterlab/jupyterlab/commit/e5b0f15c3fb05303673b80936d2ccfc2cd8c58a8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jupyterlab/jupyterlab/security/advisories/GHSA-5ww6-jv8j-qg83",
+        "name": ""
+      }
+    ],
+    "scope_influence": "广",
+    "tags": [
+      "poc",
+      "python",
+      "专家校准",
+      "开源",
+      "终端软件"
+    ],
+    "title": "JupyterLab Markdown 命令链接信任绕过代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 3,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-156101",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.5
+        },
+        {
+          "source": "murphysec",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.5
+        }
+      ]
+    },
+    "cvss_score": 8.5,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-807",
+    "description": "JupyterLab 是 Jupyter 开源的交互式计算与 Notebook 开发环境（TypeScript/React 前端，Notebook 7 内置其代码），其 HTML Sanitizer 默认允许 Markdown 中的命令链接按钮（`data-commandlinker-command`）在点击时由 `CommandLinker` 执行对应 JupyterLab 命令。\n受影响版本中，`StaticNotebook._shouldTrustMarkdown()`（4.6.x 为 `_shouldTrustCell()`）只检查 code cell：存在 code cell 且全部 `trusted` 为 true 时，`_syncMarkdownCellTrust()`/`_syncCellTrust()` 调用 `trustHandler.markTrusted()`，把全部 Markdown cell 节点加入 `CommandLinker` 信任边界。未签名 Notebook 的 code cell 可不经用户确认变为 trusted：服务器保存时为无 `display_data`/`execute_result` 输出的 Notebook 签名，重开后 `CellModel` 依据 `metadata.trusted` 初始化；`CodeCellModel.clearExecution()` 直接设置 `this.trusted = true`；向纯 Markdown Notebook 添加 code cell 时也自带 `trusted: true`。点击时 `CommandLinker._evtClick()` 经 `_isTrusted()` 命中被标记的 Markdown cell 节点，跳过 'Run Command?' 提示，直接执行 `data-commandlinker-command` 指定的任意 JupyterLab 命令。攻击者分享的 Notebook 在 Markdown cell 中放置伪装成普通链接的按钮；受害者打开后，只要保存并重新打开（默认自动保存可触发）、清除 code cell 输出，或向只含 Markdown 的 Notebook 添加一个 code cell，全部 code cell 即处于 trusted 状态。此后受害者单击该按钮，即可无提示执行攻击者指定的 JupyterLab 命令（例如运行全部 cell），进而在受害者 kernel 中以受害者权限执行代码。\n修复版本中通过 `CellModel` 仅在 `cell_type === 'code'` 时读取 `metadata.trusted`，并新增 `usertrust.ts` 以 `WeakSet` 记录用户当前会话显式 Trust 的 Notebook；`NotebookActions.trust()` 确认后调用 `setUserTrust()` 并只信任可信任 cell，`CellList._insertCells()` 按 `hasUserTrust()` 初始化新增 Markdown/raw cell，`StaticNotebook._shouldTrustCell()` 要求全部 cell 均为 trusted 才标记信任边界，`fromJSON()` 仅对空且非协作 Notebook 授予用户信任，粘贴外部 cell 时清除用户信任。修复后，重开或重载 Notebook 后 Markdown 命令链接需重新 Trust，协作 Notebook 每次点击均提示确认。升级 jupyterlab 至 4.6.7/4.7.0rc0、notebook 至 7.6.6/7.7.0rc0 可修复。",
+    "effects": [
+      {
+        "comp_name": "jupyterlab",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[4.5.7,4.6.7)",
+            "min_fixed_version": "4.6.7",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.7.0a0,4.7.0rc0)",
+            "min_fixed_version": "4.7.0rc0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "notebook",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[7.5.6,7.6.6)",
+            "min_fixed_version": "7.6.6",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[7.7.0a0,7.7.0rc0)",
+            "min_fixed_version": "7.7.0rc0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "低",
+    "fix_suggestion": "Recommend",
+    "kind": "在安全决策中依赖未经信任的输入",
+    "kind_en": "Reliance on Untrusted Inputs in a Security Decision",
+    "last_modified_time": "2026-12-21",
+    "level": "High",
+    "mps_id": "MPS-ypmq-3av6",
+    "poc": true,
+    "poc_url": [],
+    "published_time": "2026-12-21",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ypmq-3av6",
+        "name": "https://www.oscs1024.com/hd/MPS-ypmq-3av6"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156101",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-156101"
+      },
+      {
+        "url": "https://github.com/jupyterlab/jupyterlab/commit/23f12acededb5b2281bb564090b655bcac96d173",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jupyterlab/jupyterlab/commit/e5b0f15c3fb05303673b80936d2ccfc2cd8c58a8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jupyterlab/jupyterlab/security/advisories/GHSA-5ww6-jv8j-qg83",
+        "name": ""
+      }
+    ],
+    "scope_influence": "广",
+    "tags": [
+      "poc",
+      "python",
+      "专家校准",
+      "开源",
+      "终端软件"
+    ],
+    "title": "JupyterLab Markdown 命令链接信任绕过代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-21T08:18:00+00:00"
+}
