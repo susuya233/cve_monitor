@@ -1,0 +1,185 @@
+{
+  "saved_at": "2026-12-21T01:46:18+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-u62m-zjgb",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用已释放的内存区域。当一个对象被释放后，程序可能继续引用该内存地址，导致使用了无效的内存。攻击者可以利用这个漏洞，通过修改已释放的内存内容来执行恶意代码或者获取敏感信息。",
+        "title": "什么是UAF"
+      },
+      {
+        "content": "- 悬空指针攻击：攻击者利用程序中的已释放指针，重新分配内存并故意将指针指向已释放的内存区域。然后，当程序继续使用该指针时，攻击者可以执行恶意代码或者篡改内存数据。\r\n- 虚函数表劫持：针对面向对象的程序，攻击者可以通过修改已释放对象的虚函数表（VTable）指针，来改变程序的行为。攻击者可以控制程序执行任意代码或者调用任意函数。\r\n- 堆喷射：攻击者通过大量分配和释放特定大小的内存块，以创建特定的内存布局。然后，攻击者可以利用UAF漏洞来操作特定的内存块，例如修改函数指针，从而实现代码执行。",
+        "title": "UAF常见的攻击方式"
+      },
+      {
+        "content": "- 释放后置空指针：在释放内存后，立即将指针置为空，防止后续误用。\r\n- 使用析构函数：在对象被释放时，使用析构函数来清理相关资源，避免UAF漏洞的发生。\r\n- 使用引用计数或垃圾回收机制：引入引用计数或垃圾回收机制可以自动处理内存释放，减少UAF的发生。\r\n- 使用现代化的编程语言和框架：现代编程语言和框架通常具有内存管理机制，如自动内存回收和强类型检查，可以有效减少UAF漏洞的发生。\r\n- 定期更新和修复：及时更新和修复软件，包括操作系统、应用程序和库文件，以防止已知的UAF漏洞被攻击利用。",
+        "title": "如何预防UAF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-94553",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security-advisories@github.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ]
+    },
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "cwe": "CWE-416",
+    "description": "nfdump 是一套开源的 NetFlow、IPFIX 与 sFlow 流量采集、处理和分析工具集，采用 C 语言编写，常被网络运维团队用于收集和分析网络设备导出的流数据；nfcapd 是其中负责在 UDP 端口接收 NetFlow/IPFIX 报文并落盘的收集守护进程。\n受影响版本中，未认证的远程攻击者向 nfcapd 监听的 UDP 端口发送两个 IPFIX 报文即可触发崩溃：第一个报文为同一源 IP 与 Observation Domain 安装一个合法的数据模板，第二个报文按 RFC 7011 编码发送 Template Set ID 2、Template ID 2、Field Count 0 的 withdraw-all 记录。nfcapd 收到版本号为 10 的报文后调用 src/netflow/ipfix.c 的 Process_IPFIX()，进入 Process_ipfix_templates()，在 FieldCount 为 0 时转入 Process_ipfix_template_withdraw()。该函数对 withdraw-all 记录调用 removeAllTemplates()，此函数遍历释放当前导出者的全部模板链表节点及其 data，但未清空链表头指针 exporter_ipfix->template 和最后模板缓存指针 exporter_ipfix->currentTemplate；随后 Process_ipfix_template_withdraw() 无条件调用 relinkSequencerList(exporter_entry)，该函数从悬空的 exporter_ipfix->template 出发读取已释放节点的 type、data 和 next 字段，常规构建在 glibc tcache safe-linking 机制下通常读取到失效地址并在 relinkSequencerList() 内以 SIGSEGV 崩溃，写入 sequencer->next 的环节还存在对已释放内存的无效写。已证实的危害为未认证远程拒绝服务，可靠的代码执行或信息泄露原语未被证实。\n修复版本中通过在 removeAllTemplates() 释放全部模板链表后增加 exporter_ipfix->template = NULL 与 exporter_ipfix->currentTemplate = NULL 两条清空语句，使 relinkSequencerList() 因链表头为空直接返回，不再触碰已释放内存；该修复由提交 6ff5c60fe013a1447436f3e9539ce860448e275d 引入并随 v1.7.9 发布，v1.7.10 源码经核对同样包含该修复，公告作者验证补丁后原始触发序列与追加数据报文序列均不再崩溃。",
+    "effects": [
+      {
+        "comp_name": "nfdump",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.7.0,1.7.9)",
+            "min_fixed_version": "1.7.9",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": 0.00488,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "UAF",
+    "kind_en": "免费后使用",
+    "last_modified_time": "2026-12-19",
+    "level": "High",
+    "mps_id": "MPS-u62m-zjgb",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-21",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-u62m-zjgb",
+        "name": "https://www.oscs1024.com/hd/MPS-u62m-zjgb"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-94553",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-94553"
+      },
+      {
+        "url": "https://github.com/phaag/nfdump/security/advisories/GHSA-h97c-j4xh-mrwh",
+        "name": "https://github.com/phaag/nfdump/security/advisories/GHSA-h97c-j4xh-mrwh"
+      },
+      {
+        "url": "https://github.com/phaag/nfdump/releases/tag/v1.7.9",
+        "name": "https://github.com/phaag/nfdump/releases/tag/v1.7.9"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源",
+      "终端软件"
+    ],
+    "title": "nfdump nfcapd IPFIX 模板释放后使用远程拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用已释放的内存区域。当一个对象被释放后，程序可能继续引用该内存地址，导致使用了无效的内存。攻击者可以利用这个漏洞，通过修改已释放的内存内容来执行恶意代码或者获取敏感信息。",
+        "title": "什么是UAF"
+      },
+      {
+        "content": "- 悬空指针攻击：攻击者利用程序中的已释放指针，重新分配内存并故意将指针指向已释放的内存区域。然后，当程序继续使用该指针时，攻击者可以执行恶意代码或者篡改内存数据。\r\n- 虚函数表劫持：针对面向对象的程序，攻击者可以通过修改已释放对象的虚函数表（VTable）指针，来改变程序的行为。攻击者可以控制程序执行任意代码或者调用任意函数。\r\n- 堆喷射：攻击者通过大量分配和释放特定大小的内存块，以创建特定的内存布局。然后，攻击者可以利用UAF漏洞来操作特定的内存块，例如修改函数指针，从而实现代码执行。",
+        "title": "UAF常见的攻击方式"
+      },
+      {
+        "content": "- 释放后置空指针：在释放内存后，立即将指针置为空，防止后续误用。\r\n- 使用析构函数：在对象被释放时，使用析构函数来清理相关资源，避免UAF漏洞的发生。\r\n- 使用引用计数或垃圾回收机制：引入引用计数或垃圾回收机制可以自动处理内存释放，减少UAF的发生。\r\n- 使用现代化的编程语言和框架：现代编程语言和框架通常具有内存管理机制，如自动内存回收和强类型检查，可以有效减少UAF漏洞的发生。\r\n- 定期更新和修复：及时更新和修复软件，包括操作系统、应用程序和库文件，以防止已知的UAF漏洞被攻击利用。",
+        "title": "如何预防UAF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-94553",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security-advisories@github.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ]
+    },
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "cwe": "CWE-416",
+    "description": "nfdump 是一套开源的 NetFlow、IPFIX 与 sFlow 流量采集、处理和分析工具集，采用 C 语言编写，常被网络运维团队用于收集和分析网络设备导出的流数据；nfcapd 是其中负责在 UDP 端口接收 NetFlow/IPFIX 报文并落盘的收集守护进程。\n受影响版本中，未认证的远程攻击者向 nfcapd 监听的 UDP 端口发送两个 IPFIX 报文即可触发崩溃：第一个报文为同一源 IP 与 Observation Domain 安装一个合法的数据模板，第二个报文按 RFC 7011 编码发送 Template Set ID 2、Template ID 2、Field Count 0 的 withdraw-all 记录。nfcapd 收到版本号为 10 的报文后调用 src/netflow/ipfix.c 的 Process_IPFIX()，进入 Process_ipfix_templates()，在 FieldCount 为 0 时转入 Process_ipfix_template_withdraw()。该函数对 withdraw-all 记录调用 removeAllTemplates()，此函数遍历释放当前导出者的全部模板链表节点及其 data，但未清空链表头指针 exporter_ipfix->template 和最后模板缓存指针 exporter_ipfix->currentTemplate；随后 Process_ipfix_template_withdraw() 无条件调用 relinkSequencerList(exporter_entry)，该函数从悬空的 exporter_ipfix->template 出发读取已释放节点的 type、data 和 next 字段，常规构建在 glibc tcache safe-linking 机制下通常读取到失效地址并在 relinkSequencerList() 内以 SIGSEGV 崩溃，写入 sequencer->next 的环节还存在对已释放内存的无效写。已证实的危害为未认证远程拒绝服务，可靠的代码执行或信息泄露原语未被证实。\n修复版本中通过在 removeAllTemplates() 释放全部模板链表后增加 exporter_ipfix->template = NULL 与 exporter_ipfix->currentTemplate = NULL 两条清空语句，使 relinkSequencerList() 因链表头为空直接返回，不再触碰已释放内存；该修复由提交 6ff5c60fe013a1447436f3e9539ce860448e275d 引入并随 v1.7.9 发布，v1.7.10 源码经核对同样包含该修复，公告作者验证补丁后原始触发序列与追加数据报文序列均不再崩溃。",
+    "effects": [
+      {
+        "comp_name": "nfdump",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.7.0,1.7.9)",
+            "min_fixed_version": "1.7.9",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": 0.00488,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "UAF",
+    "kind_en": "Use After Free",
+    "last_modified_time": "2026-12-19",
+    "level": "High",
+    "mps_id": "MPS-u62m-zjgb",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-21",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-u62m-zjgb",
+        "name": "https://www.oscs1024.com/hd/MPS-u62m-zjgb"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-94553",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-94553"
+      },
+      {
+        "url": "https://github.com/phaag/nfdump/security/advisories/GHSA-h97c-j4xh-mrwh",
+        "name": "https://github.com/phaag/nfdump/security/advisories/GHSA-h97c-j4xh-mrwh"
+      },
+      {
+        "url": "https://github.com/phaag/nfdump/releases/tag/v1.7.9",
+        "name": "https://github.com/phaag/nfdump/releases/tag/v1.7.9"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源",
+      "终端软件"
+    ],
+    "title": "nfdump nfcapd IPFIX 模板释放后使用远程拒绝服务漏洞"
+  },
+  "first_saved_at": "2026-12-21T01:46:18+00:00"
+}
