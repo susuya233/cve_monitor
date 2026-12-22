@@ -2826,5 +2826,17 @@
   "0d1bb8bee8cb20d0db8e0a1efd2b82db9de15d9b": "openhtmltopdf：嵌套分页内部：避免块使布局时间呈指数增长",
   "465a054639e05a47e04e44c45e71c4173a02bde7": "openhtmltopdf 是一个将 HTML 和 CSS 呈现为 PDF 和图像的 Java 库，它会重试内部分页符的布局：避免不适合页面的块。当布局下一个同级块时，应该阻止嵌套块重试的保护会丢失，因此布局时间随着嵌套深度呈指数增长。可以提供应用程序渲染为 PDF 的 HTML 和 CSS 的攻击者可以使用大约 1.5 KB 的文档来保持渲染线程几分钟。一些这样的文档可能会占用整个渲染池并阻止其他请求。此问题从 1.1.6 到 1.2.12 之前影响 io.github.openhtmltopdf:openhtmltopdf-core，并在 1.2.12 中修复。较旧的 com.openhtmltopdf:openhtmltopdf-core 1.0.10 也受到影响，并且没有修复版本。",
   "b64def1c702d859cc7cadb14a64099258cbc1d49": "openhtmltopdf：获取具有未注册 URL 方案的资源，不会超时",
-  "a9ce9c6ab141ddd341276fe69ed00d9e8b15c58f": "openhtmltopdf 是一个将 HTML 和 CSS 呈现为 PDF 和图像的 Java 库，当 URL 方案没有注册的流工厂时，打开资源 URL 时不会出现连接或读取超时。查找区分大小写，因此 jar:、ftp: 和大写 HTTP:// URL 都采用此路径。可以影响渲染的 HTML 的攻击者可以将图像指向接受连接但从不应答的服务器，这会无限期地阻塞渲染线程。一些这样的文档可以占用整个渲染池。应用程序必须允许该方案，默认访问控制对图像执行该方案。此问题从 1.1.6 到 1.2.12 之前影响 io.github.openhtmltopdf:openhtmltopdf-core，并在 1.2.12 中修复。较旧的 com.openhtmltopdf:openhtmltopdf-core 1.0.10 也受到影响，并且没有修复版本。"
+  "a9ce9c6ab141ddd341276fe69ed00d9e8b15c58f": "openhtmltopdf 是一个将 HTML 和 CSS 呈现为 PDF 和图像的 Java 库，当 URL 方案没有注册的流工厂时，打开资源 URL 时不会出现连接或读取超时。查找区分大小写，因此 jar:、ftp: 和大写 HTTP:// URL 都采用此路径。可以影响渲染的 HTML 的攻击者可以将图像指向接受连接但从不应答的服务器，这会无限期地阻塞渲染线程。一些这样的文档可以占用整个渲染池。应用程序必须允许该方案，默认访问控制对图像执行该方案。此问题从 1.1.6 到 1.2.12 之前影响 io.github.openhtmltopdf:openhtmltopdf-core，并在 1.2.12 中修复。较旧的 com.openhtmltopdf:openhtmltopdf-core 1.0.10 也受到影响，并且没有修复版本。",
+  "480b270e65314c7b6c6be1da765de3f166576635": "Camunda 8 通过 StreamActivatedJobs 租户 ID 进行跨租户作业访问",
+  "9f4936dfebf8157a122d8d8b00f4418d574d6e5c": "8.10.11 之前的 Camunda 8.10.0、8.11.0-alpha1 和 8.11.0-alpha2 在作业流中包含授权绕过漏洞，其中 BpmnJobActivationBehavior 的 PROVIDED 租户过滤器分支仅检查作业的租户是否出现在客户端提供的租户 ID 列表中，而不验证调用者的租户成员身份。启用多租户检查的经过身份验证的工作人员可以打开列出另一个租户 ID 的 StreamActivatedJobs 流，以接收该租户的作业（包括流程变量），并保持这些作业对受害租户自己的工作人员锁定，直到锁定超时。",
+  "dc6b8c7968449fb7ff95b9ece5545a79bb525f6f": "Camunda 8 通过集群传输 Kryo JavaSerializer 进行不安全反序列化",
+  "78a4123cd343f36e779d32ddca97aeaa0ef26792": "8.9.18 之前的 Camunda 8.9.0 以及 8.10.0-alpha4 到 8.10.0-alpha5 在 Zeebe 集群传输中包含不安全的反序列化漏洞，其中 Namespaces.BASIC 为 Guava 的 Maps.immutableEntry 返回的映射条目类型注册 Kryo 的 JavaSerializer。 JavaSerializer 委托给 java.io.ObjectInputStream，它会忽略 Kryo 的注册允许列表，因此尽管在 SWIM 八卦、集群事件、单播和 Raft 路径上设置了 setRegistrationRequired(true)，但仍会重建嵌套在映射条目键或值中的任何对象图。能够到达未经身份验证的集群端口的攻击者可以发送一条精心设计的消息，该消息反序列化任意类，并与捆绑的 Commons Collections 3.1-RC1 库等小工具链相结合，可以导致作为代理服务帐户执行代码。",
+  "d87c4ed3c14c46db7fd8969ce265826619951a32": "Flowable 通过 8.0.0 通过 TableDataResource 进行身份验证的密码泄露",
+  "f88c4a2842ad923101ed34b2b2cd78776c3ddf36": "Flowable through 8.0.0 在管理表数据 REST 端点中包含凭证泄露漏洞，该端点返回 ACT_ID_USER 表的原始行，包括身份 REST API 保留的密码列。拥有 access-rest-api 权限的经过身份验证的攻击者可以读取每个用户存储的密码（该密码以明文形式存储在默认密码编码器下），并以管理员身份进行身份验证。",
+  "bc95ce37ba5a1feb880a13135e3fb2fb07a37ea3": "Flowable 通过 8.0.0 通过 TableDataResource 排序列进行经过身份验证的 SQL 注入",
+  "36ecaa9083f5b670b20f690b82fcdb8176ba8955": "Flowable 至 8.0.0 在管理表数据 REST 端点中包含 SQL 注入漏洞，该漏洞将 orderAscendingColumn 和 orderDescendingColumn 参数连接到 ORDER BY 子句中而不进行验证。持有 access-rest-api 权限的经过身份验证的攻击者可以针对引擎数据库执行任意 SQL，这允许在默认 H2 数据库上以应用程序用户身份执行操作系统命令。",
+  "075d3a67f90822356a2b7327a1905d41b297e502": "Flowable 通过 8.0.0 通过 TableDataResource 进行身份验证的任意表读取",
+  "e7c839cfc758f44125b72f2ecedcedfec8e4f7b5": "Flowable 至 8.0.0 在管理表数据 REST 端点中包含缺失授权漏洞，该漏洞仅检查请求的表是否存在于数据库中，而不检查其是否属于 Flowable。拥有 access-rest-api 权限的经过身份验证的攻击者可以读取数据源连接可以选择的任何表的内容，包括其他应用程序的表和数据库目录表，例如 PostgreSQL 上的 pg_shadow 。",
+  "60ca0d2e8fb86e654063d3cbe0766f315233f213": "可通过 REST 变量反序列化通过 8.0.0 认证 RCE",
+  "8ddfb048e913c88f2d924d0734d1bf3120ee7017": "Flowable 至 8.0.0 在流程、案例和任务变量 REST 端点中包含不安全的反序列化漏洞，这些端点使用 ObjectInputStream 反序列化上传的可序列化变量，而无需类允许列表。拥有 access-rest-api 权限的经过身份验证的攻击者可以上传精心设计的序列化 Java 对象作为可序列化类型的变量，以作为应用程序用户执行任意操作系统命令。"
 }
