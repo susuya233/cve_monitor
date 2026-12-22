@@ -1,0 +1,179 @@
+{
+  "saved_at": "2026-12-22T08:20:59+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-a0df-905c",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-125426",
+    "cvss": {},
+    "cvss_score": 7.6,
+    "cvss_vector": "",
+    "cwe": "CWE-20",
+    "description": "Apache Mynewt 是 Apache 软件基金会开源的嵌入式物联网实时操作系统，采用 C 语言编写，面向低功耗蓝牙、USB 外设等物联网终端；其 hw/usb/tinyusb 包集成 TinyUSB USB 协议栈，提供 msc_flash 与 msc_fat_view 两个 USB 大容量存储（MSC）驱动，将设备内部闪存导出为 USB 设备侧存储介质，供 USB 主机以普通磁盘方式读写。\n受影响版本中，拥有目标设备 USB 接口物理访问权限的攻击者以 USB 主机身份接入设备后，可利用标准 SCSI 命令触发多处缺陷；msc_flash 驱动的 tud_msc_read10_cb() 与 tud_msc_write10_cb() 未把主机提供的逻辑块地址（LBA）与 LUN 导出的块数比较，直接用 32 位算式 (lba - MYNEWT_VAL_MSC_FLASH_MBR) * 512 计算闪存地址，攻击者可读取、擦除和覆盖导出区以外的任意闪存内容，包括 bootloader 与固件镜像，写入单个块时按整扇区擦除还会破坏同一扇区内导出区的其他数据；msc_fat_view 驱动的 msc_fat_view_write_root_sector() 解析主机写入根目录扇区中的长文件名（LFN）条目时，把序号掩码为低 4 位并按错误下标拼装名称，超过 78 字符的长文件名越界写入栈上固定缓冲区，低 4 位为 0 的序号使解析循环无法结束，校验和不匹配的条目会触发断言；fat_chain_insert() 向固定大小的 fat_chains 数组追加链时未检查剩余容量，主机写入含大量短链的 FAT 扇区可越界写入静态内存；msc_fat_view_add_dir_entry() 通过 root_dir_entry_count++ 追加根目录条目时未检查 root_dir 数组剩余空间，反复触发镜像上传失败可越界写入；READ10 与 WRITE10 回调按 512 字节整块处理数据，主机请求非扇区大小整数倍的传输会触发断言，写入不足一个扇区时回调返回 0，TinyUSB 会无限重复调用该回调，最终导致设备挂起或复位。\n修复版本中通过，1.16.0 的多项修复覆盖上述问题：msc_flash 驱动新增 lba_to_flash_addr()，以 64 位算术校验每次访问连同块内偏移完整落在导出块范围内，越界访问直接拒绝；导出未按整扇区对齐的闪存区域改为在初始化时拒绝；写入未擦除的块时改为读出整个扇区、擦除后随新数据回写，保留同扇区其他数据；msc_fat_view 驱动改用 5 位序号解析 LFN 条目并拒绝非法序号，超出缓冲区的名称片段被跳过且名称始终补齐终止符，校验和不匹配的条目回退使用短文件名；fat_chain_insert() 在数组已满时返回失败并由调用方放弃变更；msc_fat_view_fat_next_cluster() 在到达最后一条链时停止遍历，避免读取数组越界；msc_fat_view_add_dir_entry() 复用根目录中已有条目且在数组已满时不再新增；READ10 与 WRITE10 回调拒绝非扇区大小整数倍的传输，并在编译期要求端点缓冲区大小为扇区大小的整数倍。",
+    "effects": [
+      {
+        "comp_name": "mynewt",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.11.0,1.16.0)",
+            "min_fixed_version": "1.16.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "输入验证不恰当",
+    "kind_en": "输入验证不当",
+    "last_modified_time": "2026-12-22",
+    "level": "High",
+    "mps_id": "MPS-a0df-905c",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-22",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/22/6",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/d5746e99b239619bf734edc3ed063e200a207fff",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/c82d3ba3e2a56f88e44cf7a128ec878b539fe88d",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/49a4e49ab774bc135a26bdd8993afc181f14d89b",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/97f2bcf723de765476a480c1501e445c026d7090",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/baae56f502ed6b61fadd9618c8f1142080737eec",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/2fbd99fe27a102789e371de81fdc86a5491bfd61",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/0b38b1cda2441f190073213d28ab9d9dfa066c6a",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/fcd955de9872cc6dd580de8fd856208692182023",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "Apache Mynewt USB 存储驱动输入校验缺陷任意闪存访问漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-125426",
+    "cvss": {},
+    "cvss_score": 7.6,
+    "cvss_vector": "",
+    "cwe": "CWE-20",
+    "description": "Apache Mynewt 是 Apache 软件基金会开源的嵌入式物联网实时操作系统，采用 C 语言编写，面向低功耗蓝牙、USB 外设等物联网终端；其 hw/usb/tinyusb 包集成 TinyUSB USB 协议栈，提供 msc_flash 与 msc_fat_view 两个 USB 大容量存储（MSC）驱动，将设备内部闪存导出为 USB 设备侧存储介质，供 USB 主机以普通磁盘方式读写。\n受影响版本中，拥有目标设备 USB 接口物理访问权限的攻击者以 USB 主机身份接入设备后，可利用标准 SCSI 命令触发多处缺陷；msc_flash 驱动的 tud_msc_read10_cb() 与 tud_msc_write10_cb() 未把主机提供的逻辑块地址（LBA）与 LUN 导出的块数比较，直接用 32 位算式 (lba - MYNEWT_VAL_MSC_FLASH_MBR) * 512 计算闪存地址，攻击者可读取、擦除和覆盖导出区以外的任意闪存内容，包括 bootloader 与固件镜像，写入单个块时按整扇区擦除还会破坏同一扇区内导出区的其他数据；msc_fat_view 驱动的 msc_fat_view_write_root_sector() 解析主机写入根目录扇区中的长文件名（LFN）条目时，把序号掩码为低 4 位并按错误下标拼装名称，超过 78 字符的长文件名越界写入栈上固定缓冲区，低 4 位为 0 的序号使解析循环无法结束，校验和不匹配的条目会触发断言；fat_chain_insert() 向固定大小的 fat_chains 数组追加链时未检查剩余容量，主机写入含大量短链的 FAT 扇区可越界写入静态内存；msc_fat_view_add_dir_entry() 通过 root_dir_entry_count++ 追加根目录条目时未检查 root_dir 数组剩余空间，反复触发镜像上传失败可越界写入；READ10 与 WRITE10 回调按 512 字节整块处理数据，主机请求非扇区大小整数倍的传输会触发断言，写入不足一个扇区时回调返回 0，TinyUSB 会无限重复调用该回调，最终导致设备挂起或复位。\n修复版本中通过，1.16.0 的多项修复覆盖上述问题：msc_flash 驱动新增 lba_to_flash_addr()，以 64 位算术校验每次访问连同块内偏移完整落在导出块范围内，越界访问直接拒绝；导出未按整扇区对齐的闪存区域改为在初始化时拒绝；写入未擦除的块时改为读出整个扇区、擦除后随新数据回写，保留同扇区其他数据；msc_fat_view 驱动改用 5 位序号解析 LFN 条目并拒绝非法序号，超出缓冲区的名称片段被跳过且名称始终补齐终止符，校验和不匹配的条目回退使用短文件名；fat_chain_insert() 在数组已满时返回失败并由调用方放弃变更；msc_fat_view_fat_next_cluster() 在到达最后一条链时停止遍历，避免读取数组越界；msc_fat_view_add_dir_entry() 复用根目录中已有条目且在数组已满时不再新增；READ10 与 WRITE10 回调拒绝非扇区大小整数倍的传输，并在编译期要求端点缓冲区大小为扇区大小的整数倍。",
+    "effects": [
+      {
+        "comp_name": "mynewt",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.11.0,1.16.0)",
+            "min_fixed_version": "1.16.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "输入验证不恰当",
+    "kind_en": "Improper Input Validation",
+    "last_modified_time": "2026-12-22",
+    "level": "High",
+    "mps_id": "MPS-a0df-905c",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-22",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/22/6",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/d5746e99b239619bf734edc3ed063e200a207fff",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/c82d3ba3e2a56f88e44cf7a128ec878b539fe88d",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/49a4e49ab774bc135a26bdd8993afc181f14d89b",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/97f2bcf723de765476a480c1501e445c026d7090",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/baae56f502ed6b61fadd9618c8f1142080737eec",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/2fbd99fe27a102789e371de81fdc86a5491bfd61",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/0b38b1cda2441f190073213d28ab9d9dfa066c6a",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-core/commit/fcd955de9872cc6dd580de8fd856208692182023",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "Apache Mynewt USB 存储驱动输入校验缺陷任意闪存访问漏洞"
+  },
+  "first_saved_at": "2026-12-22T08:20:59+00:00"
+}

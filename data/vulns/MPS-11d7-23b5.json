@@ -1,0 +1,137 @@
+{
+  "saved_at": "2026-12-22T08:20:54+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-11d7-23b5",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-125428",
+    "cvss": {},
+    "cvss_score": 8.3,
+    "cvss_vector": "",
+    "cwe": "CWE-805",
+    "description": "Apache NimBLE 是 Apache Software Foundation 开源的蓝牙低功耗（BLE）主机协议栈，以 C 语言实现，作为 Apache Mynewt 物联网操作系统的蓝牙 Host 层使用，并被 ESP-IDF 等下游开发框架集成，承担 BLE 链路之上的协议处理与 LE Audio 相关模块。\n受影响版本中，LE Audio 广播接收（broadcast sink）与广播音频扫描服务（BASS）的输入校验存在三处缺陷。广播接收侧，ble_audio_broadcast_sink.c 的 bis_params_get 在解析广播源端点（BASE）时以广播中声明的子组数量作为循环上界，未与 sink->subgroups 数组容量比对；BLE 射程内未认证设备广播构造的 BASE 后，正在同步的接收端会把超出容量的子组条目写入越界内存，破坏相邻数据。BASS 侧，已与设备配对的攻击者（Just Works 配对即可完成，无需用户确认）向 Control Point 特征值写入未知操作码时，ble_audio_svc_bass.c 的 ble_svc_audio_bass_find_handler 以处理函数表占用的字节总数而非元素个数作为循环上界，越过表尾继续读取，越界位置的字节被当作表项使用，从越界内存取出的函数指针随后被调用；攻击者向 Add Source 或 Modify Source 写入超过 BLE_SVC_AUDIO_BASS_METADATA_MAX_SZ 的元数据时，复制按截断长度进行，Receive State 中保存的却是未截断的完整 metadata_length，设备读取或通知 Receive State 时按完整长度越出元数据缓冲区，泄露相邻堆内存。上述路径可导致内存破坏、信息泄露或拒绝服务。\n修复版本中通过三笔提交消除上述缺陷：94b12fa4b93af0d583f78ae993f2b299c3ae0945 将子组循环上界限制为 sink->subgroups 数组容量，修正 subgroup_bis_sync_get 的下标比较，并在 ble_audio_broadcast_sink_config 中拒绝超出容量的同步选项；93a6bcbbdd27a5fe74d7a6405eb1ea804a6ab528 将处理函数表遍历改为按元素个数（ARRAY_SIZE）进行，并在读取操作码前拒绝空 Control Point 写入；af136a9db21a45be7e453a0841314d431c0fcc28 新增元数据长度检查，超长元数据以 Insufficient Resources 错误拒绝，元数据复制改为使用校验后的长度。上述修复包含于 1.11.0；官方未为 1.10.x 提供维护分支修复，无法升级的部署可在固件配置中禁用 BLE_AUDIO_BROADCAST_SINK 与 BLE_SVC_AUDIO_BASS 以关闭对应攻击面。",
+    "effects": [
+      {
+        "comp_name": "mynewt-nimble",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.8.0,1.11.0)",
+            "min_fixed_version": "1.11.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "使用不正确的长度值访问缓冲区",
+    "kind_en": "Buffer Access with Incorrect Length Value",
+    "last_modified_time": "2026-12-22",
+    "level": "High",
+    "mps_id": "MPS-11d7-23b5",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-22",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/22/16",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/94b12fa4b93af0d583f78ae993f2b299c3ae0945",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/93a6bcbbdd27a5fe74d7a6405eb1ea804a6ab528",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/af136a9db21a45be7e453a0841314d431c0fcc28",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Apache NimBLE LE Audio 越界访问内存破坏漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-125428",
+    "cvss": {},
+    "cvss_score": 8.3,
+    "cvss_vector": "",
+    "cwe": "CWE-805",
+    "description": "Apache NimBLE 是 Apache Software Foundation 开源的蓝牙低功耗（BLE）主机协议栈，以 C 语言实现，作为 Apache Mynewt 物联网操作系统的蓝牙 Host 层使用，并被 ESP-IDF 等下游开发框架集成，承担 BLE 链路之上的协议处理与 LE Audio 相关模块。\n受影响版本中，LE Audio 广播接收（broadcast sink）与广播音频扫描服务（BASS）的输入校验存在三处缺陷。广播接收侧，ble_audio_broadcast_sink.c 的 bis_params_get 在解析广播源端点（BASE）时以广播中声明的子组数量作为循环上界，未与 sink->subgroups 数组容量比对；BLE 射程内未认证设备广播构造的 BASE 后，正在同步的接收端会把超出容量的子组条目写入越界内存，破坏相邻数据。BASS 侧，已与设备配对的攻击者（Just Works 配对即可完成，无需用户确认）向 Control Point 特征值写入未知操作码时，ble_audio_svc_bass.c 的 ble_svc_audio_bass_find_handler 以处理函数表占用的字节总数而非元素个数作为循环上界，越过表尾继续读取，越界位置的字节被当作表项使用，从越界内存取出的函数指针随后被调用；攻击者向 Add Source 或 Modify Source 写入超过 BLE_SVC_AUDIO_BASS_METADATA_MAX_SZ 的元数据时，复制按截断长度进行，Receive State 中保存的却是未截断的完整 metadata_length，设备读取或通知 Receive State 时按完整长度越出元数据缓冲区，泄露相邻堆内存。上述路径可导致内存破坏、信息泄露或拒绝服务。\n修复版本中通过三笔提交消除上述缺陷：94b12fa4b93af0d583f78ae993f2b299c3ae0945 将子组循环上界限制为 sink->subgroups 数组容量，修正 subgroup_bis_sync_get 的下标比较，并在 ble_audio_broadcast_sink_config 中拒绝超出容量的同步选项；93a6bcbbdd27a5fe74d7a6405eb1ea804a6ab528 将处理函数表遍历改为按元素个数（ARRAY_SIZE）进行，并在读取操作码前拒绝空 Control Point 写入；af136a9db21a45be7e453a0841314d431c0fcc28 新增元数据长度检查，超长元数据以 Insufficient Resources 错误拒绝，元数据复制改为使用校验后的长度。上述修复包含于 1.11.0；官方未为 1.10.x 提供维护分支修复，无法升级的部署可在固件配置中禁用 BLE_AUDIO_BROADCAST_SINK 与 BLE_SVC_AUDIO_BASS 以关闭对应攻击面。",
+    "effects": [
+      {
+        "comp_name": "mynewt-nimble",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.8.0,1.11.0)",
+            "min_fixed_version": "1.11.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "使用不正确的长度值访问缓冲区",
+    "kind_en": "Buffer Access with Incorrect Length Value",
+    "last_modified_time": "2026-12-22",
+    "level": "High",
+    "mps_id": "MPS-11d7-23b5",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-22",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/22/16",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/94b12fa4b93af0d583f78ae993f2b299c3ae0945",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/93a6bcbbdd27a5fe74d7a6405eb1ea804a6ab528",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/af136a9db21a45be7e453a0841314d431c0fcc28",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Apache NimBLE LE Audio 越界访问内存破坏漏洞"
+  },
+  "first_saved_at": "2026-12-22T08:20:54+00:00"
+}

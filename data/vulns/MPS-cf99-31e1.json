@@ -1,0 +1,173 @@
+{
+  "saved_at": "2026-12-22T08:20:56+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-cf99-31e1",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序在进行身份验证时使用了不恰当的机制或实施不安全的验证方法。这可能包括使用未限制登录次数、使用不安全的会话管理、缺乏多因素身份验证等。攻击者可以利用这些弱点来绕过身份验证，冒充合法用户，获取未授权的访问权限。",
+        "title": "什么是身份验证不当"
+      },
+      {
+        "content": "- 密码破解：攻击者尝试使用暴力破解或字典攻击等方法，通过尝试各种密码组合来猜测合法用户的密码。如果应用程序没有限制登录次数并使用弱密码或密码哈希算法，攻击者可以成功地破解密码并获取访问权限。\r\n- 会话劫持：攻击者通过获取合法用户的会话标识符（如Cookie）来劫持其会话。这可以通过窃取会话标识符、使用会话固定攻击或通过 XSS 等方式实现。一旦攻击者获得有效的会话，他们可以冒充合法用户执行未经授权的操作。\r\n- CSRF攻击：攻击者通过欺骗受害者利用其身份在已登录的应用程序中执行恶意操作。这种攻击利用了应用程序在处理来自受信任网站的请求时未进行适当验证的漏洞。",
+        "title": "身份验证不当常见的攻击方式"
+      },
+      {
+        "content": "- 使用强密码策略：应用程序应该要求用户使用强密码，并通过密码复杂性要求、密码长度限制等措施来确保密码的强度。\r\n- 密码哈希和盐值：应用程序应该使用适当的密码哈希算法，并为每个用户生成唯一的盐值。这样可以防止攻击者通过哈希碰撞或彩虹表攻击破解密码。\r\n- 多因素身份验证：应用程序可以引入多因素身份验证，结合密码与其他因素（如指纹、短信验证码、硬件令牌等）来提高安全性。\r\n- 安全的会话管理：使用安全的会话管理机制，如随机生成会话标识符、在会话过期时强制重新验证等，以防止会话劫持攻击。\r\n- 输入验证与过滤：在进行身份验证之前，应该对用户输入进行适当的验证和过滤，以防止 XSS 和其他攻击。\r\n- 定期安全审计：进行定期的安全审计和漏洞扫描，及时修复发现的安全问题。",
+        "title": "如何预防身份验证不当"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-125417",
+    "cvss": {},
+    "cvss_score": 8.1,
+    "cvss_vector": "",
+    "cwe": "CWE-287",
+    "description": "Apache NimBLE 是 Apache 软件基金会开源的蓝牙低功耗（BLE）主机协议栈，随 Apache Mynewt 物联网操作系统发布，也以可移植 C 库形式被 ESP-IDF、NuttX 等平台集成，负责 GAP、GATT 与安全管理（SM）协议中的配对、加密和密钥分发，广泛用于物联网与嵌入式设备。\n受影响版本中，蓝牙主机安全管理模块源码 nimble/host/src/ble_sm.c 存在四处配对状态校验缺陷。配对确认接收函数 ble_sm_confirm_rx() 在本机作为 passkey 或 OOB 配对的发起方、等待应用提供配对凭据期间，不检查自身确认值是否已发送，直接接受对端发来的 Pairing Confirm 并把配对推进到随机数交换阶段，本机确认的生成被跳过，攻击者无需知道 passkey 或 OOB 数据即可完成配对，得到的绑定被标记为已认证（防中间人保护）而密钥为攻击者所知；身份地址接收函数 ble_sm_id_addr_info_rx() 将对端 Identity Address Information 分发的身份地址不加任何校验写入绑定存储，攻击者使用 Just Works 配对并声明其他受信设备的地址即可覆盖其已存绑定；密钥分发接收函数 ble_sm_enc_info_rx()、ble_sm_master_id_rx()、ble_sm_id_info_rx() 与 ble_sm_id_addr_info_rx() 不检查接收的密钥是否属于协商范围，Secure Connections 配对期间攻击者仍可分发 Encryption Information 与 Central Identification 等密钥数据或重复发送密钥 PDU，替换已有绑定的密钥而绑定安全属性标记保持原样；配对失败接收函数 ble_sm_fail_rx() 把对端 Pairing Failed 中的保留失败原因 0 经 BLE_HS_SM_PEER_ERR() 宏映射为成功状态，应用在链路未加密时收到加密变更成功的回调。攻击者是处于蓝牙射频范围内的未授权配对方，利用全程无需用户交互。\n修复版本中通过 1.11.0 收录的四笔提交补齐上述校验：196b960f 在 ble_sm_confirm_rx() 的发起方分支先调用 ble_sm_io_action() 判断当前是否仍处于等待应用 IO 且本机确认未注入的状态，命中则按 Unspecified Reason 使配对失败，未命中才保存对端确认值并进入随机数阶段；5917004e 新增地址类型校验函数 ble_sm_id_addr_is_valid() 与绑定冲突检查函数 ble_sm_chk_id_addr_bonded()，在 ble_sm_id_addr_info_rx() 中仅接受 public 或静态随机地址，当分发的身份地址已绑定其他设备时上报 BLE_GAP_EVENT_REPEAT_PAIRING 事件，应用删除旧绑定后配对才能继续；f1a7820a 在四个密钥接收函数中检查 rx_key_flags 对应位，未协商或重复的密钥按 Unspecified Reason 失败，并将 ble_sm_key_dist() 中响应方密钥分发位与发起方请求位求交集；2882363a 在 ble_sm_fail_rx() 中将保留失败原因统一改按 Unspecified Reason 上报，避免保留值 0 被映射为成功。",
+    "effects": [
+      {
+        "comp_name": "nimble",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.0.0,1.11.0)",
+            "min_fixed_version": "1.11.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "身份验证不当",
+    "kind_en": "认证不当",
+    "last_modified_time": "2026-12-22",
+    "level": "High",
+    "mps_id": "MPS-cf99-31e1",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-22",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/22/11",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/196b960f5ddf803906a408cf1a1135ae5e0a08fa",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/5917004e89cdff115d488a7116af48389e95c9c3",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/f1a7820a276827852f1f0059855a6ef6ce392485",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/2882363a8bc104e2a26115e130fe5dfa7c6d87b1",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "Apache NimBLE 蓝牙配对认证绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序在进行身份验证时使用了不恰当的机制或实施不安全的验证方法。这可能包括使用未限制登录次数、使用不安全的会话管理、缺乏多因素身份验证等。攻击者可以利用这些弱点来绕过身份验证，冒充合法用户，获取未授权的访问权限。",
+        "title": "什么是身份验证不当"
+      },
+      {
+        "content": "- 密码破解：攻击者尝试使用暴力破解或字典攻击等方法，通过尝试各种密码组合来猜测合法用户的密码。如果应用程序没有限制登录次数并使用弱密码或密码哈希算法，攻击者可以成功地破解密码并获取访问权限。\r\n- 会话劫持：攻击者通过获取合法用户的会话标识符（如Cookie）来劫持其会话。这可以通过窃取会话标识符、使用会话固定攻击或通过 XSS 等方式实现。一旦攻击者获得有效的会话，他们可以冒充合法用户执行未经授权的操作。\r\n- CSRF攻击：攻击者通过欺骗受害者利用其身份在已登录的应用程序中执行恶意操作。这种攻击利用了应用程序在处理来自受信任网站的请求时未进行适当验证的漏洞。",
+        "title": "身份验证不当常见的攻击方式"
+      },
+      {
+        "content": "- 使用强密码策略：应用程序应该要求用户使用强密码，并通过密码复杂性要求、密码长度限制等措施来确保密码的强度。\r\n- 密码哈希和盐值：应用程序应该使用适当的密码哈希算法，并为每个用户生成唯一的盐值。这样可以防止攻击者通过哈希碰撞或彩虹表攻击破解密码。\r\n- 多因素身份验证：应用程序可以引入多因素身份验证，结合密码与其他因素（如指纹、短信验证码、硬件令牌等）来提高安全性。\r\n- 安全的会话管理：使用安全的会话管理机制，如随机生成会话标识符、在会话过期时强制重新验证等，以防止会话劫持攻击。\r\n- 输入验证与过滤：在进行身份验证之前，应该对用户输入进行适当的验证和过滤，以防止 XSS 和其他攻击。\r\n- 定期安全审计：进行定期的安全审计和漏洞扫描，及时修复发现的安全问题。",
+        "title": "如何预防身份验证不当"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-125417",
+    "cvss": {},
+    "cvss_score": 8.1,
+    "cvss_vector": "",
+    "cwe": "CWE-287",
+    "description": "Apache NimBLE 是 Apache 软件基金会开源的蓝牙低功耗（BLE）主机协议栈，随 Apache Mynewt 物联网操作系统发布，也以可移植 C 库形式被 ESP-IDF、NuttX 等平台集成，负责 GAP、GATT 与安全管理（SM）协议中的配对、加密和密钥分发，广泛用于物联网与嵌入式设备。\n受影响版本中，蓝牙主机安全管理模块源码 nimble/host/src/ble_sm.c 存在四处配对状态校验缺陷。配对确认接收函数 ble_sm_confirm_rx() 在本机作为 passkey 或 OOB 配对的发起方、等待应用提供配对凭据期间，不检查自身确认值是否已发送，直接接受对端发来的 Pairing Confirm 并把配对推进到随机数交换阶段，本机确认的生成被跳过，攻击者无需知道 passkey 或 OOB 数据即可完成配对，得到的绑定被标记为已认证（防中间人保护）而密钥为攻击者所知；身份地址接收函数 ble_sm_id_addr_info_rx() 将对端 Identity Address Information 分发的身份地址不加任何校验写入绑定存储，攻击者使用 Just Works 配对并声明其他受信设备的地址即可覆盖其已存绑定；密钥分发接收函数 ble_sm_enc_info_rx()、ble_sm_master_id_rx()、ble_sm_id_info_rx() 与 ble_sm_id_addr_info_rx() 不检查接收的密钥是否属于协商范围，Secure Connections 配对期间攻击者仍可分发 Encryption Information 与 Central Identification 等密钥数据或重复发送密钥 PDU，替换已有绑定的密钥而绑定安全属性标记保持原样；配对失败接收函数 ble_sm_fail_rx() 把对端 Pairing Failed 中的保留失败原因 0 经 BLE_HS_SM_PEER_ERR() 宏映射为成功状态，应用在链路未加密时收到加密变更成功的回调。攻击者是处于蓝牙射频范围内的未授权配对方，利用全程无需用户交互。\n修复版本中通过 1.11.0 收录的四笔提交补齐上述校验：196b960f 在 ble_sm_confirm_rx() 的发起方分支先调用 ble_sm_io_action() 判断当前是否仍处于等待应用 IO 且本机确认未注入的状态，命中则按 Unspecified Reason 使配对失败，未命中才保存对端确认值并进入随机数阶段；5917004e 新增地址类型校验函数 ble_sm_id_addr_is_valid() 与绑定冲突检查函数 ble_sm_chk_id_addr_bonded()，在 ble_sm_id_addr_info_rx() 中仅接受 public 或静态随机地址，当分发的身份地址已绑定其他设备时上报 BLE_GAP_EVENT_REPEAT_PAIRING 事件，应用删除旧绑定后配对才能继续；f1a7820a 在四个密钥接收函数中检查 rx_key_flags 对应位，未协商或重复的密钥按 Unspecified Reason 失败，并将 ble_sm_key_dist() 中响应方密钥分发位与发起方请求位求交集；2882363a 在 ble_sm_fail_rx() 中将保留失败原因统一改按 Unspecified Reason 上报，避免保留值 0 被映射为成功。",
+    "effects": [
+      {
+        "comp_name": "nimble",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.0.0,1.11.0)",
+            "min_fixed_version": "1.11.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "身份验证不当",
+    "kind_en": "Improper Authentication",
+    "last_modified_time": "2026-12-22",
+    "level": "High",
+    "mps_id": "MPS-cf99-31e1",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-22",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/22/11",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/196b960f5ddf803906a408cf1a1135ae5e0a08fa",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/5917004e89cdff115d488a7116af48389e95c9c3",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/f1a7820a276827852f1f0059855a6ef6ce392485",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/mynewt-nimble/commit/2882363a8bc104e2a26115e130fe5dfa7c6d87b1",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "Apache NimBLE 蓝牙配对认证绕过漏洞"
+  },
+  "first_saved_at": "2026-12-22T08:20:56+00:00"
+}
