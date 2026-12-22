@@ -1,0 +1,157 @@
+{
+  "saved_at": "2026-12-22T01:09:45+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-y67j-klxt",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-97391",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security-advisories@github.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-88",
+    "description": "Pheditor 是一款开源的单文件 PHP 在线编辑器/文件管理器，其内置 terminal 功能通过对 command 字符串做常见 shell 元字符黑名单以及对二进制名做 substr 前缀匹配允许列表后，整串送入 shell_exec；由于允许列表内的 find、git、php、tar 等二进制本身可凭借其参数（如 find -exec、git -c alias、php -r、tar --checkpoint-action）执行任意命令，攻击者只需以允许列表内二进制名开头并叠加其危险参数，即可在不含被拒字符的前提下绕过前缀匹配与元字符校验，并在 web 服务器权限下实现任意命令执行。\n受影响版本中，pheditor/pheditor <= 2.0.6（composer 生态）的 pheditor.php 在 case 'terminal' 分支先以 strpos 拒绝 & ; | $ ` \\n \\r，再以 substr($command, 0, strlen($value)) == $value 做 TERMINAL_COMMANDS（ls,ll,cp,rm,mv,whoami,pidof,pwd,whereis,kill,php,date,cd,mkdir,chmod,chown,rmdir,touch,cat,git,find,grep,echo,tar,zip,unzip,whatis,df,help,locate,pkill,du,updatedb,composer,exit）前缀匹配，确认后直接调用 shell_exec((empty($dir) ? null : 'cd ' . escapeshellarg($dir) . ' && ') . $command . ' && echo \\ ; pwd')；该实现未对参数本身做任何校验，且执行端为 shell 解释器，因而 find . -maxdepth 0 -exec touch /tmp/PWNED {} + 等仅由允许列表内二进制名加其危险参数构成的负载可被原样送入 shell 并执行任意命令。\n修复版本中通过 commit f40f5070d5a171b65359bc87568734d31de498e1（Pheditor 2.0.7），pheditor.php 的 case 'terminal' 分支将执行端由 shell_exec 替换为 proc_open 并以 argv 数组传入、不再调用 shell，把允许列表匹配由 substr 前缀改为 in_array 精确匹配首个 token；新增 terminal_tokenize 对 command 施加字符集白名单 /[\\w\\s\\-\\.\\/=:,\\'\"]+/u 并按引号感知分词，且在 binary 命中 find / git / php / tar / composer 时逐 token 拒绝 -exec、-execdir、-ok、-okdir、-fprintf、-fprint、-delete、-c、--exec-path、--upload-pack、--receive-pack、--config、-r、-d、-a、-x、-n、-S、-B、-E、-R、--checkpoint-action、--to-command、-I、--use-compress-program、--rsh-command、-F、--new-volume-script、run-script、exec、config、create-project、global、--working-dir 等危险参数，再叠加 terminal_extra_checks 拦截 git ext::/fd:: 自定义传输与 chmod 设 suid/sgid，最终切断 prefix-allowlist + shell sink 这条因果链。",
+    "effects": [
+      {
+        "comp_name": "pheditor/pheditor",
+        "ecosystem": "composer",
+        "versions": [
+          {
+            "affected_version": "(-∞,2.0.7)",
+            "min_fixed_version": "2.0.7",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "参数注入或修改",
+    "kind_en": "命令中参数分隔符的不正确中和（“参数注入”）",
+    "last_modified_time": "2026-12-22",
+    "level": "High",
+    "mps_id": "MPS-y67j-klxt",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-22",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/pheditor/pheditor/security/advisories/GHSA-g3hq-hphg-8fhh",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/pheditor/pheditor/commit/f40f5070d5a171b65359bc87568734d31de498e1",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/pheditor/pheditor/releases/tag/2.0.7",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-g3hq-hphg-8fhh",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "php",
+      "开源"
+    ],
+    "title": "Pheditor 终端允许列表参数注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-97391",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security-advisories@github.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-88",
+    "description": "Pheditor 是一款开源的单文件 PHP 在线编辑器/文件管理器，其内置 terminal 功能通过对 command 字符串做常见 shell 元字符黑名单以及对二进制名做 substr 前缀匹配允许列表后，整串送入 shell_exec；由于允许列表内的 find、git、php、tar 等二进制本身可凭借其参数（如 find -exec、git -c alias、php -r、tar --checkpoint-action）执行任意命令，攻击者只需以允许列表内二进制名开头并叠加其危险参数，即可在不含被拒字符的前提下绕过前缀匹配与元字符校验，并在 web 服务器权限下实现任意命令执行。\n受影响版本中，pheditor/pheditor <= 2.0.6（composer 生态）的 pheditor.php 在 case 'terminal' 分支先以 strpos 拒绝 & ; | $ ` \\n \\r，再以 substr($command, 0, strlen($value)) == $value 做 TERMINAL_COMMANDS（ls,ll,cp,rm,mv,whoami,pidof,pwd,whereis,kill,php,date,cd,mkdir,chmod,chown,rmdir,touch,cat,git,find,grep,echo,tar,zip,unzip,whatis,df,help,locate,pkill,du,updatedb,composer,exit）前缀匹配，确认后直接调用 shell_exec((empty($dir) ? null : 'cd ' . escapeshellarg($dir) . ' && ') . $command . ' && echo \\ ; pwd')；该实现未对参数本身做任何校验，且执行端为 shell 解释器，因而 find . -maxdepth 0 -exec touch /tmp/PWNED {} + 等仅由允许列表内二进制名加其危险参数构成的负载可被原样送入 shell 并执行任意命令。\n修复版本中通过 commit f40f5070d5a171b65359bc87568734d31de498e1（Pheditor 2.0.7），pheditor.php 的 case 'terminal' 分支将执行端由 shell_exec 替换为 proc_open 并以 argv 数组传入、不再调用 shell，把允许列表匹配由 substr 前缀改为 in_array 精确匹配首个 token；新增 terminal_tokenize 对 command 施加字符集白名单 /[\\w\\s\\-\\.\\/=:,\\'\"]+/u 并按引号感知分词，且在 binary 命中 find / git / php / tar / composer 时逐 token 拒绝 -exec、-execdir、-ok、-okdir、-fprintf、-fprint、-delete、-c、--exec-path、--upload-pack、--receive-pack、--config、-r、-d、-a、-x、-n、-S、-B、-E、-R、--checkpoint-action、--to-command、-I、--use-compress-program、--rsh-command、-F、--new-volume-script、run-script、exec、config、create-project、global、--working-dir 等危险参数，再叠加 terminal_extra_checks 拦截 git ext::/fd:: 自定义传输与 chmod 设 suid/sgid，最终切断 prefix-allowlist + shell sink 这条因果链。",
+    "effects": [
+      {
+        "comp_name": "pheditor/pheditor",
+        "ecosystem": "composer",
+        "versions": [
+          {
+            "affected_version": "(-∞,2.0.7)",
+            "min_fixed_version": "2.0.7",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "参数注入或修改",
+    "kind_en": "Improper Neutralization of Argument Delimiters in a Command ('Argument Injection')",
+    "last_modified_time": "2026-12-22",
+    "level": "High",
+    "mps_id": "MPS-y67j-klxt",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-22",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/pheditor/pheditor/security/advisories/GHSA-g3hq-hphg-8fhh",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/pheditor/pheditor/commit/f40f5070d5a171b65359bc87568734d31de498e1",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/pheditor/pheditor/releases/tag/2.0.7",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-g3hq-hphg-8fhh",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "php",
+      "开源"
+    ],
+    "title": "Pheditor 终端允许列表参数注入漏洞"
+  },
+  "first_saved_at": "2026-12-22T01:09:45+00:00"
+}

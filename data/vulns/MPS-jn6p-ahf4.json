@@ -1,0 +1,199 @@
+{
+  "saved_at": "2026-12-22T01:09:53+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-jn6p-ahf4",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-156964",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-1188",
+    "description": "Khoj 是开源的自托管 AI 助手与知识检索平台，支持接入多种大语言模型，并通过可选的 computer 容器提供图形桌面操作能力。\n受影响版本中，官方 docker-compose.yml 的 computer 服务默认未配置 profiles，并将容器 5900 端口发布到宿主机所有接口；computer.Dockerfile 在构建阶段执行 x11vnc -storepasswd secret /home/operator/.vncpass 写入固定 VNC 密码 secret，在容器启动命令中运行 x11vnc -display $DISPLAY -forever -rfbauth /home/$USERNAME/.vncpass -listen 0.0.0.0 -rfbport 5900 暴露 RFB 服务，同时通过 ALL=(ALL) NOPASSWD: ALL 为 operator 用户授予免密 sudo 权限。未授权远程攻击者可直接连接目标 5900 端口，使用固定密码 secret 登录 Xfce 桌面并打开终端，再以 operator 身份执行 sudo 命令获得 root 权限，进而读写容器数据、访问挂载的 khoj_computer 卷以及同一 Docker 网络中的 Khoj 服务。\n修复版本中通过将 computer 服务加入 profiles: [computer] 配置，使默认 docker compose up 不再启动该容器，并将端口映射由 5900:5900 改为 127.0.0.1:5900:5900，使 VNC 端口仅监听宿主机回环地址；需要使用操作功能的用户须显式执行 docker compose --profile computer up 才能在本地访问。2.0.0 的 computer.Dockerfile 仍保留固定 VNC 密码 secret 与 operator 的免密 sudo 配置，因此不得将 5900 端口重新暴露到不可信网络，并应限制宿主机本地用户访问。",
+    "effects": [
+      {
+        "comp_name": "khoj",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.42.0,2.0.0)",
+            "min_fixed_version": "2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "资源默认不安全",
+    "kind_en": "使用不安全默认值初始化资源",
+    "last_modified_time": "2026-12-22",
+    "level": "Critical",
+    "mps_id": "MPS-jn6p-ahf4",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-22",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-jn6p-ahf4",
+        "name": "https://www.oscs1024.com/hd/MPS-jn6p-ahf4"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156964",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-156964"
+      },
+      {
+        "url": "https://github.com/khoj-ai/khoj/commit/1a98b6f946cbe01017842ad936d0e99262dbbd41",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/khoj-ai/khoj/releases/tag/2.0.0",
+        "name": "khoj 2.0.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/khoj-ai/khoj/blob/2.0.0-beta.28/docker-compose.yml#L28-L39",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/khoj-ai/khoj/blob/2.0.0-beta.28/computer.Dockerfile#L99-L126",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/khoj-1.42.0-before-2.0.0-insecure-default-configuration-via-exposed-vnc-service",
+        "name": "VulnCheck Advisory: Khoj 1.42.0 before 2.0.0 Insecure Default Configuration via Exposed VNC Service"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Khoj computer VNC 硬编码密码远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-156964",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-1188",
+    "description": "Khoj 是开源的自托管 AI 助手与知识检索平台，支持接入多种大语言模型，并通过可选的 computer 容器提供图形桌面操作能力。\n受影响版本中，官方 docker-compose.yml 的 computer 服务默认未配置 profiles，并将容器 5900 端口发布到宿主机所有接口；computer.Dockerfile 在构建阶段执行 x11vnc -storepasswd secret /home/operator/.vncpass 写入固定 VNC 密码 secret，在容器启动命令中运行 x11vnc -display $DISPLAY -forever -rfbauth /home/$USERNAME/.vncpass -listen 0.0.0.0 -rfbport 5900 暴露 RFB 服务，同时通过 ALL=(ALL) NOPASSWD: ALL 为 operator 用户授予免密 sudo 权限。未授权远程攻击者可直接连接目标 5900 端口，使用固定密码 secret 登录 Xfce 桌面并打开终端，再以 operator 身份执行 sudo 命令获得 root 权限，进而读写容器数据、访问挂载的 khoj_computer 卷以及同一 Docker 网络中的 Khoj 服务。\n修复版本中通过将 computer 服务加入 profiles: [computer] 配置，使默认 docker compose up 不再启动该容器，并将端口映射由 5900:5900 改为 127.0.0.1:5900:5900，使 VNC 端口仅监听宿主机回环地址；需要使用操作功能的用户须显式执行 docker compose --profile computer up 才能在本地访问。2.0.0 的 computer.Dockerfile 仍保留固定 VNC 密码 secret 与 operator 的免密 sudo 配置，因此不得将 5900 端口重新暴露到不可信网络，并应限制宿主机本地用户访问。",
+    "effects": [
+      {
+        "comp_name": "khoj",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.42.0,2.0.0)",
+            "min_fixed_version": "2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "资源默认不安全",
+    "kind_en": "Initialization of a Resource with an Insecure Default",
+    "last_modified_time": "2026-12-22",
+    "level": "Critical",
+    "mps_id": "MPS-jn6p-ahf4",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-22",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-jn6p-ahf4",
+        "name": "https://www.oscs1024.com/hd/MPS-jn6p-ahf4"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156964",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-156964"
+      },
+      {
+        "url": "https://github.com/khoj-ai/khoj/commit/1a98b6f946cbe01017842ad936d0e99262dbbd41",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/khoj-ai/khoj/releases/tag/2.0.0",
+        "name": "khoj 2.0.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/khoj-ai/khoj/blob/2.0.0-beta.28/docker-compose.yml#L28-L39",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/khoj-ai/khoj/blob/2.0.0-beta.28/computer.Dockerfile#L99-L126",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/khoj-1.42.0-before-2.0.0-insecure-default-configuration-via-exposed-vnc-service",
+        "name": "VulnCheck Advisory: Khoj 1.42.0 before 2.0.0 Insecure Default Configuration via Exposed VNC Service"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Khoj computer VNC 硬编码密码远程代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-22T01:09:53+00:00"
+}
