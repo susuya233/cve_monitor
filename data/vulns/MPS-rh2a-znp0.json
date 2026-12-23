@@ -1,9 +1,9 @@
 {
-  "saved_at": "2026-12-20T18:13:19+00:00",
+  "saved_at": "2026-12-23T01:55:20+00:00",
   "first_seen": true,
   "translated": true,
   "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
-  "source_page": "https://www.oscs1024.com/hd/MPS-5166-4bb7",
+  "source_page": "https://www.oscs1024.com/hd/MPS-rh2a-znp0",
   "detail": {
     "analysis_status": 0,
     "articles": [
@@ -21,20 +21,37 @@
       }
     ],
     "cnvd_id": "",
-    "cve_id": "CVE-2026-128953",
-    "cvss": {},
-    "cvss_score": 9,
-    "cvss_vector": "",
+    "cve_id": "CVE-2026-158339",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
     "cwe": "CWE-22",
-    "description": "Dell System Update（DSU）是 Dell 官方提供的服务器固件与驱动更新管理工具，为闭源软件，用于在 Dell PowerEdge 等服务器上检测、下载并安装 BIOS、固件、驱动与系统组件更新，以命令行方式运行并对接 Dell 官方更新目录，主要面向企业服务器运维场景分发。\n受影响版本中，Dell System Update 存在受限目录路径名限制不正确缺陷（Improper Limitation of a Pathname to a Restricted Directory，路径遍历，CWE-22）。具备目标主机网络访问能力的未认证远程攻击者无需任何账户权限、无需用户交互，可利用该缺陷绕过目录边界约束，读取、修改并删除目标主机上的任意文件。厂商 CVSS 3.1 基础评分为 9.0（严重），攻击复杂度为高；Dell 官方公告未披露缺陷所在的文件、函数或对外服务入口形态。\n修复版本中通过升级至 Dell System Update 2.3.0.2 或更高版本消除该路径遍历缺陷，Dell 官方安全公告 DSA-2026-553 确认 2.3.0.2 及之后版本不受该缺陷影响；Dell 未公开具体修复代码改动，闭源形态下无法进一步核对修复实现。官方未提供替代缓解措施，完成升级前，可通过限制对运行 Dell System Update 主机的网络访问降低暴露风险。",
+    "description": "NASA F Prime 4.3.0 到 4.4.2 在 Svc::Ccsds::CfdpManager 接收路径中包含路径遍历漏洞，允许攻击者通过提供精心设计的目标文件名在预期目录之外写入文件。能够在上行链路上发送 CFDP PDU 的攻击者可以在元数据 PDU 目标文件名中包含“../”序列或绝对路径，以创建或覆盖飞行软件进程可写的任意文件。",
     "effects": [
       {
-        "comp_name": "system_update",
+        "comp_name": "fprime",
         "ecosystem": "linux",
         "versions": [
           {
-            "affected_version": "(-∞,2.3.0.2)",
-            "min_fixed_version": "2.3.0.2",
+            "affected_version": "[4.3.0,4.4.2]",
+            "min_fixed_version": "",
             "repository": "unmanaged",
             "solutions": [],
             "upstream": true
@@ -51,28 +68,56 @@
     "fix_suggestion": "建议修复",
     "kind": "路径遍历",
     "kind_en": "对受限制目录的路径名的不正确限制（“路径遍历”）",
-    "last_modified_time": "2026-12-20",
-    "level": "Critical",
-    "mps_id": "MPS-5166-4bb7",
+    "last_modified_time": "2026-12-23",
+    "level": "High",
+    "mps_id": "MPS-rh2a-znp0",
     "poc": false,
     "poc_url": [],
-    "published_time": "2026-12-20",
+    "published_time": "2026-12-23",
     "reference_url_list": [
       {
-        "url": "https://securityonline.info/dell-system-update-rce-2-3-0-2-cve-2026-128955/",
+        "url": "https://www.oscs1024.com/hd/MPS-rh2a-znp0",
+        "name": "https://www.oscs1024.com/hd/MPS-rh2a-znp0"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158339",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-158339"
+      },
+      {
+        "url": "https://github.com/nasa/fprime/issues/5583",
         "name": ""
       },
       {
-        "url": "https://www.dell.com/support/kbdoc/en-us/000543474/dsa-2026-553-security-update-for-dell-system-update-dsu-vulnerabilities",
+        "url": "https://github.com/nasa/fprime/issues/5510",
         "name": ""
+      },
+      {
+        "url": "https://github.com/nasa/fprime/blob/v4.4.2/Svc/Ccsds/CfdpManager/Types/MetadataPdu.cpp#L218-L246",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/nasa/fprime/blob/v4.4.2/Svc/Ccsds/CfdpManager/Engine.cpp#L400-L406",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/nasa/fprime/blob/v4.4.2/Svc/Ccsds/CfdpManager/TransactionRx.cpp#L368",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/nasa/fprime/blob/v4.4.2/Svc/Ccsds/CfdpManager/TransactionRx.cpp#L1098",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/f-prime-4.3.0-through-4.4.2-path-traversal-via-cfdp-metadata-pdu-filename",
+        "name": "VulnCheck Advisory: F Prime 4.3.0 through 4.4.2 Path Traversal via CFDP Metadata PDU Filename"
       }
     ],
     "scope_influence": "",
     "tags": [
       "应用软件",
-      "终端软件"
+      "开源"
     ],
-    "title": "Dell System Update 路径遍历任意文件操作漏洞",
+    "title": "F Prime 4.3.0 至 4.4.2 通过 CFDP 元数据 PDU 文件名进行路径遍历",
     "_translated": true
   },
   "detail_original": {
@@ -92,20 +137,37 @@
       }
     ],
     "cnvd_id": "",
-    "cve_id": "CVE-2026-128953",
-    "cvss": {},
-    "cvss_score": 9,
-    "cvss_vector": "",
+    "cve_id": "CVE-2026-158339",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
     "cwe": "CWE-22",
-    "description": "Dell System Update（DSU）是 Dell 官方提供的服务器固件与驱动更新管理工具，为闭源软件，用于在 Dell PowerEdge 等服务器上检测、下载并安装 BIOS、固件、驱动与系统组件更新，以命令行方式运行并对接 Dell 官方更新目录，主要面向企业服务器运维场景分发。\n受影响版本中，Dell System Update 存在受限目录路径名限制不正确缺陷（Improper Limitation of a Pathname to a Restricted Directory，路径遍历，CWE-22）。具备目标主机网络访问能力的未认证远程攻击者无需任何账户权限、无需用户交互，可利用该缺陷绕过目录边界约束，读取、修改并删除目标主机上的任意文件。厂商 CVSS 3.1 基础评分为 9.0（严重），攻击复杂度为高；Dell 官方公告未披露缺陷所在的文件、函数或对外服务入口形态。\n修复版本中通过升级至 Dell System Update 2.3.0.2 或更高版本消除该路径遍历缺陷，Dell 官方安全公告 DSA-2026-553 确认 2.3.0.2 及之后版本不受该缺陷影响；Dell 未公开具体修复代码改动，闭源形态下无法进一步核对修复实现。官方未提供替代缓解措施，完成升级前，可通过限制对运行 Dell System Update 主机的网络访问降低暴露风险。",
+    "description": "NASA F Prime 4.3.0 through 4.4.2 contains a path traversal vulnerability in the Svc::Ccsds::CfdpManager receive path that allows attackers to write files outside intended directories by supplying crafted destination filenames. Attackers able to send CFDP PDUs on the uplink can include '../' sequences or absolute paths in Metadata PDU destination filenames to create or overwrite arbitrary files writable by the flight software process.",
     "effects": [
       {
-        "comp_name": "system_update",
+        "comp_name": "fprime",
         "ecosystem": "linux",
         "versions": [
           {
-            "affected_version": "(-∞,2.3.0.2)",
-            "min_fixed_version": "2.3.0.2",
+            "affected_version": "[4.3.0,4.4.2]",
+            "min_fixed_version": "",
             "repository": "unmanaged",
             "solutions": [],
             "upstream": true
@@ -122,28 +184,56 @@
     "fix_suggestion": "Recommend",
     "kind": "路径遍历",
     "kind_en": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
-    "last_modified_time": "2026-12-20",
-    "level": "Critical",
-    "mps_id": "MPS-5166-4bb7",
+    "last_modified_time": "2026-12-23",
+    "level": "High",
+    "mps_id": "MPS-rh2a-znp0",
     "poc": false,
     "poc_url": [],
-    "published_time": "2026-12-20",
+    "published_time": "2026-12-23",
     "reference_url_list": [
       {
-        "url": "https://securityonline.info/dell-system-update-rce-2-3-0-2-cve-2026-128955/",
+        "url": "https://www.oscs1024.com/hd/MPS-rh2a-znp0",
+        "name": "https://www.oscs1024.com/hd/MPS-rh2a-znp0"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158339",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-158339"
+      },
+      {
+        "url": "https://github.com/nasa/fprime/issues/5583",
         "name": ""
       },
       {
-        "url": "https://www.dell.com/support/kbdoc/en-us/000543474/dsa-2026-553-security-update-for-dell-system-update-dsu-vulnerabilities",
+        "url": "https://github.com/nasa/fprime/issues/5510",
         "name": ""
+      },
+      {
+        "url": "https://github.com/nasa/fprime/blob/v4.4.2/Svc/Ccsds/CfdpManager/Types/MetadataPdu.cpp#L218-L246",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/nasa/fprime/blob/v4.4.2/Svc/Ccsds/CfdpManager/Engine.cpp#L400-L406",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/nasa/fprime/blob/v4.4.2/Svc/Ccsds/CfdpManager/TransactionRx.cpp#L368",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/nasa/fprime/blob/v4.4.2/Svc/Ccsds/CfdpManager/TransactionRx.cpp#L1098",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/f-prime-4.3.0-through-4.4.2-path-traversal-via-cfdp-metadata-pdu-filename",
+        "name": "VulnCheck Advisory: F Prime 4.3.0 through 4.4.2 Path Traversal via CFDP Metadata PDU Filename"
       }
     ],
     "scope_influence": "",
     "tags": [
       "应用软件",
-      "终端软件"
+      "开源"
     ],
-    "title": "Dell System Update 路径遍历任意文件操作漏洞"
+    "title": "F Prime 4.3.0 through 4.4.2 Path Traversal via CFDP Metadata PDU Filename"
   },
-  "first_saved_at": "2026-12-20T18:13:19+00:00"
+  "first_saved_at": "2026-12-23T01:55:20+00:00"
 }
