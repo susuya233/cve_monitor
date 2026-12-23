@@ -1,0 +1,169 @@
+{
+  "saved_at": "2026-12-23T21:46:49+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-5974-6136",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-127068",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "psirt@us.ibm.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:N/I:H/A:L",
+          "severity": "high",
+          "base_score": 8.5
+        }
+      ]
+    },
+    "cvss_score": 8.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:N/I:H/A:L",
+    "cwe": "CWE-862",
+    "description": "IBM ContextForge MCP Gateway（开源项目 mcp-context-forge，Apache-2.0 许可）是用于联邦 MCP、A2A 与 REST/gRPC 服务的 AI 网关，提供双向 elicitation 能力，允许服务端通过客户端会话请求补充输入。\n受影响版本中，/rpc 接口在 mcpgateway/main.py 的 _handle_rpc_authenticated 处理 elicitation/create 方法时直接采用 params.session_id 或 params.sessionId 指定的会话，未调用 _assert_session_owner_or_admin 校验会话归属；未提供会话标识时从 session_registry.get_elicitation_capable_sessions 的全局结果中选取第一个支持 elicitation 的会话，并通过 session_registry.broadcast 向该会话发送请求、将返回的 ElicitResult 交回调用者，具备普通用户权限的远程认证攻击者可借此向其他用户会话排队投递 elicitation 消息并以其他会话的认证身份触发请求；同时 /servers/{server_id}/message 的 message_endpoint 按消息 id 调用 complete_elicitation 时未核对待处理请求的 downstream_session_id 是否等于当前 session_id，timeout 参数也未经类型与上限校验直接传入 create_elicitation，造成跨用户会话操纵与状态破坏风险。\n修复版本中通过新增 _resolve_elicitation_target 与 _bounded_elicitation_timeout：对显式指定的 session_id 或 sessionId 执行非管理员归属校验并将不存在或无权访问映射为 JSON-RPC 错误 -32002 与 -32003，对缺少有效邮箱身份的非管理员拒绝匹配会话，对未指定会话的请求仅从调用者本人拥有的 elicitation-capable 会话中选择；同时要求 timeout 为正有限数值并限制在 MCPGATEWAY_ELICITATION_TIMEOUT 以内；message_endpoint 仅在待处理请求的 downstream_session_id 等于上报 session_id 时完成 elicitation，切断跨用户投递 elicitation 请求并冒用他人会话响应的利用链路。",
+    "effects": [
+      {
+        "comp_name": "mcp-contextforge-gateway",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.9.0,1.1.2)",
+            "min_fixed_version": "1.1.2",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "授权检查缺失",
+    "kind_en": "缺少授权",
+    "last_modified_time": "2026-12-16",
+    "level": "High",
+    "mps_id": "MPS-5974-6136",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.ibm.com/support/pages/node/7300250",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/IBM/mcp-context-forge/commit/21177033212b657769fea14590d8887fa6521640",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "IBM ContextForge MCP Gateway 跨用户会话操纵漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-127068",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "psirt@us.ibm.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:N/I:H/A:L",
+          "severity": "high",
+          "base_score": 8.5
+        }
+      ]
+    },
+    "cvss_score": 8.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:N/I:H/A:L",
+    "cwe": "CWE-862",
+    "description": "IBM ContextForge MCP Gateway（开源项目 mcp-context-forge，Apache-2.0 许可）是用于联邦 MCP、A2A 与 REST/gRPC 服务的 AI 网关，提供双向 elicitation 能力，允许服务端通过客户端会话请求补充输入。\n受影响版本中，/rpc 接口在 mcpgateway/main.py 的 _handle_rpc_authenticated 处理 elicitation/create 方法时直接采用 params.session_id 或 params.sessionId 指定的会话，未调用 _assert_session_owner_or_admin 校验会话归属；未提供会话标识时从 session_registry.get_elicitation_capable_sessions 的全局结果中选取第一个支持 elicitation 的会话，并通过 session_registry.broadcast 向该会话发送请求、将返回的 ElicitResult 交回调用者，具备普通用户权限的远程认证攻击者可借此向其他用户会话排队投递 elicitation 消息并以其他会话的认证身份触发请求；同时 /servers/{server_id}/message 的 message_endpoint 按消息 id 调用 complete_elicitation 时未核对待处理请求的 downstream_session_id 是否等于当前 session_id，timeout 参数也未经类型与上限校验直接传入 create_elicitation，造成跨用户会话操纵与状态破坏风险。\n修复版本中通过新增 _resolve_elicitation_target 与 _bounded_elicitation_timeout：对显式指定的 session_id 或 sessionId 执行非管理员归属校验并将不存在或无权访问映射为 JSON-RPC 错误 -32002 与 -32003，对缺少有效邮箱身份的非管理员拒绝匹配会话，对未指定会话的请求仅从调用者本人拥有的 elicitation-capable 会话中选择；同时要求 timeout 为正有限数值并限制在 MCPGATEWAY_ELICITATION_TIMEOUT 以内；message_endpoint 仅在待处理请求的 downstream_session_id 等于上报 session_id 时完成 elicitation，切断跨用户投递 elicitation 请求并冒用他人会话响应的利用链路。",
+    "effects": [
+      {
+        "comp_name": "mcp-contextforge-gateway",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.9.0,1.1.2)",
+            "min_fixed_version": "1.1.2",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "授权检查缺失",
+    "kind_en": "Missing Authorization",
+    "last_modified_time": "2026-12-16",
+    "level": "High",
+    "mps_id": "MPS-5974-6136",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.ibm.com/support/pages/node/7300250",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/IBM/mcp-context-forge/commit/21177033212b657769fea14590d8887fa6521640",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "IBM ContextForge MCP Gateway 跨用户会话操纵漏洞"
+  },
+  "first_saved_at": "2026-12-23T21:46:49+00:00"
+}

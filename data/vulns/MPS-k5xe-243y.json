@@ -1,0 +1,189 @@
+{
+  "saved_at": "2026-12-23T21:46:48+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-k5xe-243y",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155832",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-915",
+    "description": "NocoBase 是开源的低代码与无代码应用开发平台，@nocobase/plugin-block-template 是平台内置的区块模板插件，用于创建、复用和管理页面区块模板及布局。\n受影响版本中，插件在 packages/plugins/@nocobase/plugin-block-template/src/server/plugin.ts 的 beforeLoad() 方法里调用 this.app.acl.allow('blockTemplates', '*', 'loggedIn')，把 blockTemplates 资源的全部动作授予任意已登录用户；src/server/actions/link.ts 的 link() 方法又把 ctx.action.params.values 未经字段过滤直接传给 ctx.db.getRepository('blockTemplateLinks').create({ values })。NocoBase 的 Repository.create() 会递归处理嵌套关联值，blockTemplateLinks 通过 belongsTo 关联 templateBlock 和 block 两个 uiSchemas 记录，uiSchemas 通过 belongsToMany 关联 roles，roles 再通过 belongsToMany 关联 users 并通过 hasMany 关联 resources。攻击者通过默认开放的注册功能自助获得默认 member 角色账号后，向 blockTemplates:link 提交带有嵌套 templateBlock 或 block 对象的 values，即可沿 uiSchemas、roles、users 关联创建对 rolesUsers 具有权限的角色并把自身账号关联到内置 admin 角色，获得管理员权限并控制整个 NocoBase 实例。\n修复版本中通过将 blockTemplates 的通配 loggedIn 授权替换为基于 pm.ui-templates.inherited-v1 和 ui.uiSchemas 权限片段的动作级校验，并在 beforeLoad() 中新增 ACL 中间件，对 blockTemplates 与 blockTemplateLinks 资源的非 root 调用逐一核对所需权限片段，缺少权限片段时返回 403；默认 member 角色不具备 ui.uiSchemas 权限片段，无法再调用 blockTemplates:link 或直接写入 blockTemplateLinks 关联表，从而阻断通过 uiSchemas 嵌套写入 roles 与 users 的提权路径。升级 @nocobase/plugin-block-template 至 2.2.59 或更高版本，并同步升级 NocoBase 至对应版本。",
+    "effects": [
+      {
+        "comp_name": "@nocobase/plugin-block-template",
+        "ecosystem": "npm",
+        "versions": [
+          {
+            "affected_version": "[1.7.0,2.2.59)",
+            "min_fixed_version": "2.2.59",
+            "repository": "npm",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "动态确定对象属性修改的控制不恰当",
+    "kind_en": "动态确定的对象属性的受控修改不当",
+    "last_modified_time": "2026-12-24",
+    "level": "Critical",
+    "mps_id": "MPS-k5xe-243y",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-k5xe-243y",
+        "name": "https://www.oscs1024.com/hd/MPS-k5xe-243y"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155832",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155832"
+      },
+      {
+        "url": "https://github.com/nocobase/nocobase/pull/11993",
+        "name": "GitHub PR #11993"
+      },
+      {
+        "url": "https://github.com/nocobase/nocobase/commit/16abf07ae18ec581be15ce7b58a66de313ebccc4",
+        "name": "Patch Commit"
+      },
+      {
+        "url": "https://github.com/nocobase/nocobase/releases/tag/v2.2.59",
+        "name": "Release v2.2.59"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/nocobase-plugin-block-template-prior-to-2.2.59-privilege-escalation-via-blocktemplates-link",
+        "name": "VulnCheck Advisory: NocoBase plugin-block-template prior to 2.2.59 Privilege Escalation via blockTemplates:link"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "npm",
+      "开源"
+    ],
+    "title": "NocoBase blockTemplates:link 鉴权缺失提权漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155832",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-915",
+    "description": "NocoBase 是开源的低代码与无代码应用开发平台，@nocobase/plugin-block-template 是平台内置的区块模板插件，用于创建、复用和管理页面区块模板及布局。\n受影响版本中，插件在 packages/plugins/@nocobase/plugin-block-template/src/server/plugin.ts 的 beforeLoad() 方法里调用 this.app.acl.allow('blockTemplates', '*', 'loggedIn')，把 blockTemplates 资源的全部动作授予任意已登录用户；src/server/actions/link.ts 的 link() 方法又把 ctx.action.params.values 未经字段过滤直接传给 ctx.db.getRepository('blockTemplateLinks').create({ values })。NocoBase 的 Repository.create() 会递归处理嵌套关联值，blockTemplateLinks 通过 belongsTo 关联 templateBlock 和 block 两个 uiSchemas 记录，uiSchemas 通过 belongsToMany 关联 roles，roles 再通过 belongsToMany 关联 users 并通过 hasMany 关联 resources。攻击者通过默认开放的注册功能自助获得默认 member 角色账号后，向 blockTemplates:link 提交带有嵌套 templateBlock 或 block 对象的 values，即可沿 uiSchemas、roles、users 关联创建对 rolesUsers 具有权限的角色并把自身账号关联到内置 admin 角色，获得管理员权限并控制整个 NocoBase 实例。\n修复版本中通过将 blockTemplates 的通配 loggedIn 授权替换为基于 pm.ui-templates.inherited-v1 和 ui.uiSchemas 权限片段的动作级校验，并在 beforeLoad() 中新增 ACL 中间件，对 blockTemplates 与 blockTemplateLinks 资源的非 root 调用逐一核对所需权限片段，缺少权限片段时返回 403；默认 member 角色不具备 ui.uiSchemas 权限片段，无法再调用 blockTemplates:link 或直接写入 blockTemplateLinks 关联表，从而阻断通过 uiSchemas 嵌套写入 roles 与 users 的提权路径。升级 @nocobase/plugin-block-template 至 2.2.59 或更高版本，并同步升级 NocoBase 至对应版本。",
+    "effects": [
+      {
+        "comp_name": "@nocobase/plugin-block-template",
+        "ecosystem": "npm",
+        "versions": [
+          {
+            "affected_version": "[1.7.0,2.2.59)",
+            "min_fixed_version": "2.2.59",
+            "repository": "npm",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "动态确定对象属性修改的控制不恰当",
+    "kind_en": "Improperly Controlled Modification of Dynamically-Determined Object Attributes",
+    "last_modified_time": "2026-12-24",
+    "level": "Critical",
+    "mps_id": "MPS-k5xe-243y",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-k5xe-243y",
+        "name": "https://www.oscs1024.com/hd/MPS-k5xe-243y"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155832",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155832"
+      },
+      {
+        "url": "https://github.com/nocobase/nocobase/pull/11993",
+        "name": "GitHub PR #11993"
+      },
+      {
+        "url": "https://github.com/nocobase/nocobase/commit/16abf07ae18ec581be15ce7b58a66de313ebccc4",
+        "name": "Patch Commit"
+      },
+      {
+        "url": "https://github.com/nocobase/nocobase/releases/tag/v2.2.59",
+        "name": "Release v2.2.59"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/nocobase-plugin-block-template-prior-to-2.2.59-privilege-escalation-via-blocktemplates-link",
+        "name": "VulnCheck Advisory: NocoBase plugin-block-template prior to 2.2.59 Privilege Escalation via blockTemplates:link"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "npm",
+      "开源"
+    ],
+    "title": "NocoBase blockTemplates:link 鉴权缺失提权漏洞"
+  },
+  "first_saved_at": "2026-12-23T21:46:48+00:00"
+}

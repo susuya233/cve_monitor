@@ -1,0 +1,181 @@
+{
+  "saved_at": "2026-12-23T21:46:45+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-ex38-gvy0",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155833",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-829",
+    "description": "NocoBase 是开源低代码应用平台，@nocobase/plugin-collection-fdw 插件用于连接外部关系型数据库并同步外部数据表。\n受影响版本中，@nocobase/plugin-collection-fdw 在 PluginCollectionFDWServer.beforeLoad() 中注册 databaseServers:testConnection 动作，并将 ctx.action.params.values 未经字段过滤直接展开到 new Database({ dialect: app.db.options.dialect, ...values }) 的参数中。拥有包含 pm.data-source-manager.collection-fdw 权限片段角色的已认证远程攻击者可先通过 attachments:create 上传包含 JavaScript 代码的文件，并在调用 databaseServers:testConnection 时把 dialectModulePath 指向该文件在服务端的存储路径；Database 构造函数把该值原样传给 Sequelize，Sequelize 在初始化数据库驱动时调用 require(dialectModulePath)，以 NocoBase 服务进程权限执行攻击者代码。该利用需要目标应用已启用非默认的 collection-fdw 插件，且上传文件需位于服务端本地文件系统并可被 require() 读取。\n修复版本中通过，应停用并移除 @nocobase/plugin-collection-fdw 插件，迁移到 Sync from database 数据源；同时仅向可信管理员授予 pm.data-source-manager.collection-fdw 权限片段，限制 attachments:create 上传权限并检查 storage/uploads 下是否存在异常 JavaScript 文件。由于上游已弃用该插件且暂无修复补丁，以上措施只能降低暴露面，已启用插件的实例仍需通过移除插件消除风险。",
+    "effects": [
+      {
+        "comp_name": "@nocobase/plugin-collection-fdw",
+        "ecosystem": "npm",
+        "versions": [
+          {
+            "affected_version": "[2.0.3,2.2.64]",
+            "min_fixed_version": "",
+            "repository": "npm",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "从非可信控制范围包含功能例程",
+    "kind_en": "包含来自不可信控制领域的功能",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-ex38-gvy0",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ex38-gvy0",
+        "name": "https://www.oscs1024.com/hd/MPS-ex38-gvy0"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155833",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155833"
+      },
+      {
+        "url": "https://github.com/nocobase/nocobase/pull/11974",
+        "name": "GitHub PR #11974 (plugin deprecation)"
+      },
+      {
+        "url": "https://www.nocobase.com/blog/2.2.0/",
+        "name": "NocoBase 2.2 Release Notes"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/nocobase-plugin-collection-fdw-code-execution-via-sequelize-dialectmodulepath-in-databaseservers-testconnection",
+        "name": "VulnCheck Advisory: NocoBase plugin-collection-fdw Code Execution via Sequelize dialectModulePath in databaseServers:testConnection"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "npm",
+      "开源"
+    ],
+    "title": "NocoBase FDW 插件模块路径加载远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-155833",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-829",
+    "description": "NocoBase 是开源低代码应用平台，@nocobase/plugin-collection-fdw 插件用于连接外部关系型数据库并同步外部数据表。\n受影响版本中，@nocobase/plugin-collection-fdw 在 PluginCollectionFDWServer.beforeLoad() 中注册 databaseServers:testConnection 动作，并将 ctx.action.params.values 未经字段过滤直接展开到 new Database({ dialect: app.db.options.dialect, ...values }) 的参数中。拥有包含 pm.data-source-manager.collection-fdw 权限片段角色的已认证远程攻击者可先通过 attachments:create 上传包含 JavaScript 代码的文件，并在调用 databaseServers:testConnection 时把 dialectModulePath 指向该文件在服务端的存储路径；Database 构造函数把该值原样传给 Sequelize，Sequelize 在初始化数据库驱动时调用 require(dialectModulePath)，以 NocoBase 服务进程权限执行攻击者代码。该利用需要目标应用已启用非默认的 collection-fdw 插件，且上传文件需位于服务端本地文件系统并可被 require() 读取。\n修复版本中通过，应停用并移除 @nocobase/plugin-collection-fdw 插件，迁移到 Sync from database 数据源；同时仅向可信管理员授予 pm.data-source-manager.collection-fdw 权限片段，限制 attachments:create 上传权限并检查 storage/uploads 下是否存在异常 JavaScript 文件。由于上游已弃用该插件且暂无修复补丁，以上措施只能降低暴露面，已启用插件的实例仍需通过移除插件消除风险。",
+    "effects": [
+      {
+        "comp_name": "@nocobase/plugin-collection-fdw",
+        "ecosystem": "npm",
+        "versions": [
+          {
+            "affected_version": "[2.0.3,2.2.64]",
+            "min_fixed_version": "",
+            "repository": "npm",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "从非可信控制范围包含功能例程",
+    "kind_en": "Inclusion of Functionality from Untrusted Control Sphere",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-ex38-gvy0",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ex38-gvy0",
+        "name": "https://www.oscs1024.com/hd/MPS-ex38-gvy0"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155833",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-155833"
+      },
+      {
+        "url": "https://github.com/nocobase/nocobase/pull/11974",
+        "name": "GitHub PR #11974 (plugin deprecation)"
+      },
+      {
+        "url": "https://www.nocobase.com/blog/2.2.0/",
+        "name": "NocoBase 2.2 Release Notes"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/nocobase-plugin-collection-fdw-code-execution-via-sequelize-dialectmodulepath-in-databaseservers-testconnection",
+        "name": "VulnCheck Advisory: NocoBase plugin-collection-fdw Code Execution via Sequelize dialectModulePath in databaseServers:testConnection"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "npm",
+      "开源"
+    ],
+    "title": "NocoBase FDW 插件模块路径加载远程代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-23T21:46:45+00:00"
+}

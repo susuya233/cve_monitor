@@ -1,0 +1,183 @@
+{
+  "saved_at": "2026-12-23T21:46:43+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-s8y3-7vhn",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-158227",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "cve-coordination@google.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ]
+    },
+    "cvss_score": 7.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-436",
+    "description": "Agent Mesh 是 Google 开源的智能体基础设施组件（GitHub 仓库 google/agentmesh，Go 语言实现，Apache-2.0 许可），充当智能体与后端 MCP（Model Context Protocol）工具服务之间的网关，负责路由与鉴权，并通过任务衰减 Biscuit 凭证（TAR）把每个任务可用的工具收敛到 allowed_tools 白名单内。\n受影响版本中，策略执行点在 api/mcp.go 的 InspectJSONRPCMCPBody() 用 Go encoding/json 把 JSON-RPC 请求体解析出 method 与 params，InspectMCPHTTPRequestBody() 读出请求体后把原始字节不经重序列化恢复回请求并转发给后端 MCP 服务；encoding/json 匹配对象键时大小写不敏感且重复键取最后一个，而非 Go 实现的后端（Python、TypeScript 等主流 MCP 服务）按大小写敏感解析同一字节流，两侧对请求的理解出现分歧。持有受 allowed_tools 限制的任务衰减 Biscuit 凭证的远程认证调用者，在请求体中附加重复或大小写变体的 METHOD、PARAMS 或 NAME 键（例如 {\"method\":\"tools/call\",\"params\":{\"name\":\"delete_repository\"},\"METHOD\":\"ping\"}），使策略执行点把请求判定为无需工具校验的会话握手或白名单内的工具而放行，后端解析出被禁用的工具并执行；libp2p 流路径的 authorizeMCPRequest()（internal/node/mcp_service.go）以同样大小写不敏感的 json.Unmarshal 读取工具名，存在一致缺陷。该路径不要求网关错误配置，可越权执行后端 MCP 服务暴露的任意工具（含破坏性操作）。\n修复版本中通过 v0.3.0（提交 c84d3f2face10e3a80e52472b4ab0faa3f518b8a）修复：InspectJSONRPCMCPBody() 改用新增的 uniqueJSONMembers() 逐成员严格解析，拒绝非单一 JSON 对象、重复成员以及与 method、params、name 仅大小写不同（含 Unicode 折叠变体）的键，工具名读取统一收敛到 MCPToolCallName()，tools/call 未命中唯一非空工具名时返回 JSON-RPC -32602，流式任务校验复用同一读取器；配套提交 e1ae661cea5d8a1726f269531f3ebbcdfe7f32d5 在任务规则场景下仅放行 notifications/ 前缀的无 id 消息，提交 845ac59668de224b81055b52b1ae3dd24987e01e 让 stdio 桥 writeBackend() 在写后端 stdin 前以 json.Compact 压缩为单行，封堵通知体内嵌换行拆分出隐藏请求的旁路。",
+    "effects": [
+      {
+        "comp_name": "github.com/google/agentmesh",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[v0.1.0-rc.9,v0.3.0)",
+            "min_fixed_version": "v0.3.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "解释冲突",
+    "kind_en": "Interpretation Conflict",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-s8y3-7vhn",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-s8y3-7vhn",
+        "name": "https://www.oscs1024.com/hd/MPS-s8y3-7vhn"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158227",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-158227"
+      },
+      {
+        "url": "https://github.com/google/agentmesh/security/advisories/GHSA-g9hr-vm84-pjjr",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/agentmesh/commit/c84d3f2face10e3a80e52472b4ab0faa3f518b8a",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/agentmesh/commit/845ac59668de224b81055b52b1ae3dd24987e01e",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/agentmesh/commit/e1ae661cea5d8a1726f269531f3ebbcdfe7f32d5",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/agentmesh/releases/tag/v0.3.0",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "go",
+      "开源"
+    ],
+    "title": "Agent Mesh MCP JSON 解释冲突工具授权绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-158227",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "cve-coordination@google.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ]
+    },
+    "cvss_score": 7.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-436",
+    "description": "Agent Mesh 是 Google 开源的智能体基础设施组件（GitHub 仓库 google/agentmesh，Go 语言实现，Apache-2.0 许可），充当智能体与后端 MCP（Model Context Protocol）工具服务之间的网关，负责路由与鉴权，并通过任务衰减 Biscuit 凭证（TAR）把每个任务可用的工具收敛到 allowed_tools 白名单内。\n受影响版本中，策略执行点在 api/mcp.go 的 InspectJSONRPCMCPBody() 用 Go encoding/json 把 JSON-RPC 请求体解析出 method 与 params，InspectMCPHTTPRequestBody() 读出请求体后把原始字节不经重序列化恢复回请求并转发给后端 MCP 服务；encoding/json 匹配对象键时大小写不敏感且重复键取最后一个，而非 Go 实现的后端（Python、TypeScript 等主流 MCP 服务）按大小写敏感解析同一字节流，两侧对请求的理解出现分歧。持有受 allowed_tools 限制的任务衰减 Biscuit 凭证的远程认证调用者，在请求体中附加重复或大小写变体的 METHOD、PARAMS 或 NAME 键（例如 {\"method\":\"tools/call\",\"params\":{\"name\":\"delete_repository\"},\"METHOD\":\"ping\"}），使策略执行点把请求判定为无需工具校验的会话握手或白名单内的工具而放行，后端解析出被禁用的工具并执行；libp2p 流路径的 authorizeMCPRequest()（internal/node/mcp_service.go）以同样大小写不敏感的 json.Unmarshal 读取工具名，存在一致缺陷。该路径不要求网关错误配置，可越权执行后端 MCP 服务暴露的任意工具（含破坏性操作）。\n修复版本中通过 v0.3.0（提交 c84d3f2face10e3a80e52472b4ab0faa3f518b8a）修复：InspectJSONRPCMCPBody() 改用新增的 uniqueJSONMembers() 逐成员严格解析，拒绝非单一 JSON 对象、重复成员以及与 method、params、name 仅大小写不同（含 Unicode 折叠变体）的键，工具名读取统一收敛到 MCPToolCallName()，tools/call 未命中唯一非空工具名时返回 JSON-RPC -32602，流式任务校验复用同一读取器；配套提交 e1ae661cea5d8a1726f269531f3ebbcdfe7f32d5 在任务规则场景下仅放行 notifications/ 前缀的无 id 消息，提交 845ac59668de224b81055b52b1ae3dd24987e01e 让 stdio 桥 writeBackend() 在写后端 stdin 前以 json.Compact 压缩为单行，封堵通知体内嵌换行拆分出隐藏请求的旁路。",
+    "effects": [
+      {
+        "comp_name": "github.com/google/agentmesh",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[v0.1.0-rc.9,v0.3.0)",
+            "min_fixed_version": "v0.3.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "解释冲突",
+    "kind_en": "Interpretation Conflict",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-s8y3-7vhn",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-s8y3-7vhn",
+        "name": "https://www.oscs1024.com/hd/MPS-s8y3-7vhn"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158227",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-158227"
+      },
+      {
+        "url": "https://github.com/google/agentmesh/security/advisories/GHSA-g9hr-vm84-pjjr",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/agentmesh/commit/c84d3f2face10e3a80e52472b4ab0faa3f518b8a",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/agentmesh/commit/845ac59668de224b81055b52b1ae3dd24987e01e",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/agentmesh/commit/e1ae661cea5d8a1726f269531f3ebbcdfe7f32d5",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/agentmesh/releases/tag/v0.3.0",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "go",
+      "开源"
+    ],
+    "title": "Agent Mesh MCP JSON 解释冲突工具授权绕过漏洞"
+  },
+  "first_saved_at": "2026-12-23T21:46:43+00:00"
+}

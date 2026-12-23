@@ -1,0 +1,193 @@
+{
+  "saved_at": "2026-12-23T21:46:46+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-x035-wuc7",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序在进行身份验证时使用了不恰当的机制或实施不安全的验证方法。这可能包括使用未限制登录次数、使用不安全的会话管理、缺乏多因素身份验证等。攻击者可以利用这些弱点来绕过身份验证，冒充合法用户，获取未授权的访问权限。",
+        "title": "什么是身份验证不当"
+      },
+      {
+        "content": "- 密码破解：攻击者尝试使用暴力破解或字典攻击等方法，通过尝试各种密码组合来猜测合法用户的密码。如果应用程序没有限制登录次数并使用弱密码或密码哈希算法，攻击者可以成功地破解密码并获取访问权限。\r\n- 会话劫持：攻击者通过获取合法用户的会话标识符（如Cookie）来劫持其会话。这可以通过窃取会话标识符、使用会话固定攻击或通过 XSS 等方式实现。一旦攻击者获得有效的会话，他们可以冒充合法用户执行未经授权的操作。\r\n- CSRF攻击：攻击者通过欺骗受害者利用其身份在已登录的应用程序中执行恶意操作。这种攻击利用了应用程序在处理来自受信任网站的请求时未进行适当验证的漏洞。",
+        "title": "身份验证不当常见的攻击方式"
+      },
+      {
+        "content": "- 使用强密码策略：应用程序应该要求用户使用强密码，并通过密码复杂性要求、密码长度限制等措施来确保密码的强度。\r\n- 密码哈希和盐值：应用程序应该使用适当的密码哈希算法，并为每个用户生成唯一的盐值。这样可以防止攻击者通过哈希碰撞或彩虹表攻击破解密码。\r\n- 多因素身份验证：应用程序可以引入多因素身份验证，结合密码与其他因素（如指纹、短信验证码、硬件令牌等）来提高安全性。\r\n- 安全的会话管理：使用安全的会话管理机制，如随机生成会话标识符、在会话过期时强制重新验证等，以防止会话劫持攻击。\r\n- 输入验证与过滤：在进行身份验证之前，应该对用户输入进行适当的验证和过滤，以防止 XSS 和其他攻击。\r\n- 定期安全审计：进行定期的安全审计和漏洞扫描，及时修复发现的安全问题。",
+        "title": "如何预防身份验证不当"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-158188",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "cve-coordination@google.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ]
+    },
+    "cvss_score": 7.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-287",
+    "description": "MCP Toolbox for Databases（github.com/googleapis/mcp-toolbox）是 Google 开源的数据库 MCP（Model Context Protocol）服务端，使用 Go 编写，将 PostgreSQL、MySQL、Spanner 等数据库操作封装为大模型 Agent 可调用的工具，并通过 authService 机制保护工具执行，GitHub 星标约 1.7 万。\n受影响版本中，部署以 generic 类型 authService 做工具级鉴权（配置 mcpEnabled 为 false）且工具启用 authRequired 时，/api 的 toolInvokeHandler 与 /mcp 各协议版本的 toolsCallHandler 会调用 internal/auth/generic 包的 AuthService.GetClaimsFromHeader 校验请求头中 <authService名称>_token 字段携带的 JWT。该方法用配置 JWKS 的公钥验证签名，并校验 aud 受众声明与配置的 Audience 一致，但整个函数未读取、未比对 iss 签发者声明；同一认证服务在 mcpEnabled 为 true 的 MCP 路径 validateJwtToken 中会校验 iss。在配置的 JWKS 信任跨多个 issuer 或租户共享签名密钥的部署里，具备普通用户权限的远程攻击者持有一条由其他 issuer 签发、aud 相同且未过期的有效 JWT，可通过签名与受众校验，GetClaimsFromHeader 返回其 claims，处理器将对应 authService 记为已验证并经 tool.Authorized 放行，未授权执行受 authRequired 保护的 /api/tool/{toolName}/invoke 与 /mcp tools/call 工具。\n修复版本中通过在 AuthService.GetClaimsFromHeader 中新增 iss 签发者校验消除该缺陷：claims.GetIssuer() 解析失败、iss 缺失或 iss 与配置 OIDC discovery issuer 不一致时均拒绝该令牌，与 validateJwtToken 的既有校验保持一致；同一修复补充缺失、错误与非字符串 issuer 的单元测试，并在 tests/http/http_integration_test.go 与 tests/http/http_mcp_test.go 的有效令牌中加入 iss 声明。修复版本为 v1.15.0（PR #4296）。",
+    "effects": [
+      {
+        "comp_name": "github.com/googleapis/mcp-toolbox",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[0.31.0,1.15.0)",
+            "min_fixed_version": "1.15.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "身份验证不当",
+    "kind_en": "认证不当",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-x035-wuc7",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-x035-wuc7",
+        "name": "https://www.oscs1024.com/hd/MPS-x035-wuc7"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158188",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-158188"
+      },
+      {
+        "url": "https://github.com/googleapis/mcp-toolbox/releases/tag/v1.15.0",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/googleapis/mcp-toolbox/pull/4296",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/googleapis/mcp-toolbox/commit/e0d655a223cb6d3334ccf00012ef66675634b552",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "go",
+      "开源"
+    ],
+    "title": "MCP Toolbox Generic Issuer 校验缺失认证绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序在进行身份验证时使用了不恰当的机制或实施不安全的验证方法。这可能包括使用未限制登录次数、使用不安全的会话管理、缺乏多因素身份验证等。攻击者可以利用这些弱点来绕过身份验证，冒充合法用户，获取未授权的访问权限。",
+        "title": "什么是身份验证不当"
+      },
+      {
+        "content": "- 密码破解：攻击者尝试使用暴力破解或字典攻击等方法，通过尝试各种密码组合来猜测合法用户的密码。如果应用程序没有限制登录次数并使用弱密码或密码哈希算法，攻击者可以成功地破解密码并获取访问权限。\r\n- 会话劫持：攻击者通过获取合法用户的会话标识符（如Cookie）来劫持其会话。这可以通过窃取会话标识符、使用会话固定攻击或通过 XSS 等方式实现。一旦攻击者获得有效的会话，他们可以冒充合法用户执行未经授权的操作。\r\n- CSRF攻击：攻击者通过欺骗受害者利用其身份在已登录的应用程序中执行恶意操作。这种攻击利用了应用程序在处理来自受信任网站的请求时未进行适当验证的漏洞。",
+        "title": "身份验证不当常见的攻击方式"
+      },
+      {
+        "content": "- 使用强密码策略：应用程序应该要求用户使用强密码，并通过密码复杂性要求、密码长度限制等措施来确保密码的强度。\r\n- 密码哈希和盐值：应用程序应该使用适当的密码哈希算法，并为每个用户生成唯一的盐值。这样可以防止攻击者通过哈希碰撞或彩虹表攻击破解密码。\r\n- 多因素身份验证：应用程序可以引入多因素身份验证，结合密码与其他因素（如指纹、短信验证码、硬件令牌等）来提高安全性。\r\n- 安全的会话管理：使用安全的会话管理机制，如随机生成会话标识符、在会话过期时强制重新验证等，以防止会话劫持攻击。\r\n- 输入验证与过滤：在进行身份验证之前，应该对用户输入进行适当的验证和过滤，以防止 XSS 和其他攻击。\r\n- 定期安全审计：进行定期的安全审计和漏洞扫描，及时修复发现的安全问题。",
+        "title": "如何预防身份验证不当"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-158188",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "cve-coordination@google.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ]
+    },
+    "cvss_score": 7.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-287",
+    "description": "MCP Toolbox for Databases（github.com/googleapis/mcp-toolbox）是 Google 开源的数据库 MCP（Model Context Protocol）服务端，使用 Go 编写，将 PostgreSQL、MySQL、Spanner 等数据库操作封装为大模型 Agent 可调用的工具，并通过 authService 机制保护工具执行，GitHub 星标约 1.7 万。\n受影响版本中，部署以 generic 类型 authService 做工具级鉴权（配置 mcpEnabled 为 false）且工具启用 authRequired 时，/api 的 toolInvokeHandler 与 /mcp 各协议版本的 toolsCallHandler 会调用 internal/auth/generic 包的 AuthService.GetClaimsFromHeader 校验请求头中 <authService名称>_token 字段携带的 JWT。该方法用配置 JWKS 的公钥验证签名，并校验 aud 受众声明与配置的 Audience 一致，但整个函数未读取、未比对 iss 签发者声明；同一认证服务在 mcpEnabled 为 true 的 MCP 路径 validateJwtToken 中会校验 iss。在配置的 JWKS 信任跨多个 issuer 或租户共享签名密钥的部署里，具备普通用户权限的远程攻击者持有一条由其他 issuer 签发、aud 相同且未过期的有效 JWT，可通过签名与受众校验，GetClaimsFromHeader 返回其 claims，处理器将对应 authService 记为已验证并经 tool.Authorized 放行，未授权执行受 authRequired 保护的 /api/tool/{toolName}/invoke 与 /mcp tools/call 工具。\n修复版本中通过在 AuthService.GetClaimsFromHeader 中新增 iss 签发者校验消除该缺陷：claims.GetIssuer() 解析失败、iss 缺失或 iss 与配置 OIDC discovery issuer 不一致时均拒绝该令牌，与 validateJwtToken 的既有校验保持一致；同一修复补充缺失、错误与非字符串 issuer 的单元测试，并在 tests/http/http_integration_test.go 与 tests/http/http_mcp_test.go 的有效令牌中加入 iss 声明。修复版本为 v1.15.0（PR #4296）。",
+    "effects": [
+      {
+        "comp_name": "github.com/googleapis/mcp-toolbox",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[0.31.0,1.15.0)",
+            "min_fixed_version": "1.15.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "身份验证不当",
+    "kind_en": "Improper Authentication",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-x035-wuc7",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-x035-wuc7",
+        "name": "https://www.oscs1024.com/hd/MPS-x035-wuc7"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158188",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-158188"
+      },
+      {
+        "url": "https://github.com/googleapis/mcp-toolbox/releases/tag/v1.15.0",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/googleapis/mcp-toolbox/pull/4296",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/googleapis/mcp-toolbox/commit/e0d655a223cb6d3334ccf00012ef66675634b552",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "go",
+      "开源"
+    ],
+    "title": "MCP Toolbox Generic Issuer 校验缺失认证绕过漏洞"
+  },
+  "first_saved_at": "2026-12-23T21:46:46+00:00"
+}

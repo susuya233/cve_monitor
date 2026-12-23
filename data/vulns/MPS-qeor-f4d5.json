@@ -1,0 +1,167 @@
+{
+  "saved_at": "2026-12-23T21:46:42+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-qeor-f4d5",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-158226",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "cve-coordination@google.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-807",
+    "description": "Agent Mesh（github.com/google/agentmesh）是 Google 开源的 AI Agent 基础设施组件，使用 Go 语言编写并以 Apache-2.0 许可证发布，通过 Envoy 网关把 AI Agent 接入 MCP（Model Context Protocol）等上游服务，并使用 Biscuit 令牌与任务授权规则（TaskAuthorizationRule，含 operation.allowed_tools 工具白名单）在每个任务边界执行细粒度工具授权。\n受影响版本中，节点内置的 Envoy ext_authz（HTTP 与 gRPC）与 ext_proc 三类策略执行点由 internal/envoy/server.go 的 GatewayServer 实现。HandleExtAuthzHTTP、Check 与 Process 在构造 CheckInput 时，若请求携带非空的 X-Mesh-Mcp-Tool 头，则跳过 InspectJSONRPCMCPBody 的 JSON-RPC 请求体解析，把攻击者可任意设置的头值当作本次 tools/call 调用的工具名，交给 internal/node/ext_authz.go 的 evaluateExtAuthz 与 api/tar.go 的 allowed_tools 白名单比对。该头设计上由可信代理注入，策略执行点不删除也不认证它，Envoy 默认把客户端头原样转发给 ext_authz 与 ext_proc。持有被 allowed_tools 收敛的 Biscuit 凭证的远程攻击者，把 X-Mesh-Mcp-Tool 设为白名单内的工具名，同时在 JSON-RPC 请求体中调用白名单外的工具，策略执行点按头值放行，后端 MCP 服务解析同一请求体并执行真实工具，跨任务工具边界实现权限提升，可调用后端暴露的任意工具，包括破坏性工具。同一逻辑还存在两条旁路：ext_proc 在头非空时不向 Envoy 请求缓冲请求体，且识别 MCP 服务路由时对 /mesh/MCP 路径按字母大小写精确匹配，大写路径不会被当作 MCP 服务处理；ext_authz 对无请求体的 POST 视为 MCP 流初始化握手放行，网关的 ext_authz 过滤器未配置 with_request_body 时 allowed_tools 检查完全不生效。\n修复版本中通过 v0.3.0 修复提交 b991396 消除缺陷：删除 X-Mesh-Mcp-Tool 头信任逻辑与对应常量，CheckInput 新增 MCPTool 字段并仅由新增的 mcpCallOfBody 从 JSON-RPC 请求体解析工具名；无请求体的 POST 不再视为握手，带 allowed_tools 规则的凭证请求被直接拒绝；ext_proc 对发往 MCP 服务的全部 POST 向 Envoy 请求缓冲请求体，MCP 路径匹配改为大小写不敏感；internal/node/ext_authz.go 同步改用解析出的 MCPTool 字段。升级后网关需为 Envoy ext_authz 过滤器配置 with_request_body 并为 ext_proc 过滤器设置 allow_mode_override: true，否则带 allowed_tools 凭证的 tools/call 请求会被拒绝。",
+    "effects": [
+      {
+        "comp_name": "github.com/google/agentmesh",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[v0.1.0-rc.9,v0.3.0)",
+            "min_fixed_version": "v0.3.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "在安全决策中依赖未经信任的输入",
+    "kind_en": "安全决策中对不可信输入的依赖",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-qeor-f4d5",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-qeor-f4d5",
+        "name": "https://www.oscs1024.com/hd/MPS-qeor-f4d5"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158226",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-158226"
+      },
+      {
+        "url": "https://github.com/google/agentmesh/security/advisories/GHSA-qp8f-gxq7-x6h9",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/agentmesh/commit/b99139647852d013fe91a7b83653978264fb15d8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/agentmesh/releases/tag/v0.3.0",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "go",
+      "开源"
+    ],
+    "title": "Agent Mesh Envoy MCP 工具头伪造授权绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-158226",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "cve-coordination@google.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-807",
+    "description": "Agent Mesh（github.com/google/agentmesh）是 Google 开源的 AI Agent 基础设施组件，使用 Go 语言编写并以 Apache-2.0 许可证发布，通过 Envoy 网关把 AI Agent 接入 MCP（Model Context Protocol）等上游服务，并使用 Biscuit 令牌与任务授权规则（TaskAuthorizationRule，含 operation.allowed_tools 工具白名单）在每个任务边界执行细粒度工具授权。\n受影响版本中，节点内置的 Envoy ext_authz（HTTP 与 gRPC）与 ext_proc 三类策略执行点由 internal/envoy/server.go 的 GatewayServer 实现。HandleExtAuthzHTTP、Check 与 Process 在构造 CheckInput 时，若请求携带非空的 X-Mesh-Mcp-Tool 头，则跳过 InspectJSONRPCMCPBody 的 JSON-RPC 请求体解析，把攻击者可任意设置的头值当作本次 tools/call 调用的工具名，交给 internal/node/ext_authz.go 的 evaluateExtAuthz 与 api/tar.go 的 allowed_tools 白名单比对。该头设计上由可信代理注入，策略执行点不删除也不认证它，Envoy 默认把客户端头原样转发给 ext_authz 与 ext_proc。持有被 allowed_tools 收敛的 Biscuit 凭证的远程攻击者，把 X-Mesh-Mcp-Tool 设为白名单内的工具名，同时在 JSON-RPC 请求体中调用白名单外的工具，策略执行点按头值放行，后端 MCP 服务解析同一请求体并执行真实工具，跨任务工具边界实现权限提升，可调用后端暴露的任意工具，包括破坏性工具。同一逻辑还存在两条旁路：ext_proc 在头非空时不向 Envoy 请求缓冲请求体，且识别 MCP 服务路由时对 /mesh/MCP 路径按字母大小写精确匹配，大写路径不会被当作 MCP 服务处理；ext_authz 对无请求体的 POST 视为 MCP 流初始化握手放行，网关的 ext_authz 过滤器未配置 with_request_body 时 allowed_tools 检查完全不生效。\n修复版本中通过 v0.3.0 修复提交 b991396 消除缺陷：删除 X-Mesh-Mcp-Tool 头信任逻辑与对应常量，CheckInput 新增 MCPTool 字段并仅由新增的 mcpCallOfBody 从 JSON-RPC 请求体解析工具名；无请求体的 POST 不再视为握手，带 allowed_tools 规则的凭证请求被直接拒绝；ext_proc 对发往 MCP 服务的全部 POST 向 Envoy 请求缓冲请求体，MCP 路径匹配改为大小写不敏感；internal/node/ext_authz.go 同步改用解析出的 MCPTool 字段。升级后网关需为 Envoy ext_authz 过滤器配置 with_request_body 并为 ext_proc 过滤器设置 allow_mode_override: true，否则带 allowed_tools 凭证的 tools/call 请求会被拒绝。",
+    "effects": [
+      {
+        "comp_name": "github.com/google/agentmesh",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[v0.1.0-rc.9,v0.3.0)",
+            "min_fixed_version": "v0.3.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "在安全决策中依赖未经信任的输入",
+    "kind_en": "Reliance on Untrusted Inputs in a Security Decision",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-qeor-f4d5",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-qeor-f4d5",
+        "name": "https://www.oscs1024.com/hd/MPS-qeor-f4d5"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158226",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-158226"
+      },
+      {
+        "url": "https://github.com/google/agentmesh/security/advisories/GHSA-qp8f-gxq7-x6h9",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/agentmesh/commit/b99139647852d013fe91a7b83653978264fb15d8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/google/agentmesh/releases/tag/v0.3.0",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "go",
+      "开源"
+    ],
+    "title": "Agent Mesh Envoy MCP 工具头伪造授权绕过漏洞"
+  },
+  "first_saved_at": "2026-12-23T21:46:42+00:00"
+}
