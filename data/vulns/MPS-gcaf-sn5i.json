@@ -1,0 +1,173 @@
+{
+  "saved_at": "2026-12-23T08:12:32+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-gcaf-sn5i",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-158501",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "secalert@redhat.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.4
+        }
+      ]
+    },
+    "cvss_score": 7.4,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H",
+    "cwe": "CWE-787",
+    "description": "snappy-java 是 xerial 维护的开源 Java 压缩库，通过 JNI 封装 Google Snappy 压缩算法与 BitShuffle 位重排算法，作为 Apache Kafka、Hadoop、Spark 等大数据组件的底层压缩依赖被广泛使用。\n受影响版本中，公开入口 org.xerial.snappy.BitShuffle 的 unshuffle(ByteBuffer shuffled, BitShuffleType type, ByteBuffer output) 方法先以 output.remaining() 校验输出空间，再调用 impl.unshuffleDirectBuffer() 时把输入缓冲区的 shuffled.position() 当作输出写入偏移传给本机库，随后又把处理结果长度写入 shuffled.limit 而非 output.limit。当应用按特定调用模式先从同一输入缓冲区读取头部、使输入 position 大于输出 position，且两个入参均为 direct ByteBuffer 时，本机函数 BitShuffleNative.unshuffleDirectBuffer 在输出缓冲区基址加输入 position 的偏移处写入解排数据，写入终点可越过输出缓冲区有效区域末端，最大越界量等于两个 position 之差。越界内容源自输入数据，会破坏 JVM 堆外本机内存并可导致 JVM 崩溃；未授权远程攻击者在应用将不可信数据送入该接口且满足上述位置条件时能够触发该越界写入。\n修复版本中通过 PR #795 对应的提交 f28daab03 将 JNI 调用的输出偏移改为 output.position()，并把输出缓冲区的 limit 设置为 output.position() + numProcessed，使结果从输出缓冲区当前位置开始写入并在其范围内结束，消除越界写入。官方已在 1.1.10.13 修复，建议升级到该版本；注意修复存在行为变化，方法改为设置输出缓冲区 limit，复用输出缓冲区前需调用 clear()。暂时无法升级的应用可按官方建议以 shuffled.slice() 与 output.slice() 作为入参，使两个缓冲区 position 归零，从而避免越界窗口。",
+    "effects": [],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "可选修复",
+    "kind": "越界写入",
+    "kind_en": "越界写入",
+    "last_modified_time": "2026-12-23",
+    "level": "High",
+    "mps_id": "MPS-gcaf-sn5i",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-23",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-gcaf-sn5i",
+        "name": "https://www.oscs1024.com/hd/MPS-gcaf-sn5i"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158501",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-158501"
+      },
+      {
+        "url": "https://access.redhat.com/security/cve/CVE-2026-158501",
+        "name": ""
+      },
+      {
+        "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2605496",
+        "name": "RHBZ#2605496"
+      },
+      {
+        "url": "https://github.com/xerial/snappy-java/pull/795",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/xerial/snappy-java/releases/tag/1.1.10.13",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/xerial/snappy-java/security/advisories/GHSA-pj67-9mg6-22fw",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [],
+    "title": "snappy-java BitShuffle 输出偏移错用越界写入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-158501",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "secalert@redhat.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.4
+        }
+      ]
+    },
+    "cvss_score": 7.4,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H",
+    "cwe": "CWE-787",
+    "description": "snappy-java 是 xerial 维护的开源 Java 压缩库，通过 JNI 封装 Google Snappy 压缩算法与 BitShuffle 位重排算法，作为 Apache Kafka、Hadoop、Spark 等大数据组件的底层压缩依赖被广泛使用。\n受影响版本中，公开入口 org.xerial.snappy.BitShuffle 的 unshuffle(ByteBuffer shuffled, BitShuffleType type, ByteBuffer output) 方法先以 output.remaining() 校验输出空间，再调用 impl.unshuffleDirectBuffer() 时把输入缓冲区的 shuffled.position() 当作输出写入偏移传给本机库，随后又把处理结果长度写入 shuffled.limit 而非 output.limit。当应用按特定调用模式先从同一输入缓冲区读取头部、使输入 position 大于输出 position，且两个入参均为 direct ByteBuffer 时，本机函数 BitShuffleNative.unshuffleDirectBuffer 在输出缓冲区基址加输入 position 的偏移处写入解排数据，写入终点可越过输出缓冲区有效区域末端，最大越界量等于两个 position 之差。越界内容源自输入数据，会破坏 JVM 堆外本机内存并可导致 JVM 崩溃；未授权远程攻击者在应用将不可信数据送入该接口且满足上述位置条件时能够触发该越界写入。\n修复版本中通过 PR #795 对应的提交 f28daab03 将 JNI 调用的输出偏移改为 output.position()，并把输出缓冲区的 limit 设置为 output.position() + numProcessed，使结果从输出缓冲区当前位置开始写入并在其范围内结束，消除越界写入。官方已在 1.1.10.13 修复，建议升级到该版本；注意修复存在行为变化，方法改为设置输出缓冲区 limit，复用输出缓冲区前需调用 clear()。暂时无法升级的应用可按官方建议以 shuffled.slice() 与 output.slice() 作为入参，使两个缓冲区 position 归零，从而避免越界窗口。",
+    "effects": [],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Optional",
+    "kind": "越界写入",
+    "kind_en": "Out-of-bounds Write",
+    "last_modified_time": "2026-12-23",
+    "level": "High",
+    "mps_id": "MPS-gcaf-sn5i",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-23",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-gcaf-sn5i",
+        "name": "https://www.oscs1024.com/hd/MPS-gcaf-sn5i"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158501",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-158501"
+      },
+      {
+        "url": "https://access.redhat.com/security/cve/CVE-2026-158501",
+        "name": ""
+      },
+      {
+        "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2605496",
+        "name": "RHBZ#2605496"
+      },
+      {
+        "url": "https://github.com/xerial/snappy-java/pull/795",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/xerial/snappy-java/releases/tag/1.1.10.13",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/xerial/snappy-java/security/advisories/GHSA-pj67-9mg6-22fw",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [],
+    "title": "snappy-java BitShuffle 输出偏移错用越界写入漏洞"
+  },
+  "first_saved_at": "2026-12-23T08:12:32+00:00"
+}

@@ -1,0 +1,251 @@
+{
+  "saved_at": "2026-12-23T08:12:30+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-j3yt-n7h6",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-82167",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security_alert@emc.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.4
+        }
+      ]
+    },
+    "cvss_score": 7.4,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H",
+    "cwe": "CWE-787",
+    "description": "Dell iDRAC Service Module（iSM）是戴尔 PowerEdge 服务器的带外管理辅助组件，用于在操作系统内与 iDRAC 交互，提供系统管理信息与服务，属于闭源商业软件。\n受影响版本中，Dell iDRAC Service Module 6.2.0.0 之前版本存在越界写入缺陷。官方公告指出，未认证的远程攻击者能够利用该缺陷，在满足高攻击复杂度条件时向目标写入越界数据，导致完整性或可用性受损，并可能进一步执行命令。该漏洞影响 Windows、Linux、ESXi 平台上的 iDRAC Service Module 以及 OS DUP 安装包；攻击者无需认证且无需用户交互，但攻击复杂度较高，利用成功依赖公告未公开的特定条件。\n修复版本中通过将 Dell iDRAC Service Module 升级至 6.2.0.0 或更高版本修复该越界写入缺陷，Dell 安全公告 DSA-2026-535 列出了 Windows、Linux、ESXi 与 OS DUP 安装包的修复版本；公开资料未披露具体修复代码，建议受影响的 PowerEdge 服务器运维方尽快完成升级。",
+    "effects": [
+      {
+        "comp_name": "dell idrac service module for esxi",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0,6.2.0.0)",
+            "min_fixed_version": "6.2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "dell idrac service module for linux",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0,6.2.0.0)",
+            "min_fixed_version": "6.2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "dell idrac service module for windows",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0,6.2.0.0)",
+            "min_fixed_version": "6.2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "dell idrac service module installer for os dup",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0,6.2.0.0)",
+            "min_fixed_version": "6.2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "越界写入",
+    "kind_en": "越界写入",
+    "last_modified_time": "2026-12-23",
+    "level": "High",
+    "mps_id": "MPS-j3yt-n7h6",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-23",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-j3yt-n7h6",
+        "name": "https://www.oscs1024.com/hd/MPS-j3yt-n7h6"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-82167",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-82167"
+      },
+      {
+        "url": "https://www.dell.com/support/kbdoc/en-us/000540878/dsa-2026-535-security-update-for-dell-idrac-service-module-vulnerabilities",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Dell iDRAC Service Module越界写入命令执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-82167",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security_alert@emc.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.4
+        }
+      ]
+    },
+    "cvss_score": 7.4,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H",
+    "cwe": "CWE-787",
+    "description": "Dell iDRAC Service Module（iSM）是戴尔 PowerEdge 服务器的带外管理辅助组件，用于在操作系统内与 iDRAC 交互，提供系统管理信息与服务，属于闭源商业软件。\n受影响版本中，Dell iDRAC Service Module 6.2.0.0 之前版本存在越界写入缺陷。官方公告指出，未认证的远程攻击者能够利用该缺陷，在满足高攻击复杂度条件时向目标写入越界数据，导致完整性或可用性受损，并可能进一步执行命令。该漏洞影响 Windows、Linux、ESXi 平台上的 iDRAC Service Module 以及 OS DUP 安装包；攻击者无需认证且无需用户交互，但攻击复杂度较高，利用成功依赖公告未公开的特定条件。\n修复版本中通过将 Dell iDRAC Service Module 升级至 6.2.0.0 或更高版本修复该越界写入缺陷，Dell 安全公告 DSA-2026-535 列出了 Windows、Linux、ESXi 与 OS DUP 安装包的修复版本；公开资料未披露具体修复代码，建议受影响的 PowerEdge 服务器运维方尽快完成升级。",
+    "effects": [
+      {
+        "comp_name": "dell idrac service module for esxi",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0,6.2.0.0)",
+            "min_fixed_version": "6.2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "dell idrac service module for linux",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0,6.2.0.0)",
+            "min_fixed_version": "6.2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "dell idrac service module for windows",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0,6.2.0.0)",
+            "min_fixed_version": "6.2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "dell idrac service module installer for os dup",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0,6.2.0.0)",
+            "min_fixed_version": "6.2.0.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "越界写入",
+    "kind_en": "Out-of-bounds Write",
+    "last_modified_time": "2026-12-23",
+    "level": "High",
+    "mps_id": "MPS-j3yt-n7h6",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-23",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-j3yt-n7h6",
+        "name": "https://www.oscs1024.com/hd/MPS-j3yt-n7h6"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-82167",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-82167"
+      },
+      {
+        "url": "https://www.dell.com/support/kbdoc/en-us/000540878/dsa-2026-535-security-update-for-dell-idrac-service-module-vulnerabilities",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Dell iDRAC Service Module越界写入命令执行漏洞"
+  },
+  "first_saved_at": "2026-12-23T08:12:30+00:00"
+}
