@@ -1,0 +1,175 @@
+{
+  "saved_at": "2026-12-24T09:44:34+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-mh5o-x0zq",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159278",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "5a6e4751-2f3f-4070-9419-94fb35b644e8",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.2
+        }
+      ]
+    },
+    "cvss_score": 9.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-862",
+    "description": "PlaywrightCapture 是 Lookyloo 项目开发的开源 Python 库（PyPI 包名 playwrightcapture），基于 Playwright 驱动真实浏览器完成网页截图、HAR 流量归档与渲染内容捕获，是 Lookyloo 网页取证平台的核心捕获组件，也可被其他捕获服务直接集成。\n受影响版本中，Capture 类的 open_page() 方法在 only_global_lookup 开启（构造参数默认开启）时，通过 page.route() 将嵌套定义的 catch_local_route() 与 catch_file_route() 拦截器注册在当前页面上：catch_file_route() 拦截 file:// 请求，仅放行正在捕获的目标路径；catch_local_route() 调用 __check_local_url()，依据 ipaddress 的 is_global 判定、localhost、本机主机名与 .local 域名规则拦截非公网目标。Playwright 的 page.route() 只对注册时的单个页面生效，同一浏览器上下文中之后打开的其他页面不会继承这些处理器。未授权远程攻击者向接受匿名提交的 Lookyloo 实例，或任何捕获攻击者可控网址与文档的服务，提交一份在渲染期间调用 window.open() 打开新窗口的内容；新窗口不受任何本地资源拦截，能够读取 file:// 形式的本地文件（如 /etc/passwd，以及 config/generic.json 等以明文保存管理员口令的配置文件），并访问内网 Web 服务。读取到的内容随捕获写入 HAR 归档，攻击者作为提交用户可通过导出接口下载获取。\n修复版本中通过提交 828c87b（随 playwrightcapture 1.43.12 发布）将 open_page() 中 catch_local_route()、catch_file_route() 以及放行 blob://、filesystem://、chrome-extension:// 的处理器全部改由 page.context.route() 注册到浏览器上下文，上下文级路由对新打开的窗口同样生效，新窗口对本地文件与内网地址的请求重新被以 404 拦截，HAR 归档不再包含未经授权读取的内容。",
+    "effects": [
+      {
+        "comp_name": "PlaywrightCapture",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[1.39.6,1.43.12)",
+            "min_fixed_version": "1.43.12",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "授权检查缺失",
+    "kind_en": "缺少授权",
+    "last_modified_time": "2026-12-24",
+    "level": "Critical",
+    "mps_id": "MPS-mh5o-x0zq",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-mh5o-x0zq",
+        "name": "https://www.oscs1024.com/hd/MPS-mh5o-x0zq"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159278",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159278"
+      },
+      {
+        "url": "https://github.com/Lookyloo/PlaywrightCapture/commit/828c87b8367f84bb515d6c5615dca79be4313e10",
+        "name": "Security patch"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "PlaywrightCapture 页面级路由拦截缺失致本地文件读取漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159278",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "5a6e4751-2f3f-4070-9419-94fb35b644e8",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.2
+        }
+      ]
+    },
+    "cvss_score": 9.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-862",
+    "description": "PlaywrightCapture 是 Lookyloo 项目开发的开源 Python 库（PyPI 包名 playwrightcapture），基于 Playwright 驱动真实浏览器完成网页截图、HAR 流量归档与渲染内容捕获，是 Lookyloo 网页取证平台的核心捕获组件，也可被其他捕获服务直接集成。\n受影响版本中，Capture 类的 open_page() 方法在 only_global_lookup 开启（构造参数默认开启）时，通过 page.route() 将嵌套定义的 catch_local_route() 与 catch_file_route() 拦截器注册在当前页面上：catch_file_route() 拦截 file:// 请求，仅放行正在捕获的目标路径；catch_local_route() 调用 __check_local_url()，依据 ipaddress 的 is_global 判定、localhost、本机主机名与 .local 域名规则拦截非公网目标。Playwright 的 page.route() 只对注册时的单个页面生效，同一浏览器上下文中之后打开的其他页面不会继承这些处理器。未授权远程攻击者向接受匿名提交的 Lookyloo 实例，或任何捕获攻击者可控网址与文档的服务，提交一份在渲染期间调用 window.open() 打开新窗口的内容；新窗口不受任何本地资源拦截，能够读取 file:// 形式的本地文件（如 /etc/passwd，以及 config/generic.json 等以明文保存管理员口令的配置文件），并访问内网 Web 服务。读取到的内容随捕获写入 HAR 归档，攻击者作为提交用户可通过导出接口下载获取。\n修复版本中通过提交 828c87b（随 playwrightcapture 1.43.12 发布）将 open_page() 中 catch_local_route()、catch_file_route() 以及放行 blob://、filesystem://、chrome-extension:// 的处理器全部改由 page.context.route() 注册到浏览器上下文，上下文级路由对新打开的窗口同样生效，新窗口对本地文件与内网地址的请求重新被以 404 拦截，HAR 归档不再包含未经授权读取的内容。",
+    "effects": [
+      {
+        "comp_name": "PlaywrightCapture",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[1.39.6,1.43.12)",
+            "min_fixed_version": "1.43.12",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "授权检查缺失",
+    "kind_en": "Missing Authorization",
+    "last_modified_time": "2026-12-24",
+    "level": "Critical",
+    "mps_id": "MPS-mh5o-x0zq",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-mh5o-x0zq",
+        "name": "https://www.oscs1024.com/hd/MPS-mh5o-x0zq"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159278",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159278"
+      },
+      {
+        "url": "https://github.com/Lookyloo/PlaywrightCapture/commit/828c87b8367f84bb515d6c5615dca79be4313e10",
+        "name": "Security patch"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "PlaywrightCapture 页面级路由拦截缺失致本地文件读取漏洞"
+  },
+  "first_saved_at": "2026-12-24T09:44:34+00:00"
+}
