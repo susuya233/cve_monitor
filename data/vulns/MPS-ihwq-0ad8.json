@@ -1,0 +1,189 @@
+{
+  "saved_at": "2026-12-24T02:09:37+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-ihwq-0ad8",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159184",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-918",
+    "description": "Filestash 是一款使用 Go 语言开发的开源 Web 文件管理器，采用 AGPL-3.0 许可证，支持对接多种存储后端并通过 OnlyOffice 集成在线查看与编辑 Office 文档；其服务端 /onlyoffice/event 路由用于接收 OnlyOffice 文档服务器发回的状态回调。\n受影响版本中，未认证的 POST /onlyoffice/event 路由由 OnlyOfficeEventHandler 处理，该函数直接把请求体解码为 onlyOfficeEventObject，并在 event.Status 为 6 时使用其中的 event.Url 调用 http.NewRequest(\"GET\", event.Url, nil) 发起服务端请求，随后把响应体通过 onlyoffice_cache 中 event.Key 对应条目的 cData.Save(cData.Path, f.Body) 覆盖写入缓存文档。该处理未校验 event.Url 的主机与协议，也未验证回调来源，同时 IframeContentHandler 为所有可读用户打开文档时创建的缓存条目都保存了后端 Save 回调，因此持有有效文档 key 的低权限远程攻击者可让 Filestash 服务器请求任意回环、内网或云元数据地址，并把返回内容写回文档供其读取，造成跨安全边界的敏感信息读取。\n修复版本中通过将 OnlyOfficeEventHandler 中 event.Url 解析后的 scheme、Host 与 Path 改写为 server_url() 配置的 OnlyOffice 服务器地址，并剥离 /onlyoffice/static 前缀，使服务器请求只能发往受信任的 OnlyOffice 服务端；同时在 IframeContentHandler 中把 permissions.CanEdit(ctx) 纳入缓存 key，并在校验保存授权中间件通过后才为 cData.Save 赋值，OnlyOfficeEventHandler 遇到 cData.Save 为空会返回错误，从而限制无编辑权限的文档 key 触发保存流程。",
+    "effects": [
+      {
+        "comp_name": "github.com/mickael-kerjean/filestash",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[f3e6c8c030688a1a4380e48890f405f317dd18d7,efb675213c74d250f2f444b7b57e548ca6ca7f24)",
+            "min_fixed_version": "efb675213c74d250f2f444b7b57e548ca6ca7f24",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "SSRF",
+    "kind_en": "服务器端请求伪造 (SSRF)",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-ihwq-0ad8",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ihwq-0ad8",
+        "name": "https://www.oscs1024.com/hd/MPS-ihwq-0ad8"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159184",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159184"
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/commit/efb675213c74d250f2f444b7b57e548ca6ca7f24",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/blob/a6347229a578c7659257b90e2d5f3980d2afdc44/server/plugin/plg_editor_onlyoffice/index.go#L554-L606",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/blob/a6347229a578c7659257b90e2d5f3980d2afdc44/server/plugin/plg_editor_onlyoffice/index.go#L182-L195",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/filestash-before-commit-efb6752-ssrf-via-onlyoffice-onlyoffice-event-url",
+        "name": "VulnCheck Advisory: Filestash before commit efb6752 SSRF via OnlyOffice /onlyoffice/event url"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Filestash OnlyOffice 事件接口服务端请求伪造漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159184",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-918",
+    "description": "Filestash 是一款使用 Go 语言开发的开源 Web 文件管理器，采用 AGPL-3.0 许可证，支持对接多种存储后端并通过 OnlyOffice 集成在线查看与编辑 Office 文档；其服务端 /onlyoffice/event 路由用于接收 OnlyOffice 文档服务器发回的状态回调。\n受影响版本中，未认证的 POST /onlyoffice/event 路由由 OnlyOfficeEventHandler 处理，该函数直接把请求体解码为 onlyOfficeEventObject，并在 event.Status 为 6 时使用其中的 event.Url 调用 http.NewRequest(\"GET\", event.Url, nil) 发起服务端请求，随后把响应体通过 onlyoffice_cache 中 event.Key 对应条目的 cData.Save(cData.Path, f.Body) 覆盖写入缓存文档。该处理未校验 event.Url 的主机与协议，也未验证回调来源，同时 IframeContentHandler 为所有可读用户打开文档时创建的缓存条目都保存了后端 Save 回调，因此持有有效文档 key 的低权限远程攻击者可让 Filestash 服务器请求任意回环、内网或云元数据地址，并把返回内容写回文档供其读取，造成跨安全边界的敏感信息读取。\n修复版本中通过将 OnlyOfficeEventHandler 中 event.Url 解析后的 scheme、Host 与 Path 改写为 server_url() 配置的 OnlyOffice 服务器地址，并剥离 /onlyoffice/static 前缀，使服务器请求只能发往受信任的 OnlyOffice 服务端；同时在 IframeContentHandler 中把 permissions.CanEdit(ctx) 纳入缓存 key，并在校验保存授权中间件通过后才为 cData.Save 赋值，OnlyOfficeEventHandler 遇到 cData.Save 为空会返回错误，从而限制无编辑权限的文档 key 触发保存流程。",
+    "effects": [
+      {
+        "comp_name": "github.com/mickael-kerjean/filestash",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[f3e6c8c030688a1a4380e48890f405f317dd18d7,efb675213c74d250f2f444b7b57e548ca6ca7f24)",
+            "min_fixed_version": "efb675213c74d250f2f444b7b57e548ca6ca7f24",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "SSRF",
+    "kind_en": "Server-Side Request Forgery (SSRF)",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-ihwq-0ad8",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ihwq-0ad8",
+        "name": "https://www.oscs1024.com/hd/MPS-ihwq-0ad8"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159184",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159184"
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/commit/efb675213c74d250f2f444b7b57e548ca6ca7f24",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/blob/a6347229a578c7659257b90e2d5f3980d2afdc44/server/plugin/plg_editor_onlyoffice/index.go#L554-L606",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/blob/a6347229a578c7659257b90e2d5f3980d2afdc44/server/plugin/plg_editor_onlyoffice/index.go#L182-L195",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/filestash-before-commit-efb6752-ssrf-via-onlyoffice-onlyoffice-event-url",
+        "name": "VulnCheck Advisory: Filestash before commit efb6752 SSRF via OnlyOffice /onlyoffice/event url"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Filestash OnlyOffice 事件接口服务端请求伪造漏洞"
+  },
+  "first_saved_at": "2026-12-24T02:09:37+00:00"
+}

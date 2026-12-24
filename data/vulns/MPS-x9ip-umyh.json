@@ -1,0 +1,223 @@
+{
+  "saved_at": "2026-12-24T02:09:38+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-x9ip-umyh",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159185",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-862",
+    "description": "Filestash 是开源的自建文件管理与 Web 客户端，采用 Go 编写，可连接多种存储后端并通过插件提供在线办公文档编辑。OnlyOffice 编辑器插件用于在浏览器中嵌入办公文档的查看与编辑界面。\n受影响版本中，当 OnlyOffice 插件启用时，Filestash 的 IframeContentHandler 在确认 permissions.CanRead(ctx) 后，无条件把 ctx.Backend.Save 写入 onlyoffice_cache，未检查 permissions.CanEdit(ctx)。OnlyOfficeEventHandler 处理 POST /onlyoffice/event 的 status 6 回调时只按 event.Key 查找缓存项，不验证调用者身份或权限，随后请求 event.Url 并将响应体交给 cData.Save 覆盖原文档。拥有目标文档只读分享链接的攻击者可先从 iframe 页面取得缓存键，再向该回调端点发送 status 6 请求，将办公文档改写为任意内容。\n修复版本中通过提交 efb675213c74d250f2f444b7b57e548ca6ca7f24 修复该问题，新增编辑权限与 AuthorisationMiddleware 的 Save 校验，并限制回调 URL 指向配置的 OnlyOffice 服务，但截至 2026-12-24 尚未发布包含该修复的正式版本，暂无可升级版本；在官方发布新版本前，可禁用 OnlyOffice 编辑器、限制只读分享链接访问或仅向可信用户开放文档，以降低文档被改写风险。",
+    "effects": [
+      {
+        "comp_name": "filestash",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[f3e6c8c030688a1a4380e48890f405f317dd18d7,efb675213c74d250f2f444b7b57e548ca6ca7f24)",
+            "min_fixed_version": "efb675213c74d250f2f444b7b57e548ca6ca7f24",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "授权检查缺失",
+    "kind_en": "缺少授权",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-x9ip-umyh",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-x9ip-umyh",
+        "name": "https://www.oscs1024.com/hd/MPS-x9ip-umyh"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159185",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159185"
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/commit/efb675213c74d250f2f444b7b57e548ca6ca7f24",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/blob/a6347229a578c7659257b90e2d5f3980d2afdc44/server/plugin/plg_editor_onlyoffice/index.go#L299-L310",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/blob/a6347229a578c7659257b90e2d5f3980d2afdc44/server/plugin/plg_editor_onlyoffice/index.go#L409",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/blob/a6347229a578c7659257b90e2d5f3980d2afdc44/server/plugin/plg_editor_onlyoffice/index.go#L578-L606",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/filestash-before-commit-efb6752-missing-authorization-via-onlyoffice-onlyoffice-event",
+        "name": "VulnCheck Advisory: Filestash before commit efb6752 Missing Authorization via OnlyOffice /onlyoffice/event"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Filestash OnlyOffice 插件授权缺失导致文档篡改漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159185",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-862",
+    "description": "Filestash 是开源的自建文件管理与 Web 客户端，采用 Go 编写，可连接多种存储后端并通过插件提供在线办公文档编辑。OnlyOffice 编辑器插件用于在浏览器中嵌入办公文档的查看与编辑界面。\n受影响版本中，当 OnlyOffice 插件启用时，Filestash 的 IframeContentHandler 在确认 permissions.CanRead(ctx) 后，无条件把 ctx.Backend.Save 写入 onlyoffice_cache，未检查 permissions.CanEdit(ctx)。OnlyOfficeEventHandler 处理 POST /onlyoffice/event 的 status 6 回调时只按 event.Key 查找缓存项，不验证调用者身份或权限，随后请求 event.Url 并将响应体交给 cData.Save 覆盖原文档。拥有目标文档只读分享链接的攻击者可先从 iframe 页面取得缓存键，再向该回调端点发送 status 6 请求，将办公文档改写为任意内容。\n修复版本中通过提交 efb675213c74d250f2f444b7b57e548ca6ca7f24 修复该问题，新增编辑权限与 AuthorisationMiddleware 的 Save 校验，并限制回调 URL 指向配置的 OnlyOffice 服务，但截至 2026-12-24 尚未发布包含该修复的正式版本，暂无可升级版本；在官方发布新版本前，可禁用 OnlyOffice 编辑器、限制只读分享链接访问或仅向可信用户开放文档，以降低文档被改写风险。",
+    "effects": [
+      {
+        "comp_name": "filestash",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[f3e6c8c030688a1a4380e48890f405f317dd18d7,efb675213c74d250f2f444b7b57e548ca6ca7f24)",
+            "min_fixed_version": "efb675213c74d250f2f444b7b57e548ca6ca7f24",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "授权检查缺失",
+    "kind_en": "Missing Authorization",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-x9ip-umyh",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-x9ip-umyh",
+        "name": "https://www.oscs1024.com/hd/MPS-x9ip-umyh"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159185",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159185"
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/commit/efb675213c74d250f2f444b7b57e548ca6ca7f24",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/blob/a6347229a578c7659257b90e2d5f3980d2afdc44/server/plugin/plg_editor_onlyoffice/index.go#L299-L310",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/blob/a6347229a578c7659257b90e2d5f3980d2afdc44/server/plugin/plg_editor_onlyoffice/index.go#L409",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/mickael-kerjean/filestash/blob/a6347229a578c7659257b90e2d5f3980d2afdc44/server/plugin/plg_editor_onlyoffice/index.go#L578-L606",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/filestash-before-commit-efb6752-missing-authorization-via-onlyoffice-onlyoffice-event",
+        "name": "VulnCheck Advisory: Filestash before commit efb6752 Missing Authorization via OnlyOffice /onlyoffice/event"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Filestash OnlyOffice 插件授权缺失导致文档篡改漏洞"
+  },
+  "first_saved_at": "2026-12-24T02:09:38+00:00"
+}

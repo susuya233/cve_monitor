@@ -1,0 +1,121 @@
+{
+  "saved_at": "2026-12-24T02:09:36+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-c9aa-2a20",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-130487",
+    "cvss": {},
+    "cvss_score": 7.5,
+    "cvss_vector": "",
+    "cwe": "CWE-674",
+    "description": "JSON::YY 是开源的 Perl JSON 编码与解码模块，底层使用 yyjson 0.12.0，提供函数与关键字 API、面向对象 API 以及直接操作 JSON 文档的 Doc API。\n受影响版本中，JSON::YY 的 decode_json、decode_json_ro、decode 与 decode_doc 等入口在解析 JSON 文本后，分别通过 yyjson_val_to_sv、yyjson_val_to_sv_ro 或 yyjson_mut_val_to_sv 将解析树转换为 Perl 数据结构；这些函数按数组和对象层级逐层递归调用自身，没有深度预算或上限，max_depth 仅用于编码。攻击者向使用该模块解析外部 JSON 的应用提交极深嵌套的数组或对象（如连续数万层的 '[' 与对应的 ']'），递归会耗尽 C 栈并触发不可捕获的段错误，导致 Perl 进程崩溃。目标应用需调用上述解码入口处理攻击者可控的 JSON 文本，攻击者无需权限且无需用户交互。\n修复版本中通过新增 doc_too_deep() 与 CHECK_DOC_DEPTH，在解析完成后、物化前以线性扫描统计数组和对象的嵌套深度，并为 yyjson_val_to_sv、yyjson_val_to_sv_ro、yyjson_mut_val_to_sv 以及 jdoc、jread、jgetp、jpaths 等入口设置递归深度预算，默认 max_depth 为 512；超过上限的输入抛出 maximum nesting depth exceeded 错误而不再递归展开。jset 与 jraw 的 JSON Pointer 组件数也受同一上限约束，面向对象接口的 max_depth 同时作用于编码和解码，从而阻止深层嵌套 JSON 耗尽 C 栈。",
+    "effects": [
+      {
+        "comp_name": "json-yy",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0.01,0.07)",
+            "min_fixed_version": "0.07",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "未经控制的递归",
+    "kind_en": "Uncontrolled Recursion",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-c9aa-2a20",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/24/8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/vividsnow/perl5-json-yy/commit/aa9274fd126a0272c5bf503b0a3f2b6a3c0c33a6",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "JSON::YY 深层嵌套 JSON 解码递归栈耗尽拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-130487",
+    "cvss": {},
+    "cvss_score": 7.5,
+    "cvss_vector": "",
+    "cwe": "CWE-674",
+    "description": "JSON::YY 是开源的 Perl JSON 编码与解码模块，底层使用 yyjson 0.12.0，提供函数与关键字 API、面向对象 API 以及直接操作 JSON 文档的 Doc API。\n受影响版本中，JSON::YY 的 decode_json、decode_json_ro、decode 与 decode_doc 等入口在解析 JSON 文本后，分别通过 yyjson_val_to_sv、yyjson_val_to_sv_ro 或 yyjson_mut_val_to_sv 将解析树转换为 Perl 数据结构；这些函数按数组和对象层级逐层递归调用自身，没有深度预算或上限，max_depth 仅用于编码。攻击者向使用该模块解析外部 JSON 的应用提交极深嵌套的数组或对象（如连续数万层的 '[' 与对应的 ']'），递归会耗尽 C 栈并触发不可捕获的段错误，导致 Perl 进程崩溃。目标应用需调用上述解码入口处理攻击者可控的 JSON 文本，攻击者无需权限且无需用户交互。\n修复版本中通过新增 doc_too_deep() 与 CHECK_DOC_DEPTH，在解析完成后、物化前以线性扫描统计数组和对象的嵌套深度，并为 yyjson_val_to_sv、yyjson_val_to_sv_ro、yyjson_mut_val_to_sv 以及 jdoc、jread、jgetp、jpaths 等入口设置递归深度预算，默认 max_depth 为 512；超过上限的输入抛出 maximum nesting depth exceeded 错误而不再递归展开。jset 与 jraw 的 JSON Pointer 组件数也受同一上限约束，面向对象接口的 max_depth 同时作用于编码和解码，从而阻止深层嵌套 JSON 耗尽 C 栈。",
+    "effects": [
+      {
+        "comp_name": "json-yy",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0.01,0.07)",
+            "min_fixed_version": "0.07",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "未经控制的递归",
+    "kind_en": "Uncontrolled Recursion",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-c9aa-2a20",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/24/8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/vividsnow/perl5-json-yy/commit/aa9274fd126a0272c5bf503b0a3f2b6a3c0c33a6",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "JSON::YY 深层嵌套 JSON 解码递归栈耗尽拒绝服务漏洞"
+  },
+  "first_saved_at": "2026-12-24T02:09:36+00:00"
+}

@@ -1,0 +1,121 @@
+{
+  "saved_at": "2026-12-24T02:09:35+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-b1de-3f8e",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-149377",
+    "cvss": {},
+    "cvss_score": 7.5,
+    "cvss_vector": "",
+    "cwe": "CWE-407",
+    "description": "JSON::Schema::Validate 是一个开源的 Perl JSON Schema 校验模块（CPAN 发行名为 JSON-Schema-Validate，源码托管于 GitLab），用于按 JSON Schema 规范校验 JSON 数据的结构、类型与格式约束。\n受影响版本中，validate() 在对实例求值时由内部函数 _v() 构造递归防护键，版本 0.9.2 将该防护扩展到标量值：辅助函数 _inst_addr() 对标量实例返回 'SCALAR:' 加上 _canon([$ptr, $inst]) 的编码结果，而 _canon() 经 JSON->encode 以规范形式编码包含完整实例路径文本（含全部祖先属性名）的数组。父级属性名越长、其下标量节点越多，每个标量求值都要重复编码整条路径文本，总工作量按属性名长度乘以标量数量增长，形成二次方 CPU 消耗。未授权远程攻击者向使用该模块校验不可信 JSON 的接口提交超长属性名包裹大量标量值的请求体即可触发（官方公告实测：512KB 请求体、单个 256,000 字节属性名叠加 128,000 元素整数数组约耗时 95 秒），少量并发请求即可占满校验进程 CPU，造成拒绝服务。\n修复版本中通过将标量实例的身份构造改为紧凑形式消除该缺陷：_v() 调用处传入指向指针栈当前槽位的引用 \\$ctx->{ptr_stack}->[-1]，_inst_addr() 改用 refaddr($path_slot) 取该槽位内存地址作为身份，仅序列化标量值本身而不再编码路径文本，校验开销恢复线性；官方同时在 t/093_security.t 增加回归测试，验证超长属性名叠加大量标量子元素时递归防护不再触发路径序列化，且错误信息保留完整实例路径。",
+    "effects": [
+      {
+        "comp_name": "json-schema-validate",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0.9.2,0.9.3)",
+            "min_fixed_version": "0.9.3",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "低效算法复杂性",
+    "kind_en": "低效的算法复杂性",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-b1de-3f8e",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/24/10",
+        "name": ""
+      },
+      {
+        "url": "https://gitlab.com/deguest/JSON-Schema-Validate/-/commit/238840b05d4b1ba3580086b4d48818205c44bd45",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "JSON::Schema::Validate 实例路径重复编码CPU耗尽漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-149377",
+    "cvss": {},
+    "cvss_score": 7.5,
+    "cvss_vector": "",
+    "cwe": "CWE-407",
+    "description": "JSON::Schema::Validate 是一个开源的 Perl JSON Schema 校验模块（CPAN 发行名为 JSON-Schema-Validate，源码托管于 GitLab），用于按 JSON Schema 规范校验 JSON 数据的结构、类型与格式约束。\n受影响版本中，validate() 在对实例求值时由内部函数 _v() 构造递归防护键，版本 0.9.2 将该防护扩展到标量值：辅助函数 _inst_addr() 对标量实例返回 'SCALAR:' 加上 _canon([$ptr, $inst]) 的编码结果，而 _canon() 经 JSON->encode 以规范形式编码包含完整实例路径文本（含全部祖先属性名）的数组。父级属性名越长、其下标量节点越多，每个标量求值都要重复编码整条路径文本，总工作量按属性名长度乘以标量数量增长，形成二次方 CPU 消耗。未授权远程攻击者向使用该模块校验不可信 JSON 的接口提交超长属性名包裹大量标量值的请求体即可触发（官方公告实测：512KB 请求体、单个 256,000 字节属性名叠加 128,000 元素整数数组约耗时 95 秒），少量并发请求即可占满校验进程 CPU，造成拒绝服务。\n修复版本中通过将标量实例的身份构造改为紧凑形式消除该缺陷：_v() 调用处传入指向指针栈当前槽位的引用 \\$ctx->{ptr_stack}->[-1]，_inst_addr() 改用 refaddr($path_slot) 取该槽位内存地址作为身份，仅序列化标量值本身而不再编码路径文本，校验开销恢复线性；官方同时在 t/093_security.t 增加回归测试，验证超长属性名叠加大量标量子元素时递归防护不再触发路径序列化，且错误信息保留完整实例路径。",
+    "effects": [
+      {
+        "comp_name": "json-schema-validate",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0.9.2,0.9.3)",
+            "min_fixed_version": "0.9.3",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "低效算法复杂性",
+    "kind_en": "Inefficient Algorithmic Complexity",
+    "last_modified_time": "2026-12-24",
+    "level": "High",
+    "mps_id": "MPS-b1de-3f8e",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-24",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/24/10",
+        "name": ""
+      },
+      {
+        "url": "https://gitlab.com/deguest/JSON-Schema-Validate/-/commit/238840b05d4b1ba3580086b4d48818205c44bd45",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "JSON::Schema::Validate 实例路径重复编码CPU耗尽漏洞"
+  },
+  "first_saved_at": "2026-12-24T02:09:35+00:00"
+}
