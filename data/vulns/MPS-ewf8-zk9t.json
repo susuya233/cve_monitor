@@ -1,0 +1,215 @@
+{
+  "saved_at": "2026-12-24T16:58:33+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-ewf8-zk9t",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159510",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-88",
+    "description": "treg（PyPI 包名 tools-registry）是一个面向 AI Agent 和团队的工具注册与凭证注入服务，集中管理工具目录、SKILL.md 技能包、API 凭证与厂商 CLI，并支持在注入凭证后调用工具或执行 CLI。\n受影响版本中，POST /run 路由由 run_tool_server() 处理，持有组织 member 及以上角色账号、具备工具注册权限的已认证成员可通过 _require_can_register() 的权限检查。该处理函数确认组织内存在目标工具、调用者具备工具使用权限并通过 _enforce_deny() 主机规则与 _enforce_daily_cap() 后，调用 resolve_exec_bin() 解析工具的 cli.bin，仅校验其位于 _allowed_server_bins() 返回的允许列表中，随后将请求体中的 body.args 原样传入 runner.run_tool()。run_tool() 通过 asyncio.create_subprocess_exec(resolved, *argv, ...) 启动该 CLI，并由 _collect_secret_env() 将工具的 cli.inject 密钥注入子进程环境变量。与本地执行路径 grant_local_run() 不同，run_tool_server() 从未调用 localrun.effective_profile() 与 localrun.check_deny() 检查 body.args，内置 catalog 中为 doppler 配置的 cli.deny 规则（例如阻止 run 子命令的正则）等参数限制在服务端执行路径完全未生效。具备工具注册权限的组织成员可对已安装且位于允许列表中的 CLI（例如 doppler）提交 POST /run，在 args 中传入 run -- <command> 等子命令，使该 CLI 以 treg 服务进程用户身份启动攻击者指定的程序，从而读取服务器持有的各组织凭证并执行任意命令。\n修复版本中通过将 run_tool_server() 改为无条件返回 HTTP 503（detail 为 Server-side CLI execution is disabled）全局关闭服务端 CLI 执行，该处理函数在认证、数据库查询和进程创建之前直接拒绝所有 POST /run 请求；源码提交 54403b193591e8d28bddab057d88d7379b3a7733 同时移除了 api.py 对 runner 与 _allowed_server_bins 的引用，后续提交 21b7189c1b08daee487cab814655672cf380c54e 进一步删除不再使用的 runner 代码，本地 treg run 路径不受影响。tools-registry 0.28.0 是首个包含该修复的正式版本，升级至 0.28.0 或更高版本即可消除上述服务端命令执行路径。",
+    "effects": [
+      {
+        "comp_name": "tools-registry",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.1.0,0.28.0)",
+            "min_fixed_version": "0.28.0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "参数注入或修改",
+    "kind_en": "命令中参数分隔符的不正确中和（“参数注入”）",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-ewf8-zk9t",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ewf8-zk9t",
+        "name": "https://www.oscs1024.com/hd/MPS-ewf8-zk9t"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159510",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159510"
+      },
+      {
+        "url": "https://github.com/superdesigndev/treg/commit/54403b193591e8d28bddab057d88d7379b3a7733",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/superdesigndev/treg/commit/21b7189c1b08daee487cab814655672cf380c54e",
+        "name": ""
+      },
+      {
+        "url": "https://pypi.org/project/tools-registry/0.28.0/",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/superdesigndev/treg/blob/1fa6365a17a0d92539307a332faa3453250c3dce/src/treg/api.py#L879-L916",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/superdesigndev/treg/blob/1fa6365a17a0d92539307a332faa3453250c3dce/src/treg/runner.py#L215-L240",
+        "name": ""
+      },
+      {
+        "url": "https://www.aeon.fun/security/advisories/treg-server-side-run-command-execution",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/treg-tools-registry-0.1.0-before-0.28.0-argument-injection-via-post-run",
+        "name": "VulnCheck Advisory: treg (tools-registry) 0.1.0 before 0.28.0 Argument Injection via POST /run"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "treg 服务端 CLI 参数注入远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159510",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-88",
+    "description": "treg（PyPI 包名 tools-registry）是一个面向 AI Agent 和团队的工具注册与凭证注入服务，集中管理工具目录、SKILL.md 技能包、API 凭证与厂商 CLI，并支持在注入凭证后调用工具或执行 CLI。\n受影响版本中，POST /run 路由由 run_tool_server() 处理，持有组织 member 及以上角色账号、具备工具注册权限的已认证成员可通过 _require_can_register() 的权限检查。该处理函数确认组织内存在目标工具、调用者具备工具使用权限并通过 _enforce_deny() 主机规则与 _enforce_daily_cap() 后，调用 resolve_exec_bin() 解析工具的 cli.bin，仅校验其位于 _allowed_server_bins() 返回的允许列表中，随后将请求体中的 body.args 原样传入 runner.run_tool()。run_tool() 通过 asyncio.create_subprocess_exec(resolved, *argv, ...) 启动该 CLI，并由 _collect_secret_env() 将工具的 cli.inject 密钥注入子进程环境变量。与本地执行路径 grant_local_run() 不同，run_tool_server() 从未调用 localrun.effective_profile() 与 localrun.check_deny() 检查 body.args，内置 catalog 中为 doppler 配置的 cli.deny 规则（例如阻止 run 子命令的正则）等参数限制在服务端执行路径完全未生效。具备工具注册权限的组织成员可对已安装且位于允许列表中的 CLI（例如 doppler）提交 POST /run，在 args 中传入 run -- <command> 等子命令，使该 CLI 以 treg 服务进程用户身份启动攻击者指定的程序，从而读取服务器持有的各组织凭证并执行任意命令。\n修复版本中通过将 run_tool_server() 改为无条件返回 HTTP 503（detail 为 Server-side CLI execution is disabled）全局关闭服务端 CLI 执行，该处理函数在认证、数据库查询和进程创建之前直接拒绝所有 POST /run 请求；源码提交 54403b193591e8d28bddab057d88d7379b3a7733 同时移除了 api.py 对 runner 与 _allowed_server_bins 的引用，后续提交 21b7189c1b08daee487cab814655672cf380c54e 进一步删除不再使用的 runner 代码，本地 treg run 路径不受影响。tools-registry 0.28.0 是首个包含该修复的正式版本，升级至 0.28.0 或更高版本即可消除上述服务端命令执行路径。",
+    "effects": [
+      {
+        "comp_name": "tools-registry",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.1.0,0.28.0)",
+            "min_fixed_version": "0.28.0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "参数注入或修改",
+    "kind_en": "Improper Neutralization of Argument Delimiters in a Command ('Argument Injection')",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-ewf8-zk9t",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ewf8-zk9t",
+        "name": "https://www.oscs1024.com/hd/MPS-ewf8-zk9t"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159510",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159510"
+      },
+      {
+        "url": "https://github.com/superdesigndev/treg/commit/54403b193591e8d28bddab057d88d7379b3a7733",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/superdesigndev/treg/commit/21b7189c1b08daee487cab814655672cf380c54e",
+        "name": ""
+      },
+      {
+        "url": "https://pypi.org/project/tools-registry/0.28.0/",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/superdesigndev/treg/blob/1fa6365a17a0d92539307a332faa3453250c3dce/src/treg/api.py#L879-L916",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/superdesigndev/treg/blob/1fa6365a17a0d92539307a332faa3453250c3dce/src/treg/runner.py#L215-L240",
+        "name": ""
+      },
+      {
+        "url": "https://www.aeon.fun/security/advisories/treg-server-side-run-command-execution",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/treg-tools-registry-0.1.0-before-0.28.0-argument-injection-via-post-run",
+        "name": "VulnCheck Advisory: treg (tools-registry) 0.1.0 before 0.28.0 Argument Injection via POST /run"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "python",
+      "开源"
+    ],
+    "title": "treg 服务端 CLI 参数注入远程代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-24T16:58:33+00:00"
+}

@@ -1,0 +1,213 @@
+{
+  "saved_at": "2026-12-24T16:58:30+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-fx0j-dbg8",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159508",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-306",
+    "description": "RuView 是一个开源 WiFi 感知与姿态估计项目，其 wifi-densepose-sensing-server 组件使用 Rust 和 Axum 提供 REST API 与 WebSocket 实时感知服务，可输出人员存在、姿态和生命体征数据。\n受影响版本中，require_bearer() 中间件在设置 RUVIEW_API_TOKEN 后只检查路径是否以 /api/v1/ 开头，并对 EXEMPT_PATHS 中的 /api/v1/stream/pose 直接放行；/ws/sensing 位于该前缀之外，专用 WebSocket 端口 8765 的路由也未挂载认证中间件。当 sensing-server 监听地址可被访问时，未授权远程攻击者可直接完成 ws_sensing_handler() 或 ws_pose_handler() 的 WebSocket 升级，持续读取服务端广播的存在、姿态和生命体征数据。\n修复版本中通过 is_anonymous() 白名单和 is_ws_path() 路径判断改变默认拒绝策略，require_bearer() 对 /ws/sensing、/api/v1/stream/pose 等 WebSocket 升级要求有效 Bearer 令牌或一次性 ws-ticket，并将认证中间件同时挂载到专用 WebSocket 端口和合并后的 HTTP 路由，从而阻止未授权客户端读取感知流。",
+    "effects": [
+      {
+        "comp_name": "wifi-densepose-sensing-server",
+        "ecosystem": "cargo",
+        "versions": [
+          {
+            "affected_version": "[0.3.1,0.3.5)",
+            "min_fixed_version": "0.3.5",
+            "repository": "cargo",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "关键功能的认证机制缺失",
+    "kind_en": "缺少关键功能的身份验证",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-fx0j-dbg8",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-fx0j-dbg8",
+        "name": "https://www.oscs1024.com/hd/MPS-fx0j-dbg8"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159508",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159508"
+      },
+      {
+        "url": "https://github.com/ruvnet/RuView/pull/1397",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ruvnet/RuView/commit/99700c7851388b7e5f14c9684455626934557090",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ruvnet/RuView/releases/tag/v2010",
+        "name": "RuView v2010 Release Notes"
+      },
+      {
+        "url": "https://github.com/ruvnet/RuView/blob/544b74689501769ea3d3108ada208f69e7328950/v2/crates/wifi-densepose-sensing-server/src/bearer_auth.rs#L35-L44",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ruvnet/RuView/blob/544b74689501769ea3d3108ada208f69e7328950/v2/crates/wifi-densepose-sensing-server/src/main.rs#L8008-L8021",
+        "name": ""
+      },
+      {
+        "url": "https://www.aeon.fun/security/advisories/ruview-unauthenticated-sensing-streams-homecore-api",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/ruview-wifi-densepose-sensing-server-0.3.1-through-0.3.4-missing-authentication-via-ws-sensing",
+        "name": "VulnCheck Advisory: RuView wifi-densepose-sensing-server 0.3.1 through 0.3.4 Missing Authentication via /ws/sensing"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "rust",
+      "开源"
+    ],
+    "title": "RuView 感知服务 WebSocket 认证缺失信息泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159508",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-306",
+    "description": "RuView 是一个开源 WiFi 感知与姿态估计项目，其 wifi-densepose-sensing-server 组件使用 Rust 和 Axum 提供 REST API 与 WebSocket 实时感知服务，可输出人员存在、姿态和生命体征数据。\n受影响版本中，require_bearer() 中间件在设置 RUVIEW_API_TOKEN 后只检查路径是否以 /api/v1/ 开头，并对 EXEMPT_PATHS 中的 /api/v1/stream/pose 直接放行；/ws/sensing 位于该前缀之外，专用 WebSocket 端口 8765 的路由也未挂载认证中间件。当 sensing-server 监听地址可被访问时，未授权远程攻击者可直接完成 ws_sensing_handler() 或 ws_pose_handler() 的 WebSocket 升级，持续读取服务端广播的存在、姿态和生命体征数据。\n修复版本中通过 is_anonymous() 白名单和 is_ws_path() 路径判断改变默认拒绝策略，require_bearer() 对 /ws/sensing、/api/v1/stream/pose 等 WebSocket 升级要求有效 Bearer 令牌或一次性 ws-ticket，并将认证中间件同时挂载到专用 WebSocket 端口和合并后的 HTTP 路由，从而阻止未授权客户端读取感知流。",
+    "effects": [
+      {
+        "comp_name": "wifi-densepose-sensing-server",
+        "ecosystem": "cargo",
+        "versions": [
+          {
+            "affected_version": "[0.3.1,0.3.5)",
+            "min_fixed_version": "0.3.5",
+            "repository": "cargo",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "关键功能的认证机制缺失",
+    "kind_en": "Missing Authentication for Critical Function",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-fx0j-dbg8",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-fx0j-dbg8",
+        "name": "https://www.oscs1024.com/hd/MPS-fx0j-dbg8"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159508",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159508"
+      },
+      {
+        "url": "https://github.com/ruvnet/RuView/pull/1397",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ruvnet/RuView/commit/99700c7851388b7e5f14c9684455626934557090",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ruvnet/RuView/releases/tag/v2010",
+        "name": "RuView v2010 Release Notes"
+      },
+      {
+        "url": "https://github.com/ruvnet/RuView/blob/544b74689501769ea3d3108ada208f69e7328950/v2/crates/wifi-densepose-sensing-server/src/bearer_auth.rs#L35-L44",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ruvnet/RuView/blob/544b74689501769ea3d3108ada208f69e7328950/v2/crates/wifi-densepose-sensing-server/src/main.rs#L8008-L8021",
+        "name": ""
+      },
+      {
+        "url": "https://www.aeon.fun/security/advisories/ruview-unauthenticated-sensing-streams-homecore-api",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/ruview-wifi-densepose-sensing-server-0.3.1-through-0.3.4-missing-authentication-via-ws-sensing",
+        "name": "VulnCheck Advisory: RuView wifi-densepose-sensing-server 0.3.1 through 0.3.4 Missing Authentication via /ws/sensing"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "rust",
+      "开源"
+    ],
+    "title": "RuView 感知服务 WebSocket 认证缺失信息泄露漏洞"
+  },
+  "first_saved_at": "2026-12-24T16:58:30+00:00"
+}
