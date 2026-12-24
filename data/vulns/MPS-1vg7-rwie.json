@@ -1,0 +1,275 @@
+{
+  "saved_at": "2026-12-24T21:52:24+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-1vg7-rwie",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "由于应用程序或系统中存在敏感信息未经适当保护而被泄露给攻击者或未经授权的用户，这些敏感信息可能包括用户凭据、个人身份信息、敏感业务数据、系统配置信息等。信息暴露漏洞通常是由于设计、实施或配置错误引起的，例如不正确的访问控制、弱密码策略、缺乏加密、错误的日志处理等。",
+        "title": "什么是未授权敏感信息泄露"
+      },
+      {
+        "content": "- 直接访问敏感信息：攻击者可以通过直接访问不正确配置或不受保护的资源来获取敏感信息，如通过公开可访问的URL、未经授权的文件目录访问等。\n- 越权访问：攻击者可能利用访问控制错误或不正确的权限配置来获取他们没有权限访问的敏感信息。\n- 错误信息披露：应用程序在错误处理过程中可能泄露敏感信息，例如将错误消息中的敏感数据返回给客户端或显示在日志文件中。\n- 信息泄露通过响应：攻击者可能利用应用程序在响应中不正确地包含敏感信息，如通过网页源代码、响应头部或响应消息体中的敏感数据。",
+        "title": "未授权敏感信息泄露常见的攻击方式"
+      },
+      {
+        "content": "- 访问控制：确保只有经过授权的用户能够访问敏感信息，使用强大的身份验证和授权机制。\n- 数据加密：对于敏感信息，使用适当的加密算法对数据进行加密，包括数据传输和存储过程中的加密。\n- 错误处理和日志安全：正确处理错误情况，避免在错误消息中暴露敏感信息。同时，确保日志记录功能的安全性，避免将敏感信息记录在日志文件中。\n- 安全配置和最佳实践：遵循安全最佳实践，对应用程序、服务器和系统进行适当的配置，包括访问控制、权限管理、密码策略等。\n- 审计和监控：实施日志审计和监控机制，及时检测和响应任何异常活动或潜在的信息暴露事件。\n- 安全开发实践：在应用程序开发过程中，进行安全代码审查、漏洞扫描和安全测试，以及敏感信息的正确处理和保护。",
+        "title": "如何预防未授权敏感信息泄露"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159579",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-200",
+    "description": "Argo CD 是开源 Kubernetes GitOps 持续交付工具，ApplicationSet 控制器通过集群生成器（ClusterGenerator）读取集群 Secret，并为匹配集群生成 Application。\n受影响版本中，ClusterGenerator.GenerateParams() 会获取匹配的集群 Secret 并调用 getClusterParameters()。该方法在 appSet.Spec.GoTemplate 启用时把 cluster.Annotations 整体写入模板参数 metadata.annotations，在普通模式逐项写入 metadata.annotations.<key>，未排除 kubectl.kubernetes.io/last-applied-configuration。该注解由客户端 kubectl apply 或 Argo CD 默认客户端 apply 写入，内容包含集群 Secret 的完整清单及其中保存集群凭据的 config 字段。具有创建或更新 ApplicationSet 权限并可读取生成 Application 的已认证用户，可在 ApplicationSet 模板中引用该参数并写入 spec.info 等可读字段，从生成的 Application 获取所有带该注解的注册集群凭据；通过 argocd cluster add 或 API 添加的集群 Secret 通常不带该注解。\n修复版本中通过新增 clusterAnnotationParams() 和 excludedClusterAnnotations 列表，过滤 kubectl.kubernetes.io/last-applied-configuration 及 Argo CD 自身的刷新、水合、跟踪和安装标识等保留注解，并让 getClusterParameters() 在 GoTemplate 和普通模式下都使用过滤后的注解映射，使模板无法再引用该凭据注解。3.3.19、3.4.13、3.5.7 和 3.6.0 已包含修复，2.x 分支不在官方修复范围内，需迁移到 3.x 修复版本。",
+    "effects": [
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v2",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[2.4.0,2.14.21]",
+            "min_fixed_version": "",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v3",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[3.6.0-rc1,3.6.0)",
+            "min_fixed_version": "3.6.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.5.0,3.5.7)",
+            "min_fixed_version": "3.5.7",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.0.0,3.3.19)",
+            "min_fixed_version": "3.3.19",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.4.0,3.4.13)",
+            "min_fixed_version": "3.4.13",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "未授权敏感信息泄露",
+    "kind_en": "向未经授权的行为者泄露敏感信息",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-1vg7-rwie",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-1vg7-rwie",
+        "name": "https://www.oscs1024.com/hd/MPS-1vg7-rwie"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159579",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159579"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/security/advisories/GHSA-hr74-g9pw-j38m",
+        "name": "GitHub Security Advisory (GHSA-hr74-g9pw-j38m)"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/commit/bc7becfbfdf0e8c166d9de826eb956751c0a717c",
+        "name": "Patch Commit"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/argo-cd-2.4.0-before-3.3.19-3.4.0-before-3.4.13-3.5.0-before-3.5.7-and-3.6.0-pre-releases-credential-exposure-via-applicationset-cluster-generator",
+        "name": "VulnCheck Advisory: Argo CD 2.4.0 before 3.3.19, 3.4.0 before 3.4.13, 3.5.0 before 3.5.7, and 3.6.0 pre-releases Credential Exposure via ApplicationSet Cluster Generator"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Argo CD ApplicationSet 注解凭据泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "由于应用程序或系统中存在敏感信息未经适当保护而被泄露给攻击者或未经授权的用户，这些敏感信息可能包括用户凭据、个人身份信息、敏感业务数据、系统配置信息等。信息暴露漏洞通常是由于设计、实施或配置错误引起的，例如不正确的访问控制、弱密码策略、缺乏加密、错误的日志处理等。",
+        "title": "什么是未授权敏感信息泄露"
+      },
+      {
+        "content": "- 直接访问敏感信息：攻击者可以通过直接访问不正确配置或不受保护的资源来获取敏感信息，如通过公开可访问的URL、未经授权的文件目录访问等。\n- 越权访问：攻击者可能利用访问控制错误或不正确的权限配置来获取他们没有权限访问的敏感信息。\n- 错误信息披露：应用程序在错误处理过程中可能泄露敏感信息，例如将错误消息中的敏感数据返回给客户端或显示在日志文件中。\n- 信息泄露通过响应：攻击者可能利用应用程序在响应中不正确地包含敏感信息，如通过网页源代码、响应头部或响应消息体中的敏感数据。",
+        "title": "未授权敏感信息泄露常见的攻击方式"
+      },
+      {
+        "content": "- 访问控制：确保只有经过授权的用户能够访问敏感信息，使用强大的身份验证和授权机制。\n- 数据加密：对于敏感信息，使用适当的加密算法对数据进行加密，包括数据传输和存储过程中的加密。\n- 错误处理和日志安全：正确处理错误情况，避免在错误消息中暴露敏感信息。同时，确保日志记录功能的安全性，避免将敏感信息记录在日志文件中。\n- 安全配置和最佳实践：遵循安全最佳实践，对应用程序、服务器和系统进行适当的配置，包括访问控制、权限管理、密码策略等。\n- 审计和监控：实施日志审计和监控机制，及时检测和响应任何异常活动或潜在的信息暴露事件。\n- 安全开发实践：在应用程序开发过程中，进行安全代码审查、漏洞扫描和安全测试，以及敏感信息的正确处理和保护。",
+        "title": "如何预防未授权敏感信息泄露"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159579",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-200",
+    "description": "Argo CD 是开源 Kubernetes GitOps 持续交付工具，ApplicationSet 控制器通过集群生成器（ClusterGenerator）读取集群 Secret，并为匹配集群生成 Application。\n受影响版本中，ClusterGenerator.GenerateParams() 会获取匹配的集群 Secret 并调用 getClusterParameters()。该方法在 appSet.Spec.GoTemplate 启用时把 cluster.Annotations 整体写入模板参数 metadata.annotations，在普通模式逐项写入 metadata.annotations.<key>，未排除 kubectl.kubernetes.io/last-applied-configuration。该注解由客户端 kubectl apply 或 Argo CD 默认客户端 apply 写入，内容包含集群 Secret 的完整清单及其中保存集群凭据的 config 字段。具有创建或更新 ApplicationSet 权限并可读取生成 Application 的已认证用户，可在 ApplicationSet 模板中引用该参数并写入 spec.info 等可读字段，从生成的 Application 获取所有带该注解的注册集群凭据；通过 argocd cluster add 或 API 添加的集群 Secret 通常不带该注解。\n修复版本中通过新增 clusterAnnotationParams() 和 excludedClusterAnnotations 列表，过滤 kubectl.kubernetes.io/last-applied-configuration 及 Argo CD 自身的刷新、水合、跟踪和安装标识等保留注解，并让 getClusterParameters() 在 GoTemplate 和普通模式下都使用过滤后的注解映射，使模板无法再引用该凭据注解。3.3.19、3.4.13、3.5.7 和 3.6.0 已包含修复，2.x 分支不在官方修复范围内，需迁移到 3.x 修复版本。",
+    "effects": [
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v2",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[2.4.0,2.14.21]",
+            "min_fixed_version": "",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v3",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[3.6.0-rc1,3.6.0)",
+            "min_fixed_version": "3.6.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.5.0,3.5.7)",
+            "min_fixed_version": "3.5.7",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.0.0,3.3.19)",
+            "min_fixed_version": "3.3.19",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.4.0,3.4.13)",
+            "min_fixed_version": "3.4.13",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "未授权敏感信息泄露",
+    "kind_en": "Exposure of Sensitive Information to an Unauthorized Actor",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-1vg7-rwie",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-1vg7-rwie",
+        "name": "https://www.oscs1024.com/hd/MPS-1vg7-rwie"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159579",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159579"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/security/advisories/GHSA-hr74-g9pw-j38m",
+        "name": "GitHub Security Advisory (GHSA-hr74-g9pw-j38m)"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/commit/bc7becfbfdf0e8c166d9de826eb956751c0a717c",
+        "name": "Patch Commit"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/argo-cd-2.4.0-before-3.3.19-3.4.0-before-3.4.13-3.5.0-before-3.5.7-and-3.6.0-pre-releases-credential-exposure-via-applicationset-cluster-generator",
+        "name": "VulnCheck Advisory: Argo CD 2.4.0 before 3.3.19, 3.4.0 before 3.4.13, 3.5.0 before 3.5.7, and 3.6.0 pre-releases Credential Exposure via ApplicationSet Cluster Generator"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Argo CD ApplicationSet 注解凭据泄露漏洞"
+  },
+  "first_saved_at": "2026-12-24T21:52:24+00:00"
+}

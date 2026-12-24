@@ -1,0 +1,209 @@
+{
+  "saved_at": "2026-12-24T21:52:21+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-pm2k-zwa9",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159577",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-129",
+    "description": "Argo CD 是开源的 Kubernetes GitOps 持续交付工具，用于监听 Git 仓库变更、同步应用清单并管理集群部署状态。\n受影响版本中，`/api/webhook` 由 `ArgoCDWebhookHandler.Handler` 接收外部请求，解析后的 push 事件进入 `HandleEvent`；该方法对事件中的仓库地址调用 `GetWebURLRegex` 并进入 `getURLRegex`，由 `url.Parse` 解析后使用 `urlObj.EscapedPath()[1:]` 截去前导斜杠并生成匹配正则。当请求中的仓库 URL 没有路径（如 `http://my.domain.com`）时，`EscapedPath()` 返回空字符串，`[1:]` 对空串执行越界切片并触发运行时 panic。处理逻辑运行在 `startWorkerPool` 启动的 webhook worker goroutine 中且没有 recover，单个未签名 push 事件可终止整个 `argocd-server` 进程；当对应 Git 提供商未配置 webhook secret 时，未授权远程攻击者可直接向 `/api/webhook` 发送一次请求造成服务崩溃。\n修复版本中通过将 `getURLRegex` 中的 `regexp.QuoteMeta(urlObj.EscapedPath()[1:])` 改为 `regexp.QuoteMeta(strings.TrimPrefix(urlObj.EscapedPath(), \"/\"))`，避免对空路径执行越界切片并保持正常路径的转义逻辑，同时新增空 URL 回归测试验证不再触发 panic。该修复发布于 Argo CD v3.1.0，v3.0 及更早分支未回移；使用受影响版本的环境需升级至 v3.1.0 或更高版本，无法升级时为各 Git 提供商配置 webhook secret 或在入口阻断 `/api/webhook`。",
+    "effects": [
+      {
+        "comp_name": "github.com/argoproj/argo-cd",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[0.4.0,2.0.0)",
+            "min_fixed_version": "2.0.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.0.0,3.1.0)",
+            "min_fixed_version": "3.1.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[2.0.0,2.14.21]",
+            "min_fixed_version": "",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "对数组索引的验证不恰当",
+    "kind_en": "数组索引验证不当",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-pm2k-zwa9",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-pm2k-zwa9",
+        "name": "https://www.oscs1024.com/hd/MPS-pm2k-zwa9"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159577",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159577"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/security/advisories/GHSA-h67h-99w8-xf8r",
+        "name": "GitHub Security Advisory (GHSA-h67h-99w8-xf8r)"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/commit/3e7625a255807d0207d8ac50cba5d94c975b84a4",
+        "name": "Patch Commit"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/argo-cd-0.4.0-before-3.1.0-unauthenticated-dos-via-api-webhook",
+        "name": "VulnCheck Advisory: Argo CD 0.4.0 before 3.1.0 Unauthenticated DoS via /api/webhook"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Argo CD Webhook 空路径切片越界拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159577",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-129",
+    "description": "Argo CD 是开源的 Kubernetes GitOps 持续交付工具，用于监听 Git 仓库变更、同步应用清单并管理集群部署状态。\n受影响版本中，`/api/webhook` 由 `ArgoCDWebhookHandler.Handler` 接收外部请求，解析后的 push 事件进入 `HandleEvent`；该方法对事件中的仓库地址调用 `GetWebURLRegex` 并进入 `getURLRegex`，由 `url.Parse` 解析后使用 `urlObj.EscapedPath()[1:]` 截去前导斜杠并生成匹配正则。当请求中的仓库 URL 没有路径（如 `http://my.domain.com`）时，`EscapedPath()` 返回空字符串，`[1:]` 对空串执行越界切片并触发运行时 panic。处理逻辑运行在 `startWorkerPool` 启动的 webhook worker goroutine 中且没有 recover，单个未签名 push 事件可终止整个 `argocd-server` 进程；当对应 Git 提供商未配置 webhook secret 时，未授权远程攻击者可直接向 `/api/webhook` 发送一次请求造成服务崩溃。\n修复版本中通过将 `getURLRegex` 中的 `regexp.QuoteMeta(urlObj.EscapedPath()[1:])` 改为 `regexp.QuoteMeta(strings.TrimPrefix(urlObj.EscapedPath(), \"/\"))`，避免对空路径执行越界切片并保持正常路径的转义逻辑，同时新增空 URL 回归测试验证不再触发 panic。该修复发布于 Argo CD v3.1.0，v3.0 及更早分支未回移；使用受影响版本的环境需升级至 v3.1.0 或更高版本，无法升级时为各 Git 提供商配置 webhook secret 或在入口阻断 `/api/webhook`。",
+    "effects": [
+      {
+        "comp_name": "github.com/argoproj/argo-cd",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[0.4.0,2.0.0)",
+            "min_fixed_version": "2.0.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.0.0,3.1.0)",
+            "min_fixed_version": "3.1.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[2.0.0,2.14.21]",
+            "min_fixed_version": "",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "对数组索引的验证不恰当",
+    "kind_en": "Improper Validation of Array Index",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-pm2k-zwa9",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-pm2k-zwa9",
+        "name": "https://www.oscs1024.com/hd/MPS-pm2k-zwa9"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159577",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159577"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/security/advisories/GHSA-h67h-99w8-xf8r",
+        "name": "GitHub Security Advisory (GHSA-h67h-99w8-xf8r)"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/commit/3e7625a255807d0207d8ac50cba5d94c975b84a4",
+        "name": "Patch Commit"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/argo-cd-0.4.0-before-3.1.0-unauthenticated-dos-via-api-webhook",
+        "name": "VulnCheck Advisory: Argo CD 0.4.0 before 3.1.0 Unauthenticated DoS via /api/webhook"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Argo CD Webhook 空路径切片越界拒绝服务漏洞"
+  },
+  "first_saved_at": "2026-12-24T21:52:21+00:00"
+}

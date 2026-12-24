@@ -1,0 +1,253 @@
+{
+  "saved_at": "2026-12-24T21:52:22+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-rahs-9cyx",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159575",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.2
+        }
+      ]
+    },
+    "cvss_score": 8.2,
+    "cvss_vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-538",
+    "description": "Argo CD 是开源的 Kubernetes 持续交付与 GitOps 控制器，Dex 是其内置的单点登录认证组件。\n受影响版本中，启用 Dex 时 argocd-dex-server 由 NewRunDexCommand 调用 dex.GenerateDexConfigYAML 生成 Dex 配置，settings.ReplaceMapSecrets 会把 argocd-cm 中 dex.config 的全部 $secret 引用替换为明文；随后 NewRunDexCommand 用 os.WriteFile(\"/tmp/dex.yaml\", dexCfgBytes, 0o644) 以所有用户可读权限写入文件，NewGenDexConfigCommand 在 argocd-dex gendexcfg -o 指定输出文件时同样以 0o644 写出同一份已解析配置。文件中包含 Argo CD 与 Dex 之间的 OAuth2 客户端密钥，以及 OIDC 客户端密钥、GitHub 和 GitLab OAuth 应用密钥、LDAP 绑定密码等连接器凭据；在挂载该 /tmp 卷的 sidecar 或共享卷容器中以不同于 Dex 的用户 ID 执行代码的本地攻击者，或在执行过 gendexcfg 的多用户主机上拥有本地账户的攻击者，可以读取这些明文凭据，进而以 Argo CD 注册应用身份访问上游身份提供商，或冒充 Argo CD 客户端访问 Dex。默认安装中 Dex pod 的 /tmp 是仅由 Dex 容器使用的独立卷，且 Dex 是其中唯一进程，实际暴露取决于额外 sidecar、共享卷或多用户主机。\n修复版本中通过将 NewRunDexCommand 写入 /tmp/dex.yaml 与 NewGenDexConfigCommand 写入 -o 输出文件的权限由 0o644 改为 0o600，使生成的 Dex 配置仅文件属主可读写；Dex 与写入进程使用同一用户，SSO 功能无需调整配置。该修复已包含在 Argo CD v3.4.15、v3.5.9 和 v3.6.3，v3.3 及更早分支已停止维护。",
+    "effects": [
+      {
+        "comp_name": "github.com/argoproj/argo-cd",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[0.3.3,2.0.0)",
+            "min_fixed_version": "2.0.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v2",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[2.0.0,3.0.0)",
+            "min_fixed_version": "3.0.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v3",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[3.5.0,3.5.9)",
+            "min_fixed_version": "3.5.9",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.6.0,3.6.3)",
+            "min_fixed_version": "3.6.3",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.0.0,3.4.15)",
+            "min_fixed_version": "3.4.15",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "文件和路径信息暴露",
+    "kind_en": "将敏感信息插入外部可访问的文件或目录",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-rahs-9cyx",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-rahs-9cyx",
+        "name": "https://www.oscs1024.com/hd/MPS-rahs-9cyx"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159575",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159575"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/security/advisories/GHSA-8cfq-7w4v-ggm3",
+        "name": "GitHub Security Advisory (GHSA-8cfq-7w4v-ggm3)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/argo-cd-0.3.3-before-3.4.15-3.5.0-before-3.5.9-and-3.6.0-before-3.6.3-world-readable-dex-configuration-exposes-sso-secrets",
+        "name": "VulnCheck Advisory: Argo CD 0.3.3 before 3.4.15, 3.5.0 before 3.5.9, and 3.6.0 before 3.6.3 World-Readable Dex Configuration Exposes SSO Secrets"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Argo CD Dex 配置文件权限过宽导致凭据泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159575",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.2
+        }
+      ]
+    },
+    "cvss_score": 8.2,
+    "cvss_vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-538",
+    "description": "Argo CD 是开源的 Kubernetes 持续交付与 GitOps 控制器，Dex 是其内置的单点登录认证组件。\n受影响版本中，启用 Dex 时 argocd-dex-server 由 NewRunDexCommand 调用 dex.GenerateDexConfigYAML 生成 Dex 配置，settings.ReplaceMapSecrets 会把 argocd-cm 中 dex.config 的全部 $secret 引用替换为明文；随后 NewRunDexCommand 用 os.WriteFile(\"/tmp/dex.yaml\", dexCfgBytes, 0o644) 以所有用户可读权限写入文件，NewGenDexConfigCommand 在 argocd-dex gendexcfg -o 指定输出文件时同样以 0o644 写出同一份已解析配置。文件中包含 Argo CD 与 Dex 之间的 OAuth2 客户端密钥，以及 OIDC 客户端密钥、GitHub 和 GitLab OAuth 应用密钥、LDAP 绑定密码等连接器凭据；在挂载该 /tmp 卷的 sidecar 或共享卷容器中以不同于 Dex 的用户 ID 执行代码的本地攻击者，或在执行过 gendexcfg 的多用户主机上拥有本地账户的攻击者，可以读取这些明文凭据，进而以 Argo CD 注册应用身份访问上游身份提供商，或冒充 Argo CD 客户端访问 Dex。默认安装中 Dex pod 的 /tmp 是仅由 Dex 容器使用的独立卷，且 Dex 是其中唯一进程，实际暴露取决于额外 sidecar、共享卷或多用户主机。\n修复版本中通过将 NewRunDexCommand 写入 /tmp/dex.yaml 与 NewGenDexConfigCommand 写入 -o 输出文件的权限由 0o644 改为 0o600，使生成的 Dex 配置仅文件属主可读写；Dex 与写入进程使用同一用户，SSO 功能无需调整配置。该修复已包含在 Argo CD v3.4.15、v3.5.9 和 v3.6.3，v3.3 及更早分支已停止维护。",
+    "effects": [
+      {
+        "comp_name": "github.com/argoproj/argo-cd",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[0.3.3,2.0.0)",
+            "min_fixed_version": "2.0.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v2",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[2.0.0,3.0.0)",
+            "min_fixed_version": "3.0.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v3",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[3.5.0,3.5.9)",
+            "min_fixed_version": "3.5.9",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.6.0,3.6.3)",
+            "min_fixed_version": "3.6.3",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.0.0,3.4.15)",
+            "min_fixed_version": "3.4.15",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "文件和路径信息暴露",
+    "kind_en": "Insertion of Sensitive Information into Externally-Accessible File or Directory",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-rahs-9cyx",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-rahs-9cyx",
+        "name": "https://www.oscs1024.com/hd/MPS-rahs-9cyx"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159575",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159575"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/security/advisories/GHSA-8cfq-7w4v-ggm3",
+        "name": "GitHub Security Advisory (GHSA-8cfq-7w4v-ggm3)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/argo-cd-0.3.3-before-3.4.15-3.5.0-before-3.5.9-and-3.6.0-before-3.6.3-world-readable-dex-configuration-exposes-sso-secrets",
+        "name": "VulnCheck Advisory: Argo CD 0.3.3 before 3.4.15, 3.5.0 before 3.5.9, and 3.6.0 before 3.6.3 World-Readable Dex Configuration Exposes SSO Secrets"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Argo CD Dex 配置文件权限过宽导致凭据泄露漏洞"
+  },
+  "first_saved_at": "2026-12-24T21:52:22+00:00"
+}

@@ -1,0 +1,253 @@
+{
+  "saved_at": "2026-12-24T21:52:26+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-nzk4-ytpq",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中的访问控制机制未正确实现，这种缺陷通常会导致未授权的用户或资源可以访问程序中的重要数据或资源，从而导致程序崩溃或出现其他错误。",
+        "title": "什么是授权检查错误"
+      },
+      {
+        "content": "- 特权提升攻击：攻击者可以通过利用此缺陷，绕过应用程序的访问控制机制，获取系统管理员权限，从而完全控制系统。\n- 数据泄露攻击：攻击者可以通过利用此缺陷，获取系统中敏感数据，如用户凭证、信用卡信息等。\n- 拒绝服务攻击：攻击者可以通过利用此缺陷，对系统进行拒绝服务攻击，从而使系统无法正常工作。\n- 恶意软件传播：攻击者可以通过利用此缺陷，将恶意软件传播到系统中，从而控制系统或窃取敏感数据。\n",
+        "title": "授权检查错误常见的攻击方式"
+      },
+      {
+        "content": "- 使用访问控制列表 (ACL):使用 ACL 可以限制用户对程序中的不同资源的访问权限。ACL 通常由用户名、权限和资源地址组成，可以确保只有授权用户才能访问程序中的重要数据或资源。\n- 使用访问令牌：使用访问令牌可以确保只有授权用户才能访问程序中的不同资源。令牌通常由用户 ID、权限和资源地址组成，可以确保只有授权用户才能更改令牌的权限。\n- 使用安全审计：在程序中记录安全审计日志，可以确保管理员可以追踪未授权用户的活动。同时，定期审查安全审计日志，可以及时发现未授权的活动并采取相应的措施。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查错误"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159570",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:N/I:H/A:N",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:H/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:H/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-863",
+    "description": "Argo CD 是用于 Kubernetes 的声明式 GitOps 持续交付工具，采用 Apache-2.0 许可开源，通过同步 Git 仓库中的清单文件管理应用部署。\n受影响版本中，已认证且仅持有目标仓库的 `repositories, create` 或 `write-repositories, create` 权限、未持有对应 `update` 权限的用户，可在创建仓库或写仓库请求中设置 `upsert`，指向同一 URL 和项目下已存在的仓库。`Server.CreateRepository` 和 `Server.CreateWriteRepository` 在入口只检查 `create` 权限，收到 `AlreadyExists` 且 `q.Upsert` 为真时，分别直接调用 `s.db.UpdateRepository` 和 `s.db.UpdateWriteRepository`，绕过 `UpdateRepository` 与 `UpdateWriteRepository` 中的 `update` 权限检查，并用请求内容覆盖现有仓库的凭据、代理、`noProxy`、TLS/SSH 设置和 `insecure` 标志，请求中未传入的字段会被清空。攻击者可将现有仓库指向自己控制的代理，并对 HTTPS 仓库设置 `insecure` 以提供恶意清单，使用该仓库的应用（包括自动同步应用）会部署这些清单，或导致清单生成与 source hydrator 推送中断；写仓库覆盖路径还要求已启用 source hydrator，且新凭据通过连接测试。\n修复版本中通过把 `Server.CreateRepository` 和 `Server.CreateWriteRepository` 的 `q.Upsert` 分支改为调用 `s.UpdateRepository` 和 `s.UpdateWriteRepository`，使 upsert 复用直接更新路径的权限校验，调用方必须同时拥有现有仓库和请求仓库上的 `repositories, update` 或 `write-repositories, update` 权限，否则请求被拒绝且原仓库保持不变。Argo CD 3.6.3、3.5.9 和 3.4.15 已包含该修复，修复提交还新增测试验证仅持有 `create` 权限的角色会收到 `PermissionDenied`。2.14.x 分支截至 2026-12-25 的最新正式版 v2.14.21 仍包含该缺陷且未列入修复版本，使用该分支的部署需迁移至上述受支持的修复版本。",
+    "effects": [
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v2",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[2.14.0,2.14.21]",
+            "min_fixed_version": "",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v3",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[3.5.0,3.5.9)",
+            "min_fixed_version": "3.5.9",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.0.0,3.4.15)",
+            "min_fixed_version": "3.4.15",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.6.0,3.6.3)",
+            "min_fixed_version": "3.6.3",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "授权检查错误",
+    "kind_en": "授权错误",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-nzk4-ytpq",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-nzk4-ytpq",
+        "name": "https://www.oscs1024.com/hd/MPS-nzk4-ytpq"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159570",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159570"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/security/advisories/GHSA-mfgm-4p7x-3ccr",
+        "name": "GitHub Security Advisory (GHSA-mfgm-4p7x-3ccr)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/argo-cd-2.14.0-before-3.4.15-3.5.0-before-3.5.9-and-3.6.0-before-3.6.3-authorization-bypass-via-repository-create-upsert",
+        "name": "VulnCheck Advisory: Argo CD 2.14.0 before 3.4.15, 3.5.0 before 3.5.9, and 3.6.0 before 3.6.3 Authorization Bypass via Repository Create Upsert"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Argo CD 仓库 upsert 权限绕过致配置篡改漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中的访问控制机制未正确实现，这种缺陷通常会导致未授权的用户或资源可以访问程序中的重要数据或资源，从而导致程序崩溃或出现其他错误。",
+        "title": "什么是授权检查错误"
+      },
+      {
+        "content": "- 特权提升攻击：攻击者可以通过利用此缺陷，绕过应用程序的访问控制机制，获取系统管理员权限，从而完全控制系统。\n- 数据泄露攻击：攻击者可以通过利用此缺陷，获取系统中敏感数据，如用户凭证、信用卡信息等。\n- 拒绝服务攻击：攻击者可以通过利用此缺陷，对系统进行拒绝服务攻击，从而使系统无法正常工作。\n- 恶意软件传播：攻击者可以通过利用此缺陷，将恶意软件传播到系统中，从而控制系统或窃取敏感数据。\n",
+        "title": "授权检查错误常见的攻击方式"
+      },
+      {
+        "content": "- 使用访问控制列表 (ACL):使用 ACL 可以限制用户对程序中的不同资源的访问权限。ACL 通常由用户名、权限和资源地址组成，可以确保只有授权用户才能访问程序中的重要数据或资源。\n- 使用访问令牌：使用访问令牌可以确保只有授权用户才能访问程序中的不同资源。令牌通常由用户 ID、权限和资源地址组成，可以确保只有授权用户才能更改令牌的权限。\n- 使用安全审计：在程序中记录安全审计日志，可以确保管理员可以追踪未授权用户的活动。同时，定期审查安全审计日志，可以及时发现未授权的活动并采取相应的措施。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查错误"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159570",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:N/I:H/A:N",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:H/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:H/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-863",
+    "description": "Argo CD 是用于 Kubernetes 的声明式 GitOps 持续交付工具，采用 Apache-2.0 许可开源，通过同步 Git 仓库中的清单文件管理应用部署。\n受影响版本中，已认证且仅持有目标仓库的 `repositories, create` 或 `write-repositories, create` 权限、未持有对应 `update` 权限的用户，可在创建仓库或写仓库请求中设置 `upsert`，指向同一 URL 和项目下已存在的仓库。`Server.CreateRepository` 和 `Server.CreateWriteRepository` 在入口只检查 `create` 权限，收到 `AlreadyExists` 且 `q.Upsert` 为真时，分别直接调用 `s.db.UpdateRepository` 和 `s.db.UpdateWriteRepository`，绕过 `UpdateRepository` 与 `UpdateWriteRepository` 中的 `update` 权限检查，并用请求内容覆盖现有仓库的凭据、代理、`noProxy`、TLS/SSH 设置和 `insecure` 标志，请求中未传入的字段会被清空。攻击者可将现有仓库指向自己控制的代理，并对 HTTPS 仓库设置 `insecure` 以提供恶意清单，使用该仓库的应用（包括自动同步应用）会部署这些清单，或导致清单生成与 source hydrator 推送中断；写仓库覆盖路径还要求已启用 source hydrator，且新凭据通过连接测试。\n修复版本中通过把 `Server.CreateRepository` 和 `Server.CreateWriteRepository` 的 `q.Upsert` 分支改为调用 `s.UpdateRepository` 和 `s.UpdateWriteRepository`，使 upsert 复用直接更新路径的权限校验，调用方必须同时拥有现有仓库和请求仓库上的 `repositories, update` 或 `write-repositories, update` 权限，否则请求被拒绝且原仓库保持不变。Argo CD 3.6.3、3.5.9 和 3.4.15 已包含该修复，修复提交还新增测试验证仅持有 `create` 权限的角色会收到 `PermissionDenied`。2.14.x 分支截至 2026-12-25 的最新正式版 v2.14.21 仍包含该缺陷且未列入修复版本，使用该分支的部署需迁移至上述受支持的修复版本。",
+    "effects": [
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v2",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[2.14.0,2.14.21]",
+            "min_fixed_version": "",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v3",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[3.5.0,3.5.9)",
+            "min_fixed_version": "3.5.9",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.0.0,3.4.15)",
+            "min_fixed_version": "3.4.15",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.6.0,3.6.3)",
+            "min_fixed_version": "3.6.3",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "授权检查错误",
+    "kind_en": "Incorrect Authorization",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-nzk4-ytpq",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-nzk4-ytpq",
+        "name": "https://www.oscs1024.com/hd/MPS-nzk4-ytpq"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159570",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159570"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/security/advisories/GHSA-mfgm-4p7x-3ccr",
+        "name": "GitHub Security Advisory (GHSA-mfgm-4p7x-3ccr)"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/argo-cd-2.14.0-before-3.4.15-3.5.0-before-3.5.9-and-3.6.0-before-3.6.3-authorization-bypass-via-repository-create-upsert",
+        "name": "VulnCheck Advisory: Argo CD 2.14.0 before 3.4.15, 3.5.0 before 3.5.9, and 3.6.0 before 3.6.3 Authorization Bypass via Repository Create Upsert"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Argo CD 仓库 upsert 权限绕过致配置篡改漏洞"
+  },
+  "first_saved_at": "2026-12-24T21:52:26+00:00"
+}

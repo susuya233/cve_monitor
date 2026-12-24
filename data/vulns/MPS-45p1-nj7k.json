@@ -1,0 +1,275 @@
+{
+  "saved_at": "2026-12-24T21:52:25+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-45p1-nj7k",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159572",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:N/I:H/A:L",
+          "severity": "high",
+          "base_score": 8.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:L/SC:N/SI:H/SA:L/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.4
+        }
+      ]
+    },
+    "cvss_score": 8.4,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:L/SC:N/SI:H/SA:L/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-22",
+    "description": "Argo CD 是开源的 Kubernetes GitOps 持续交付工具，repo-server 通过 GetManifestsWithFiles API 接收用户上传的 tar 归档，配置管理插件（CMP）sidecar 也会解压 repo-server 转发的归档。\n受影响版本中，server/application/application.go 的 Server.GetManifestsWithFiles 接收 ApplicationManifestQueryWithFiles 流并将归档转发给 repo-server；reposerver/repository/repository.go 的 Service.GenerateManifestWithFiles 调用 manifeststream.ReceiveManifestFileStream，后者使用 util/io/files/tar.go 的 files.Untgz 进入 untar()。untar() 只用 Inbound(target, dstPath) 对条目目标路径做文本检查，未解析同一归档中先前条目已创建的符号链接；tar.TypeSymlink 分支计算 linkTarget 后调用 filepath.EvalSymlinks，目标尚不存在时直接沿用文本路径并通过 os.Symlink 创建链接，使后续条目可把符号链接创建在前一层符号链接目录下；tar.TypeReg 分支随后执行 os.OpenFile(target, ...)，内核沿链式符号链接解析路径并把内容写到 dstPath 之外。拥有任意目标 Application 查看权限的已认证用户（包括默认内置 role:readonly）可发送恶意归档，在 repo-server 的 /tmp 或挂载卷中篡改其他 Application 的仓库检出与缓存 Chart，或在可写 CMP sidecar 中覆盖插件可执行文件，使插件在下次生成清单时以插件凭据执行代码。\n修复版本中通过改造 util/io/files/tar.go 的 untar() 解决该问题：代码使用 os.OpenRoot(dstPath) 创建受限根目录，目录创建、符号链接创建和普通文件写入均通过 dstRoot 执行；新增的 rejectSymlinkAncestors() 检查条目父路径中的每一级目录并拒绝符号链接父目录，符号链接目标通过 dstRoot.Stat 校验，最终由 dstRoot.Symlink 在根目录内创建相对链接。上述修改阻止链式符号链接把写入重定向到 dstPath 之外，修复版本为 v3.3.16、v3.4.11、v3.5.5、v3.6.0-rc3 与 v3.6.0；2.x 分支没有对应发布版本，需迁移至已修复的 v3.x 版本。",
+    "effects": [
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v2",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[2.4.0,2.14.21]",
+            "min_fixed_version": "",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v3",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[3.0.0,3.3.16)",
+            "min_fixed_version": "3.3.16",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.4.0,3.4.11)",
+            "min_fixed_version": "3.4.11",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.5.0,3.5.5)",
+            "min_fixed_version": "3.5.5",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.6.0-rc1,3.6.0-rc3)",
+            "min_fixed_version": "3.6.0-rc3",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "路径遍历",
+    "kind_en": "对受限制目录的路径名的不正确限制（“路径遍历”）",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-45p1-nj7k",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-45p1-nj7k",
+        "name": "https://www.oscs1024.com/hd/MPS-45p1-nj7k"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159572",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159572"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/security/advisories/GHSA-rq7v-q562-vwcq",
+        "name": "GitHub Security Advisory (GHSA-rq7v-q562-vwcq)"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/commit/484181673835e1edede6b8652bdd4fc4fd84a917",
+        "name": "Patch Commit"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/argo-cd-2.4.0-before-3.3.16-3.4.0-before-3.4.11-3.5.0-before-3.5.5-and-3.6.0-rc1-before-3.6.0-rc3-path-traversal-via-symlinks-in-tar-extraction",
+        "name": "VulnCheck Advisory: Argo CD 2.4.0 before 3.3.16, 3.4.0 before 3.4.11, 3.5.0 before 3.5.5, and 3.6.0-rc1 before 3.6.0-rc3 Path Traversal via Symlinks in Tar Extraction"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Argo CD tar解压符号链接路径遍历代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159572",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:N/I:H/A:L",
+          "severity": "high",
+          "base_score": 8.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:L/SC:N/SI:H/SA:L/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.4
+        }
+      ]
+    },
+    "cvss_score": 8.4,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:L/SC:N/SI:H/SA:L/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-22",
+    "description": "Argo CD 是开源的 Kubernetes GitOps 持续交付工具，repo-server 通过 GetManifestsWithFiles API 接收用户上传的 tar 归档，配置管理插件（CMP）sidecar 也会解压 repo-server 转发的归档。\n受影响版本中，server/application/application.go 的 Server.GetManifestsWithFiles 接收 ApplicationManifestQueryWithFiles 流并将归档转发给 repo-server；reposerver/repository/repository.go 的 Service.GenerateManifestWithFiles 调用 manifeststream.ReceiveManifestFileStream，后者使用 util/io/files/tar.go 的 files.Untgz 进入 untar()。untar() 只用 Inbound(target, dstPath) 对条目目标路径做文本检查，未解析同一归档中先前条目已创建的符号链接；tar.TypeSymlink 分支计算 linkTarget 后调用 filepath.EvalSymlinks，目标尚不存在时直接沿用文本路径并通过 os.Symlink 创建链接，使后续条目可把符号链接创建在前一层符号链接目录下；tar.TypeReg 分支随后执行 os.OpenFile(target, ...)，内核沿链式符号链接解析路径并把内容写到 dstPath 之外。拥有任意目标 Application 查看权限的已认证用户（包括默认内置 role:readonly）可发送恶意归档，在 repo-server 的 /tmp 或挂载卷中篡改其他 Application 的仓库检出与缓存 Chart，或在可写 CMP sidecar 中覆盖插件可执行文件，使插件在下次生成清单时以插件凭据执行代码。\n修复版本中通过改造 util/io/files/tar.go 的 untar() 解决该问题：代码使用 os.OpenRoot(dstPath) 创建受限根目录，目录创建、符号链接创建和普通文件写入均通过 dstRoot 执行；新增的 rejectSymlinkAncestors() 检查条目父路径中的每一级目录并拒绝符号链接父目录，符号链接目标通过 dstRoot.Stat 校验，最终由 dstRoot.Symlink 在根目录内创建相对链接。上述修改阻止链式符号链接把写入重定向到 dstPath 之外，修复版本为 v3.3.16、v3.4.11、v3.5.5、v3.6.0-rc3 与 v3.6.0；2.x 分支没有对应发布版本，需迁移至已修复的 v3.x 版本。",
+    "effects": [
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v2",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[2.4.0,2.14.21]",
+            "min_fixed_version": "",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "github.com/argoproj/argo-cd/v3",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[3.0.0,3.3.16)",
+            "min_fixed_version": "3.3.16",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.4.0,3.4.11)",
+            "min_fixed_version": "3.4.11",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.5.0,3.5.5)",
+            "min_fixed_version": "3.5.5",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[3.6.0-rc1,3.6.0-rc3)",
+            "min_fixed_version": "3.6.0-rc3",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "路径遍历",
+    "kind_en": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-45p1-nj7k",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-45p1-nj7k",
+        "name": "https://www.oscs1024.com/hd/MPS-45p1-nj7k"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159572",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159572"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/security/advisories/GHSA-rq7v-q562-vwcq",
+        "name": "GitHub Security Advisory (GHSA-rq7v-q562-vwcq)"
+      },
+      {
+        "url": "https://github.com/argoproj/argo-cd/commit/484181673835e1edede6b8652bdd4fc4fd84a917",
+        "name": "Patch Commit"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/argo-cd-2.4.0-before-3.3.16-3.4.0-before-3.4.11-3.5.0-before-3.5.5-and-3.6.0-rc1-before-3.6.0-rc3-path-traversal-via-symlinks-in-tar-extraction",
+        "name": "VulnCheck Advisory: Argo CD 2.4.0 before 3.3.16, 3.4.0 before 3.4.11, 3.5.0 before 3.5.5, and 3.6.0-rc1 before 3.6.0-rc3 Path Traversal via Symlinks in Tar Extraction"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Argo CD tar解压符号链接路径遍历代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-24T21:52:25+00:00"
+}
