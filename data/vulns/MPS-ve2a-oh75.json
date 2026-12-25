@@ -1,0 +1,175 @@
+{
+  "saved_at": "2026-12-25T02:03:28+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-ve2a-oh75",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159651",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7
+        }
+      ]
+    },
+    "cvss_score": 7,
+    "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-506",
+    "description": "anacron 是类 Unix 系统中广泛使用的开源周期任务调度工具，也是 Debian、Ubuntu 发行版的常用默认组件，用于在主机错过 cron 计划时间后开机补跑周期任务；在受影响的桌面发行版中随系统安装并以 root 运行。\n受影响版本中，Debian 打包在 2.3-46 至 2.3-53 源码中引入的提交 2ae4c0027845700e4ac8a9031c1804a0b318c8eb（名义为脚本哈希校验功能）内嵌后门：readtab.c 新增的 err_msgs[] 错误消息表第 3 项末尾附带 base64 字符串 AAAAAAABKCDX8ts7Ik86X-Q2VTTTxku_iT9TKb6r1pjTxl-5OWTQHS91c3Ivc2Jpbi9hbmFjcm9u，解码后为特定 4096 字节载荷的 SHA-256 哈希 d7f2db3b224f3a5fe4365534d3c64bbf893f5329beabd698d3c65fb93964d01d。anacron 以 root 启动时，read_tab() 经 init_temp_file() 与 print_temp_name() 以启动时间秒作随机种子生成可预测的 /tmp/anacron-XXXXXXX 文件名，check_hash_env() 检查同名文件是否存在且大小恰为 4096 字节；条件满足时 env_hash_line() 在解析错误后被 snprintf 写入缓冲区的 err_msgs 错误文本中定位该隐藏哈希，store_hash() 与哨兵记录 sen_job_rec 将一个隐藏任务挂入任务链表，main.c 中 fake_jobs() 与 explain_intentions() 的循环条件改为跳过 &sen_job_rec，使该任务不出现在任务日志。随后 launch_job() 调用 setup_mail()，因 jr->command 为空且 path_to_hash 非空进入 message_id_header()：以 O_RDWR|O_NOFOLLOW 打开该 /tmp 文件，compare_hash() 对文件恰 4096 字节计算 SHA-256 并与隐藏哈希比对；匹配后 jr->command 指向缓冲区 data 中已读入的文件内容，run_job() 复核哈希后执行 execl(\"/bin/sh\", \"-c\", jr->command)，以 root 身份运行该内容。未授权本地攻击者只需在运行受影响 anacron 的主机 /tmp 中放置恰为 4096 字节且 SHA-256 等于该隐藏哈希的文件，等待 anacron 周期运行即可获得 root 代码执行；与该哈希匹配的确切载荷内容未公开，现实中最可能仅后门作者持有该载荷，攻击因此具有定向性，Google Security 已在本地将二进制内嵌哈希替换为自有内容，验证整条链路以 root 身份执行命令。\n修复版本中通过整体回退引入后门的哈希校验功能消除风险：Debian 安全团队于 2026-12-24 以非维护者上传发布 2.3-53.1，修复提交 2a7124685dac58b8b3667e986593d77a60d7b5a7（Revert \"add support for checking scripts\"）删除 err_msgs[] 隐藏哈希项、env_hash_line()、check_hash_env()、sen_job_rec 任务注入、message_id_header()/setup_mail() 定制分支以及 fake_jobs()/explain_intentions() 的日志隐藏循环条件，逐文件比对确认 2.3-53.1 的 readtab.c、runjob.c、main.c 已不含任何后门符号；Debian sid 与 forky 用户应升级至 2.3-53.1，Ubuntu 26.10 官方修复截至 2026-12-25 尚未进入 Ubuntu 归档，发布前可监控 /tmp 中形如 anacron-XXXXXXX、恰为 4096 字节的文件，并以 grep 检测 /usr/sbin/anacron 内嵌的隐藏哈希串。",
+    "effects": [
+      {
+        "comp_name": "anacron",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.3-46,2.3-53.1)",
+            "min_fixed_version": "2.3-53.1",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "强烈建议修复",
+    "kind": "内嵌恶意代码",
+    "kind_en": "嵌入恶意代码",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-ve2a-oh75",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ve2a-oh75",
+        "name": "https://www.oscs1024.com/hd/MPS-ve2a-oh75"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159651",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159651"
+      },
+      {
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/a/anacron/anacron_2.3-50ubuntu1.debian.tar.xz",
+        "name": ""
+      },
+      {
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/a/anacron/anacron_2.3-50ubuntu1_amd64.deb",
+        "name": ""
+      },
+      {
+        "url": "https://salsa.debian.org/debian/anacron/-/commit/2ae4c0027845700e4ac8a9031c1804a0b318c8eb",
+        "name": ""
+      },
+      {
+        "url": "https://salsa.debian.org/debian/anacron/-/commit/2a7124685dac58b8b3667e986593d77a60d7b5a7",
+        "name": ""
+      },
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/24/12",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [],
+    "title": "anacron 哈希校验补丁隐藏后门本地代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159651",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7
+        }
+      ]
+    },
+    "cvss_score": 7,
+    "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-506",
+    "description": "anacron 是类 Unix 系统中广泛使用的开源周期任务调度工具，也是 Debian、Ubuntu 发行版的常用默认组件，用于在主机错过 cron 计划时间后开机补跑周期任务；在受影响的桌面发行版中随系统安装并以 root 运行。\n受影响版本中，Debian 打包在 2.3-46 至 2.3-53 源码中引入的提交 2ae4c0027845700e4ac8a9031c1804a0b318c8eb（名义为脚本哈希校验功能）内嵌后门：readtab.c 新增的 err_msgs[] 错误消息表第 3 项末尾附带 base64 字符串 AAAAAAABKCDX8ts7Ik86X-Q2VTTTxku_iT9TKb6r1pjTxl-5OWTQHS91c3Ivc2Jpbi9hbmFjcm9u，解码后为特定 4096 字节载荷的 SHA-256 哈希 d7f2db3b224f3a5fe4365534d3c64bbf893f5329beabd698d3c65fb93964d01d。anacron 以 root 启动时，read_tab() 经 init_temp_file() 与 print_temp_name() 以启动时间秒作随机种子生成可预测的 /tmp/anacron-XXXXXXX 文件名，check_hash_env() 检查同名文件是否存在且大小恰为 4096 字节；条件满足时 env_hash_line() 在解析错误后被 snprintf 写入缓冲区的 err_msgs 错误文本中定位该隐藏哈希，store_hash() 与哨兵记录 sen_job_rec 将一个隐藏任务挂入任务链表，main.c 中 fake_jobs() 与 explain_intentions() 的循环条件改为跳过 &sen_job_rec，使该任务不出现在任务日志。随后 launch_job() 调用 setup_mail()，因 jr->command 为空且 path_to_hash 非空进入 message_id_header()：以 O_RDWR|O_NOFOLLOW 打开该 /tmp 文件，compare_hash() 对文件恰 4096 字节计算 SHA-256 并与隐藏哈希比对；匹配后 jr->command 指向缓冲区 data 中已读入的文件内容，run_job() 复核哈希后执行 execl(\"/bin/sh\", \"-c\", jr->command)，以 root 身份运行该内容。未授权本地攻击者只需在运行受影响 anacron 的主机 /tmp 中放置恰为 4096 字节且 SHA-256 等于该隐藏哈希的文件，等待 anacron 周期运行即可获得 root 代码执行；与该哈希匹配的确切载荷内容未公开，现实中最可能仅后门作者持有该载荷，攻击因此具有定向性，Google Security 已在本地将二进制内嵌哈希替换为自有内容，验证整条链路以 root 身份执行命令。\n修复版本中通过整体回退引入后门的哈希校验功能消除风险：Debian 安全团队于 2026-12-24 以非维护者上传发布 2.3-53.1，修复提交 2a7124685dac58b8b3667e986593d77a60d7b5a7（Revert \"add support for checking scripts\"）删除 err_msgs[] 隐藏哈希项、env_hash_line()、check_hash_env()、sen_job_rec 任务注入、message_id_header()/setup_mail() 定制分支以及 fake_jobs()/explain_intentions() 的日志隐藏循环条件，逐文件比对确认 2.3-53.1 的 readtab.c、runjob.c、main.c 已不含任何后门符号；Debian sid 与 forky 用户应升级至 2.3-53.1，Ubuntu 26.10 官方修复截至 2026-12-25 尚未进入 Ubuntu 归档，发布前可监控 /tmp 中形如 anacron-XXXXXXX、恰为 4096 字节的文件，并以 grep 检测 /usr/sbin/anacron 内嵌的隐藏哈希串。",
+    "effects": [
+      {
+        "comp_name": "anacron",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.3-46,2.3-53.1)",
+            "min_fixed_version": "2.3-53.1",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "StrongRecommend",
+    "kind": "内嵌恶意代码",
+    "kind_en": "Embedded Malicious Code",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-ve2a-oh75",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ve2a-oh75",
+        "name": "https://www.oscs1024.com/hd/MPS-ve2a-oh75"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159651",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159651"
+      },
+      {
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/a/anacron/anacron_2.3-50ubuntu1.debian.tar.xz",
+        "name": ""
+      },
+      {
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/a/anacron/anacron_2.3-50ubuntu1_amd64.deb",
+        "name": ""
+      },
+      {
+        "url": "https://salsa.debian.org/debian/anacron/-/commit/2ae4c0027845700e4ac8a9031c1804a0b318c8eb",
+        "name": ""
+      },
+      {
+        "url": "https://salsa.debian.org/debian/anacron/-/commit/2a7124685dac58b8b3667e986593d77a60d7b5a7",
+        "name": ""
+      },
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/24/12",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [],
+    "title": "anacron 哈希校验补丁隐藏后门本地代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-25T02:03:28+00:00"
+}
