@@ -1,0 +1,149 @@
+{
+  "saved_at": "2026-12-25T21:52:21+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-7iqa-25xl",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-132813",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ]
+    },
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "cwe": "CWE-789",
+    "description": "strongSwan 是一个开源的 IPsec/IKEv2 VPN 实现方案，广泛用于 Linux 平台的企业网关、防火墙与安全接入设备。libpttls 是其中实现 TCG PT-TLS 协议的库，用于网络准入控制（TNC）场景下在 TLS 之上承载完整性评估消息；tnc-pdp 插件基于该库提供 PT-TLS 策略决策点（PDP）服务，pt-tls-client 为配套命令行客户端。\n受影响版本中，libpttls 的 pt_tls_read() 函数从 PT-TLS 消息 16 字节头部解析出 32 位 Message Length 字段后，仅拒绝小于头部长度的取值，未与仅用于出站缓冲区上限的 PT_TLS_MAX_MESSAGE_LEN（约 2 MiB）比对，随后 read_tls() 按宣告长度直接调用 malloc() 分配消息缓冲区且不检查返回值。tnc-pdp 插件使用 PT_TLS_AUTH_TLS_OR_SASL 模式，首次 pt_tls_read() 发生在版本协商阶段、先于任何客户端认证，因此完成 TLS 握手的未认证远程攻击者只需发送一个宣告长度最大为 0xffffffff 的 16 字节首包即可触发：内存分配失败时缓冲区指针为 NULL，buf + total 被传入 TLS socket 的 read() 方法，构成空指针解引用使进程崩溃；分配成功时最多占用近 4 GiB 内存造成内存耗尽，read_tls() 还会持续阻塞等待宣告字节到达，可能无限期阻塞处理线程。主动连接恶意或被入侵服务器的 pt-tls-client 工具以相同方式受影响。厂商确认该缺陷无法导致远程代码执行。\n修复版本中通过，strongSwan 6.2.0 以修复 commit f92a1f58b78f 在 pt_tls_read() 中增加对 PT_TLS_MAX_MESSAGE_LEN 的上限校验，超限消息直接判定非法并返回 NULL，不再触发任何缓冲区分配；read_tls() 在 malloc() 返回空指针时立即返回 NULL，消除空指针解引用路径，内存耗尽与线程阻塞风险随之消除。未加载 tnc-pdp 插件的部署不受远程攻击影响，该插件默认不构建；已加载该插件的部署可在升级前通过设置 charon.plugins.tnc-pdp.pt_tls.enable = no 关闭 PT-TLS 服务，基于 RADIUS 的 PDP 功能保持可用，旧维护版本可使用厂商提供的 5.1.1 至 6.1.0 回移植补丁。",
+    "effects": [
+      {
+        "comp_name": "strongswan",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[5.0.3,6.2.0)",
+            "min_fixed_version": "6.2.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "未经控制的内存分配",
+    "kind_en": "大小值过大的内存分配",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-7iqa-25xl",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-7iqa-25xl",
+        "name": "https://www.oscs1024.com/hd/MPS-7iqa-25xl"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-132813",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-132813"
+      },
+      {
+        "url": "https://strongswan.org/security/CVE-2026-132813.html",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "strongSwan libpttls消息长度未限制拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-132813",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ]
+    },
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "cwe": "CWE-789",
+    "description": "strongSwan 是一个开源的 IPsec/IKEv2 VPN 实现方案，广泛用于 Linux 平台的企业网关、防火墙与安全接入设备。libpttls 是其中实现 TCG PT-TLS 协议的库，用于网络准入控制（TNC）场景下在 TLS 之上承载完整性评估消息；tnc-pdp 插件基于该库提供 PT-TLS 策略决策点（PDP）服务，pt-tls-client 为配套命令行客户端。\n受影响版本中，libpttls 的 pt_tls_read() 函数从 PT-TLS 消息 16 字节头部解析出 32 位 Message Length 字段后，仅拒绝小于头部长度的取值，未与仅用于出站缓冲区上限的 PT_TLS_MAX_MESSAGE_LEN（约 2 MiB）比对，随后 read_tls() 按宣告长度直接调用 malloc() 分配消息缓冲区且不检查返回值。tnc-pdp 插件使用 PT_TLS_AUTH_TLS_OR_SASL 模式，首次 pt_tls_read() 发生在版本协商阶段、先于任何客户端认证，因此完成 TLS 握手的未认证远程攻击者只需发送一个宣告长度最大为 0xffffffff 的 16 字节首包即可触发：内存分配失败时缓冲区指针为 NULL，buf + total 被传入 TLS socket 的 read() 方法，构成空指针解引用使进程崩溃；分配成功时最多占用近 4 GiB 内存造成内存耗尽，read_tls() 还会持续阻塞等待宣告字节到达，可能无限期阻塞处理线程。主动连接恶意或被入侵服务器的 pt-tls-client 工具以相同方式受影响。厂商确认该缺陷无法导致远程代码执行。\n修复版本中通过，strongSwan 6.2.0 以修复 commit f92a1f58b78f 在 pt_tls_read() 中增加对 PT_TLS_MAX_MESSAGE_LEN 的上限校验，超限消息直接判定非法并返回 NULL，不再触发任何缓冲区分配；read_tls() 在 malloc() 返回空指针时立即返回 NULL，消除空指针解引用路径，内存耗尽与线程阻塞风险随之消除。未加载 tnc-pdp 插件的部署不受远程攻击影响，该插件默认不构建；已加载该插件的部署可在升级前通过设置 charon.plugins.tnc-pdp.pt_tls.enable = no 关闭 PT-TLS 服务，基于 RADIUS 的 PDP 功能保持可用，旧维护版本可使用厂商提供的 5.1.1 至 6.1.0 回移植补丁。",
+    "effects": [
+      {
+        "comp_name": "strongswan",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[5.0.3,6.2.0)",
+            "min_fixed_version": "6.2.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "未经控制的内存分配",
+    "kind_en": "Memory Allocation with Excessive Size Value",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-7iqa-25xl",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-7iqa-25xl",
+        "name": "https://www.oscs1024.com/hd/MPS-7iqa-25xl"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-132813",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-132813"
+      },
+      {
+        "url": "https://strongswan.org/security/CVE-2026-132813.html",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "strongSwan libpttls消息长度未限制拒绝服务漏洞"
+  },
+  "first_saved_at": "2026-12-25T21:52:21+00:00"
+}

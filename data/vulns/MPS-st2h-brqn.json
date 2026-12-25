@@ -1,0 +1,175 @@
+{
+  "saved_at": "2026-12-25T21:52:20+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-st2h-brqn",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用了空指针，并在不进行有效检查的情况下对其进行取消引用操作。当程序试图取消引用空指针时，由于空指针不指向任何有效的内存地址，会导致程序崩溃或产生未定义的行为。这种错误通常发生在开发者未对指针进行正确的初始化或验证时。",
+        "title": "什么是空指针取消引用"
+      },
+      {
+        "content": "- 拒绝服务：攻击者可以通过构造恶意输入或请求，触发程序中的空指针取消引用错误，导致程序崩溃或无法正常运行。这可能导致拒绝服务攻击，使系统无法提供正常的服务。\r\n- 内存信息泄露：攻击者可以通过利用空指针取消引用错误，访问程序中的敏感内存信息。这可能包括栈上的变量、函数指针或其他敏感数据，从而暴露系统的机密信息。\r\n- 代码执行：在某些情况下，空指针取消引用错误可能导致执行恶意代码或注入恶意代码的机会。攻击者可以通过精心构造的输入，利用空指针取消引用错误来执行任意的代码，进而获取系统控制权或执行未经授权的操作。",
+        "title": "空指针取消引用常见的攻击方式"
+      },
+      {
+        "content": "- 指针初始化和验证：开发者应该正确地初始化指针，并在使用指针之前进行有效的验证，确保指针不为空。在取消引用指针之前，应始终检查其是否为空。\r\n- 异常处理和错误恢复：程序应该具备健壮的异常处理和错误恢复机制，以便在发生空指针取消引用错误时能够适当地处理异常，而不是导致程序崩溃或暴露敏感信息。\r\n- 防御性编程：采用防御性编程的原则，如避免在未经验证的指针上进行操作，避免使用未初始化的指针等，以防止空指针取消引用错误的发生。\r\n- 静态代码分析和测试：使用静态代码分析工具和测试技术来检测和识别潜在的空指针取消引用错误。这些工具可以帮助发现代码中可能存在的空指针问题，并及时修复。\r\n- 强制性编码标准和最佳实践：制定强制性的编码标准和最佳实践，包括良好的指针使用和管理规范，以帮助开发者编写更可靠、安全的代码。",
+        "title": "如何预防空指针取消引用"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-132817",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ]
+    },
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "cwe": "CWE-476",
+    "description": "strongSwan 是一个开源的 IPsec/IKEv2 VPN 实现，广泛用于 Linux 服务器与企业网关上的站点到站点及远程访问 VPN，其守护进程 charon（libcharon 库）负责 IKEv2 密钥协商与 IKE SA 管理。\n受影响版本中，IKEv2 任务管理器 task_manager_v2.c 的 reject_request() 在 IKE_CREATED 或 IKE_CONNECTING 状态下只拒绝 CREATE_CHILD_SA 与 IKE_FOLLOWUP_KE 两类请求，INFORMATIONAL 不在拒绝范围内。响应方处理 IKE_SA_INIT 时会为 IKE SA 预置 ike-auth-lifetime、ike-mobike 等被动任务，process_request() 收到替代 IKE_AUTH 到达的 INFORMATIONAL 请求时不再创建新任务，而是交给这些已排队任务处理。其中 ike_auth_lifetime.c 的 process_r() 不检查认证状态，对任何 INFORMATIONAL 请求调用 process_payloads()；请求携带 AUTH_LIFETIME notify 时，process_payloads() 调用 ike_sa_t::set_auth_lifetime()，该函数无条件解引用 IKE SA 的 peer 配置，而 peer 配置要到处理 IKE_AUTH 时才被选择并赋值，此刻仍为 NULL，空指针解引用使 charon 守护进程崩溃，造成 VPN 服务整体拒绝服务。未授权远程攻击者向易受攻击的 IKEv2 响应方发送 IKE_SA_INIT 请求并在收到响应后，可发送一条加密的 INFORMATIONAL 请求并附带 AUTH_LIFETIME notify，无需完成 IKE_AUTH 认证。结构类似的 ike-mobike 任务同样缺少该状态检查，会在未认证的 IKE SA 上处理 UPDATE_SA_ADDRESSES 等 MOBIKE notify，后果较轻。官方确认该漏洞无法用于远程代码执行。\n修复版本中通过收紧 task_manager_v2.c 的 reject_request() 修复：IKE_CREATED 或 IKE_CONNECTING 状态下，除 IKE_SA_INIT、IKE_AUTH 等明确允许的交换类型外一律拒绝，INFORMATIONAL 请求在未建立的 IKE SA 上被直接丢弃；同时为 ike_auth_lifetime.c 的 process_r() 与 ike_mobike.c 的 process_r()、build_r() 增加 COND_AUTHENTICATED 条件检查作为纵深防御，并新增 tests/suites/test_informational.c 回归测试验证未建立的 IKE SA 会拒绝 INFORMATIONAL 请求。该修复随 strongSwan 6.2.0（2026-12-07 发布）提供；官方同时为 5.5.0 及以上的旧版本提供独立补丁，5.9.6 之前的补丁不包含 COND_AUTHENTICATED 纵深防御检查，5.5.0 之前的版本不再获得补丁支持，需升级或自行迁移。无法及时升级的部署可通过 remote_addrs 或防火墙规则将 IKEv2 对端限制为可信来源地址，以消除远程触发条件。",
+    "effects": [
+      {
+        "comp_name": "strongswan",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.1.9,6.2.0)",
+            "min_fixed_version": "6.2.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "空指针取消引用",
+    "kind_en": "空指针取消引用",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-st2h-brqn",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-st2h-brqn",
+        "name": "https://www.oscs1024.com/hd/MPS-st2h-brqn"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-132817",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-132817"
+      },
+      {
+        "url": "https://strongswan.org/security/CVE-2026-132817.html",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "strongSwan libcharon IKEv2 状态校验缺失拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用了空指针，并在不进行有效检查的情况下对其进行取消引用操作。当程序试图取消引用空指针时，由于空指针不指向任何有效的内存地址，会导致程序崩溃或产生未定义的行为。这种错误通常发生在开发者未对指针进行正确的初始化或验证时。",
+        "title": "什么是空指针取消引用"
+      },
+      {
+        "content": "- 拒绝服务：攻击者可以通过构造恶意输入或请求，触发程序中的空指针取消引用错误，导致程序崩溃或无法正常运行。这可能导致拒绝服务攻击，使系统无法提供正常的服务。\r\n- 内存信息泄露：攻击者可以通过利用空指针取消引用错误，访问程序中的敏感内存信息。这可能包括栈上的变量、函数指针或其他敏感数据，从而暴露系统的机密信息。\r\n- 代码执行：在某些情况下，空指针取消引用错误可能导致执行恶意代码或注入恶意代码的机会。攻击者可以通过精心构造的输入，利用空指针取消引用错误来执行任意的代码，进而获取系统控制权或执行未经授权的操作。",
+        "title": "空指针取消引用常见的攻击方式"
+      },
+      {
+        "content": "- 指针初始化和验证：开发者应该正确地初始化指针，并在使用指针之前进行有效的验证，确保指针不为空。在取消引用指针之前，应始终检查其是否为空。\r\n- 异常处理和错误恢复：程序应该具备健壮的异常处理和错误恢复机制，以便在发生空指针取消引用错误时能够适当地处理异常，而不是导致程序崩溃或暴露敏感信息。\r\n- 防御性编程：采用防御性编程的原则，如避免在未经验证的指针上进行操作，避免使用未初始化的指针等，以防止空指针取消引用错误的发生。\r\n- 静态代码分析和测试：使用静态代码分析工具和测试技术来检测和识别潜在的空指针取消引用错误。这些工具可以帮助发现代码中可能存在的空指针问题，并及时修复。\r\n- 强制性编码标准和最佳实践：制定强制性的编码标准和最佳实践，包括良好的指针使用和管理规范，以帮助开发者编写更可靠、安全的代码。",
+        "title": "如何预防空指针取消引用"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-132817",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ]
+    },
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "cwe": "CWE-476",
+    "description": "strongSwan 是一个开源的 IPsec/IKEv2 VPN 实现，广泛用于 Linux 服务器与企业网关上的站点到站点及远程访问 VPN，其守护进程 charon（libcharon 库）负责 IKEv2 密钥协商与 IKE SA 管理。\n受影响版本中，IKEv2 任务管理器 task_manager_v2.c 的 reject_request() 在 IKE_CREATED 或 IKE_CONNECTING 状态下只拒绝 CREATE_CHILD_SA 与 IKE_FOLLOWUP_KE 两类请求，INFORMATIONAL 不在拒绝范围内。响应方处理 IKE_SA_INIT 时会为 IKE SA 预置 ike-auth-lifetime、ike-mobike 等被动任务，process_request() 收到替代 IKE_AUTH 到达的 INFORMATIONAL 请求时不再创建新任务，而是交给这些已排队任务处理。其中 ike_auth_lifetime.c 的 process_r() 不检查认证状态，对任何 INFORMATIONAL 请求调用 process_payloads()；请求携带 AUTH_LIFETIME notify 时，process_payloads() 调用 ike_sa_t::set_auth_lifetime()，该函数无条件解引用 IKE SA 的 peer 配置，而 peer 配置要到处理 IKE_AUTH 时才被选择并赋值，此刻仍为 NULL，空指针解引用使 charon 守护进程崩溃，造成 VPN 服务整体拒绝服务。未授权远程攻击者向易受攻击的 IKEv2 响应方发送 IKE_SA_INIT 请求并在收到响应后，可发送一条加密的 INFORMATIONAL 请求并附带 AUTH_LIFETIME notify，无需完成 IKE_AUTH 认证。结构类似的 ike-mobike 任务同样缺少该状态检查，会在未认证的 IKE SA 上处理 UPDATE_SA_ADDRESSES 等 MOBIKE notify，后果较轻。官方确认该漏洞无法用于远程代码执行。\n修复版本中通过收紧 task_manager_v2.c 的 reject_request() 修复：IKE_CREATED 或 IKE_CONNECTING 状态下，除 IKE_SA_INIT、IKE_AUTH 等明确允许的交换类型外一律拒绝，INFORMATIONAL 请求在未建立的 IKE SA 上被直接丢弃；同时为 ike_auth_lifetime.c 的 process_r() 与 ike_mobike.c 的 process_r()、build_r() 增加 COND_AUTHENTICATED 条件检查作为纵深防御，并新增 tests/suites/test_informational.c 回归测试验证未建立的 IKE SA 会拒绝 INFORMATIONAL 请求。该修复随 strongSwan 6.2.0（2026-12-07 发布）提供；官方同时为 5.5.0 及以上的旧版本提供独立补丁，5.9.6 之前的补丁不包含 COND_AUTHENTICATED 纵深防御检查，5.5.0 之前的版本不再获得补丁支持，需升级或自行迁移。无法及时升级的部署可通过 remote_addrs 或防火墙规则将 IKEv2 对端限制为可信来源地址，以消除远程触发条件。",
+    "effects": [
+      {
+        "comp_name": "strongswan",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.1.9,6.2.0)",
+            "min_fixed_version": "6.2.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "空指针取消引用",
+    "kind_en": "NULL Pointer Dereference",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-st2h-brqn",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-st2h-brqn",
+        "name": "https://www.oscs1024.com/hd/MPS-st2h-brqn"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-132817",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-132817"
+      },
+      {
+        "url": "https://strongswan.org/security/CVE-2026-132817.html",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "strongSwan libcharon IKEv2 状态校验缺失拒绝服务漏洞"
+  },
+  "first_saved_at": "2026-12-25T21:52:20+00:00"
+}

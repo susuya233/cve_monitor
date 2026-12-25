@@ -1,0 +1,149 @@
+{
+  "saved_at": "2026-12-25T21:52:19+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-a4ht-517o",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-132820",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.2
+        }
+      ]
+    },
+    "cvss_score": 8.2,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N",
+    "cwe": "CWE-295",
+    "description": "strongSwan 是开源的 IPsec/IKE VPN 实现，主要在 Linux 平台用作 VPN 网关与客户端，其核心库 libstrongswan 中默认构建并加载的 x509 插件负责解析与验证 X.509 证书。\n受影响版本中，libstrongswan 的 asn1_known_oid() 函数将 DER 编码的 OID 按字节匹配到 oid_names[] 字典树，成员 down 为 0 表示该节点是已知 OID 的终点。该函数在输入仍剩余尾随字节时提前返回匹配到的终点 OID，形如 2.5.29.19.1 的扩展 OID 被误判为已知的 basicConstraints（2.5.29.19）。x509 插件的 parse_certificate() 依赖 asn1_known_oid() 识别证书扩展类型，并对匹配结果调用 parse_basicConstraints() 解析扩展值。持有受信任 CA 所签发证书的攻击者，在该 CA 把攻击者提供的未知扩展 OID 与扩展值复制进证书时，扩展值中 CA=TRUE 的 basicConstraints 结构使证书被标记 X509_CA 标志。签发 CA 只把该扩展视为未知扩展，可能直接从证书签名请求复制而不施加 basicConstraints 语义。信任链验证中 issued_by() 要求签发者证书具备 X509_CA 标志，攻击者因此能把该证书充当中间 CA 为其他身份签发证书，签出的证书能够通过以受信任 CA 为根的信任链验证，可导致冒充 VPN 网关或客户端身份，并视配置形成认证绕过。\n修复版本中通过 asn1_known_oid() 拆分终点判定逻辑消除缺陷：输入字节全部消耗后才返回终点 OID；仍有剩余字节且字典树无后续子节点时返回 OID_UNKNOWN；存在子节点时继续向子节点推进，前缀匹配行为不再存在。同一提交在测试用例 test_asn1.c 中新增断言，basicConstraints 前缀加尾随字节（55 1d 13 01）必须解析为 OID_UNKNOWN。strongSwan 6.2.0 已包含该修复，暂无法升级的旧版本可应用官方提供的 4.0.0-4.3.4、4.3.5-5.1.1、5.1.2-6.1.0 区间回移植补丁。",
+    "effects": [
+      {
+        "comp_name": "strongswan",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.0.0,6.2.0)",
+            "min_fixed_version": "6.2.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "证书验证不恰当",
+    "kind_en": "证书验证不当",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-a4ht-517o",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-a4ht-517o",
+        "name": "https://www.oscs1024.com/hd/MPS-a4ht-517o"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-132820",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-132820"
+      },
+      {
+        "url": "https://strongswan.org/security/CVE-2026-132820.html",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "strongSwan X.509 OID 前缀匹配认证绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-132820",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.2
+        }
+      ]
+    },
+    "cvss_score": 8.2,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N",
+    "cwe": "CWE-295",
+    "description": "strongSwan 是开源的 IPsec/IKE VPN 实现，主要在 Linux 平台用作 VPN 网关与客户端，其核心库 libstrongswan 中默认构建并加载的 x509 插件负责解析与验证 X.509 证书。\n受影响版本中，libstrongswan 的 asn1_known_oid() 函数将 DER 编码的 OID 按字节匹配到 oid_names[] 字典树，成员 down 为 0 表示该节点是已知 OID 的终点。该函数在输入仍剩余尾随字节时提前返回匹配到的终点 OID，形如 2.5.29.19.1 的扩展 OID 被误判为已知的 basicConstraints（2.5.29.19）。x509 插件的 parse_certificate() 依赖 asn1_known_oid() 识别证书扩展类型，并对匹配结果调用 parse_basicConstraints() 解析扩展值。持有受信任 CA 所签发证书的攻击者，在该 CA 把攻击者提供的未知扩展 OID 与扩展值复制进证书时，扩展值中 CA=TRUE 的 basicConstraints 结构使证书被标记 X509_CA 标志。签发 CA 只把该扩展视为未知扩展，可能直接从证书签名请求复制而不施加 basicConstraints 语义。信任链验证中 issued_by() 要求签发者证书具备 X509_CA 标志，攻击者因此能把该证书充当中间 CA 为其他身份签发证书，签出的证书能够通过以受信任 CA 为根的信任链验证，可导致冒充 VPN 网关或客户端身份，并视配置形成认证绕过。\n修复版本中通过 asn1_known_oid() 拆分终点判定逻辑消除缺陷：输入字节全部消耗后才返回终点 OID；仍有剩余字节且字典树无后续子节点时返回 OID_UNKNOWN；存在子节点时继续向子节点推进，前缀匹配行为不再存在。同一提交在测试用例 test_asn1.c 中新增断言，basicConstraints 前缀加尾随字节（55 1d 13 01）必须解析为 OID_UNKNOWN。strongSwan 6.2.0 已包含该修复，暂无法升级的旧版本可应用官方提供的 4.0.0-4.3.4、4.3.5-5.1.1、5.1.2-6.1.0 区间回移植补丁。",
+    "effects": [
+      {
+        "comp_name": "strongswan",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.0.0,6.2.0)",
+            "min_fixed_version": "6.2.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "证书验证不恰当",
+    "kind_en": "Improper Certificate Validation",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-a4ht-517o",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-a4ht-517o",
+        "name": "https://www.oscs1024.com/hd/MPS-a4ht-517o"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-132820",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-132820"
+      },
+      {
+        "url": "https://strongswan.org/security/CVE-2026-132820.html",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "strongSwan X.509 OID 前缀匹配认证绕过漏洞"
+  },
+  "first_saved_at": "2026-12-25T21:52:19+00:00"
+}
