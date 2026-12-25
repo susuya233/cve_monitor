@@ -1,0 +1,235 @@
+{
+  "saved_at": "2026-12-25T09:46:47+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-g1k9-3bxp",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159543",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "AV:N/AC:L/Au:N/C:N/I:N/A:C",
+          "severity": "high",
+          "base_score": 7.8
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H/E:P/RL:X/RC:C",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ]
+    },
+    "cvss_score": 7.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-674",
+    "description": "D-Link DIR-1260 是 D-Link 推出的家用无线路由器，固件闭源，内置 anweb Web 服务组件，负责设备管理界面与本地 JSON-RPC 配置接口的 HTTP 处理。\n受影响版本中，anweb 的 /cpe JSON-RPC 接口在解析请求体时不限制 JSON 嵌套深度。未认证攻击者只需能够访问设备 Web 管理服务（默认 80 端口，通常仅局域网内可达），发送一个约 2KB 的深嵌套请求体，例如 GetParameterNames 方法中 ParameterNames 字段取值为 1000 层连续嵌套的数组，解析与参数处理路径便沿嵌套层级不受控递归，栈空间耗尽导致 anweb 进程异常终止，HTTP 监听停止接受新连接，管理界面与全部 Web 接口不可用。实测管理服务停摆 90 秒至 420 秒以上，需进程重启或看门狗拉起后恢复，攻击可反复施加；同样大小的浅层结构请求可正常处理并返回 HTTP 200，表明故障由嵌套深度而非请求体大小引起。\n修复版本中通过，可将设备 Web 管理接口的访问范围限制到可信管理主机，避免管理界面暴露到不可信网段或互联网；上述措施不能消除解析缺陷本身，可达范围内的深嵌套请求仍可能触发管理服务停摆，需持续关注厂商后续固件更新。",
+    "effects": [
+      {
+        "comp_name": "dir-1260",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.0.1,4.0.1]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "未经控制的递归",
+    "kind_en": "Uncontrolled Recursion",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-g1k9-3bxp",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-g1k9-3bxp",
+        "name": "https://www.oscs1024.com/hd/MPS-g1k9-3bxp"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159543",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159543"
+      },
+      {
+        "url": "https://vuldb.com/vuln/465104",
+        "name": "VDB-465104 | D-Link DIR-1260 anweb recursion"
+      },
+      {
+        "url": "https://vuldb.com/vuln/465104/cti",
+        "name": "VDB-465104 | CTI Indicators (IOB, IOC, TTP)"
+      },
+      {
+        "url": "https://vuldb.com/cve/CVE-2026-159543",
+        "name": "CVE-2026-159543 | CVE Analysis and Report"
+      },
+      {
+        "url": "https://vuldb.com/submit/1159396",
+        "name": "Submit #1159396 | D-Link DIR-1260 4.0.1 Denial of Service"
+      },
+      {
+        "url": "https://github.com/Xuan-crane/IoT-CVE-Records/tree/main/D-Link/55-dlink-dir1260-dos-jsonrpc-recursion",
+        "name": ""
+      },
+      {
+        "url": "https://www.dlink.com/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "D-Link DIR-1260 anweb JSON 解析未控递归拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159543",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "AV:N/AC:L/Au:N/C:N/I:N/A:C",
+          "severity": "high",
+          "base_score": 7.8
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H/E:P/RL:X/RC:C",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ]
+    },
+    "cvss_score": 7.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-674",
+    "description": "D-Link DIR-1260 是 D-Link 推出的家用无线路由器，固件闭源，内置 anweb Web 服务组件，负责设备管理界面与本地 JSON-RPC 配置接口的 HTTP 处理。\n受影响版本中，anweb 的 /cpe JSON-RPC 接口在解析请求体时不限制 JSON 嵌套深度。未认证攻击者只需能够访问设备 Web 管理服务（默认 80 端口，通常仅局域网内可达），发送一个约 2KB 的深嵌套请求体，例如 GetParameterNames 方法中 ParameterNames 字段取值为 1000 层连续嵌套的数组，解析与参数处理路径便沿嵌套层级不受控递归，栈空间耗尽导致 anweb 进程异常终止，HTTP 监听停止接受新连接，管理界面与全部 Web 接口不可用。实测管理服务停摆 90 秒至 420 秒以上，需进程重启或看门狗拉起后恢复，攻击可反复施加；同样大小的浅层结构请求可正常处理并返回 HTTP 200，表明故障由嵌套深度而非请求体大小引起。\n修复版本中通过，可将设备 Web 管理接口的访问范围限制到可信管理主机，避免管理界面暴露到不可信网段或互联网；上述措施不能消除解析缺陷本身，可达范围内的深嵌套请求仍可能触发管理服务停摆，需持续关注厂商后续固件更新。",
+    "effects": [
+      {
+        "comp_name": "dir-1260",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[4.0.1,4.0.1]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "未经控制的递归",
+    "kind_en": "Uncontrolled Recursion",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-g1k9-3bxp",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-25",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-g1k9-3bxp",
+        "name": "https://www.oscs1024.com/hd/MPS-g1k9-3bxp"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159543",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159543"
+      },
+      {
+        "url": "https://vuldb.com/vuln/465104",
+        "name": "VDB-465104 | D-Link DIR-1260 anweb recursion"
+      },
+      {
+        "url": "https://vuldb.com/vuln/465104/cti",
+        "name": "VDB-465104 | CTI Indicators (IOB, IOC, TTP)"
+      },
+      {
+        "url": "https://vuldb.com/cve/CVE-2026-159543",
+        "name": "CVE-2026-159543 | CVE Analysis and Report"
+      },
+      {
+        "url": "https://vuldb.com/submit/1159396",
+        "name": "Submit #1159396 | D-Link DIR-1260 4.0.1 Denial of Service"
+      },
+      {
+        "url": "https://github.com/Xuan-crane/IoT-CVE-Records/tree/main/D-Link/55-dlink-dir1260-dos-jsonrpc-recursion",
+        "name": ""
+      },
+      {
+        "url": "https://www.dlink.com/",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "D-Link DIR-1260 anweb JSON 解析未控递归拒绝服务漏洞"
+  },
+  "first_saved_at": "2026-12-25T09:46:47+00:00"
+}
