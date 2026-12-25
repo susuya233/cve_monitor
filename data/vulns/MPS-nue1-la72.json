@@ -1,0 +1,203 @@
+{
+  "saved_at": "2026-12-25T16:58:55+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-nue1-la72",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160024",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:A/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:A/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-306",
+    "description": "Websoft9 是一个开源的应用托管与 Linux 面板平台，通过 Docker 在同一宿主机上托管多个 Web 应用；apphub 是其中基于 Python/FastAPI 编写的控制面 API 服务，负责应用商店、应用生命周期、集成会话、系统设置与主机终端等管理功能，经平台网关对外提供访问。\n受影响版本中，apphub 控制面唯一的进程内认证是 main.py 全局注册的 verify_key()，该函数在 should_skip_api_key_auth() 命中跳过列表时直接放行，而跳过列表覆盖 /integrations/、/apps、/settings、/host-access/terminal/ws 等管理路由，对应的 apps、integrations、settings、proxys、appstore_sync 路由又未挂载任何登录会话校验依赖；apphub 以 0.0.0.0:8080 监听，与托管应用共享 websoft9 Docker 网络。获得同网络任一托管应用容器代码执行权限的未认证攻击者可直连 apphub：调用 POST /api/integrations/session 触发 bootstrap_integration_session()，经 IntegrationSessionBridge().bootstrap() 读取存储的 Portainer、Gitea、Nginx Proxy Manager 管理员凭据并返回对应管理员会话 Cookie；调用 GET /api/settings/api_key 时 get_setting_by_section() 返回 config.ini 中的明文主 API Key，且该 Key 为公开仓库内置固定值，持有者可访问全部控制面接口；再经 /host-access/terminal/ws 主机终端 WebSocket 或 Portainer 管理员会话可操控宿主机 Docker daemon，最终接管宿主机。\n修复版本中通过统一登录校验消除该问题：2.4.7 引入 commit 7c8e9bb9bdf93b95cd22d8dfafbaefd1335049ae 新增 require_operator_session()，以恒定时间比较校验产品会话 Cookie 或 x-api-key，并作为公共依赖挂载到 apps、integrations、proxys、settings、appstore_sync 全部管理路由；uvicorn 监听地址收口到 127.0.0.1；config.ini 清空内置默认 Key 并在启动时由 ensure_api_key 随机生成 64 位十六进制值；GET /api/settings/api_key 改为返回脱敏值。",
+    "effects": [
+      {
+        "comp_name": "websoft9",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.3.0,2.4.7)",
+            "min_fixed_version": "2.4.7",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "关键功能的认证机制缺失",
+    "kind_en": "缺少关键功能的身份验证",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-nue1-la72",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-nue1-la72",
+        "name": "https://www.oscs1024.com/hd/MPS-nue1-la72"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160024",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160024"
+      },
+      {
+        "url": "https://github.com/Websoft9/websoft9/issues/697",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/Websoft9/websoft9/commit/7c8e9bb9bdf93b95cd22d8dfafbaefd1335049ae",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/Websoft9/websoft9/releases/tag/2.4.7",
+        "name": "websoft9 2.4.7 Release Notes"
+      },
+      {
+        "url": "https://github.com/Websoft9/websoft9/blob/2.4.4/apphub/src/core/api_key_auth.py#L1-L60",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/Websoft9/websoft9/blob/2.4.4/apphub/src/api/v1/routers/integrations.py#L22-L29",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/websoft9-before-2.4.7-missing-authentication-via-apphub-api-key-skip-list",
+        "name": "VulnCheck Advisory: Websoft9 before 2.4.7 Missing Authentication via apphub API Key Skip List"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Websoft9 apphub 管理 API 认证缺失导致宿主机接管漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160024",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:A/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:A/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-306",
+    "description": "Websoft9 是一个开源的应用托管与 Linux 面板平台，通过 Docker 在同一宿主机上托管多个 Web 应用；apphub 是其中基于 Python/FastAPI 编写的控制面 API 服务，负责应用商店、应用生命周期、集成会话、系统设置与主机终端等管理功能，经平台网关对外提供访问。\n受影响版本中，apphub 控制面唯一的进程内认证是 main.py 全局注册的 verify_key()，该函数在 should_skip_api_key_auth() 命中跳过列表时直接放行，而跳过列表覆盖 /integrations/、/apps、/settings、/host-access/terminal/ws 等管理路由，对应的 apps、integrations、settings、proxys、appstore_sync 路由又未挂载任何登录会话校验依赖；apphub 以 0.0.0.0:8080 监听，与托管应用共享 websoft9 Docker 网络。获得同网络任一托管应用容器代码执行权限的未认证攻击者可直连 apphub：调用 POST /api/integrations/session 触发 bootstrap_integration_session()，经 IntegrationSessionBridge().bootstrap() 读取存储的 Portainer、Gitea、Nginx Proxy Manager 管理员凭据并返回对应管理员会话 Cookie；调用 GET /api/settings/api_key 时 get_setting_by_section() 返回 config.ini 中的明文主 API Key，且该 Key 为公开仓库内置固定值，持有者可访问全部控制面接口；再经 /host-access/terminal/ws 主机终端 WebSocket 或 Portainer 管理员会话可操控宿主机 Docker daemon，最终接管宿主机。\n修复版本中通过统一登录校验消除该问题：2.4.7 引入 commit 7c8e9bb9bdf93b95cd22d8dfafbaefd1335049ae 新增 require_operator_session()，以恒定时间比较校验产品会话 Cookie 或 x-api-key，并作为公共依赖挂载到 apps、integrations、proxys、settings、appstore_sync 全部管理路由；uvicorn 监听地址收口到 127.0.0.1；config.ini 清空内置默认 Key 并在启动时由 ensure_api_key 随机生成 64 位十六进制值；GET /api/settings/api_key 改为返回脱敏值。",
+    "effects": [
+      {
+        "comp_name": "websoft9",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.3.0,2.4.7)",
+            "min_fixed_version": "2.4.7",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "关键功能的认证机制缺失",
+    "kind_en": "Missing Authentication for Critical Function",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-nue1-la72",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-nue1-la72",
+        "name": "https://www.oscs1024.com/hd/MPS-nue1-la72"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160024",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160024"
+      },
+      {
+        "url": "https://github.com/Websoft9/websoft9/issues/697",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/Websoft9/websoft9/commit/7c8e9bb9bdf93b95cd22d8dfafbaefd1335049ae",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/Websoft9/websoft9/releases/tag/2.4.7",
+        "name": "websoft9 2.4.7 Release Notes"
+      },
+      {
+        "url": "https://github.com/Websoft9/websoft9/blob/2.4.4/apphub/src/core/api_key_auth.py#L1-L60",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/Websoft9/websoft9/blob/2.4.4/apphub/src/api/v1/routers/integrations.py#L22-L29",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/websoft9-before-2.4.7-missing-authentication-via-apphub-api-key-skip-list",
+        "name": "VulnCheck Advisory: Websoft9 before 2.4.7 Missing Authentication via apphub API Key Skip List"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Websoft9 apphub 管理 API 认证缺失导致宿主机接管漏洞"
+  },
+  "first_saved_at": "2026-12-25T16:58:55+00:00"
+}

@@ -1,0 +1,245 @@
+{
+  "saved_at": "2026-12-25T16:58:57+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-fgle-vrhk",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中的访问控制机制未正确实现，这种缺陷通常会导致未授权的用户或资源可以访问程序中的重要数据或资源，从而导致程序崩溃或出现其他错误。",
+        "title": "什么是授权检查错误"
+      },
+      {
+        "content": "- 特权提升攻击：攻击者可以通过利用此缺陷，绕过应用程序的访问控制机制，获取系统管理员权限，从而完全控制系统。\n- 数据泄露攻击：攻击者可以通过利用此缺陷，获取系统中敏感数据，如用户凭证、信用卡信息等。\n- 拒绝服务攻击：攻击者可以通过利用此缺陷，对系统进行拒绝服务攻击，从而使系统无法正常工作。\n- 恶意软件传播：攻击者可以通过利用此缺陷，将恶意软件传播到系统中，从而控制系统或窃取敏感数据。\n",
+        "title": "授权检查错误常见的攻击方式"
+      },
+      {
+        "content": "- 使用访问控制列表 (ACL):使用 ACL 可以限制用户对程序中的不同资源的访问权限。ACL 通常由用户名、权限和资源地址组成，可以确保只有授权用户才能访问程序中的重要数据或资源。\n- 使用访问令牌：使用访问令牌可以确保只有授权用户才能访问程序中的不同资源。令牌通常由用户 ID、权限和资源地址组成，可以确保只有授权用户才能更改令牌的权限。\n- 使用安全审计：在程序中记录安全审计日志，可以确保管理员可以追踪未授权用户的活动。同时，定期审查安全审计日志，可以及时发现未授权的活动并采取相应的措施。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查错误"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160022",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:L",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ]
+    },
+    "cvss_score": 7.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-863",
+    "description": "Taskosaur 是开源的项目管理与协作平台，后端采用 TypeScript 与 NestJS 构建，提供组织、工作区、项目以及 Jira、Trello 双向同步集成能力。\n受影响版本中，全局角色守卫 RolesGuard.canActivate() 将请求体、查询参数和路径参数合并为 scopeSource，并在路由未声明 @Scope 时调用 inferScopeFromParams() 依次按 organizationId、workspaceId、projectId、slug 推断校验作用域；JiraSyncController、TrelloWorkspaceController 等四个集成控制器均未声明 @Scope，其服务方法直接按路径中的 workspaceId 或 projectId 访问数据。攻击者只需以已登录普通用户身份在自己创建的组织中取得 OWNER 或 MANAGER 角色，在已知受害方工作区或项目 UUID 的前提下访问 /api/workspaces/:workspaceId/jira-sync、/api/workspaces/:workspaceId/trello-sync、/api/jira-sync/:projectId 或 /api/trello-sync/:projectId 等路由并附加 ?organizationId=<攻击者自有组织ID>，RolesGuard 会按攻击者自有组织校验角色并通过，而控制器与服务继续使用路径中的受害方 ID，读取或操作其他租户的 Jira/Trello 集成。攻击者据此可借受害方保存的 Jira/Trello 凭据列举外部项目、状态、看板和列表，导入项目（导入过程会将攻击者以 MANAGER 角色加入受害方工作区中的新项目），修改同步开关与间隔等配置，触发同步，或删除受害方集成连接。\n修复版本中通过修改 RolesGuard 与集成控制器关闭该绕过：RolesGuard.canActivate() 调用 rejectAmbiguousScopeIds()，当 organizationId、workspaceId、projectId 在路径参数、查询参数或请求体中出现多个不一致取值时直接拒绝请求；inferScope() 改为按 req.params、req.query、req.body 的顺序确定作用域，确保路径参数优先于查询参数；JiraWorkspaceController 与 TrelloWorkspaceController 补充 @Scope('WORKSPACE', 'workspaceId')，JiraSyncController 与 TrelloSyncController 的各项目路由与 connect 路由补充 @Scope('PROJECT', 'projectId')。这样守卫校验的作用域 ID 与处理器实际使用的资源 ID 保持一致，攻击者无法再用自有 organizationId 替换受害方工作区或项目 ID 通过角色检查。",
+    "effects": [
+      {
+        "comp_name": "taskosaur",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0.1.0,0.1.4)",
+            "min_fixed_version": "0.1.4",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "授权检查错误",
+    "kind_en": "授权错误",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-fgle-vrhk",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-fgle-vrhk",
+        "name": "https://www.oscs1024.com/hd/MPS-fgle-vrhk"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160022",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160022"
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/security/advisories/GHSA-29c7-fmfw-v3v3",
+        "name": "GitHub Security Advisory (GHSA-29c7-fmfw-v3v3)"
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/security/advisories/GHSA-v5q2-8335-wcx4",
+        "name": "GitHub Security Advisory (GHSA-v5q2-8335-wcx4)"
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/security/advisories/GHSA-cgjg-9mpw-wj7f",
+        "name": "GitHub Security Advisory (GHSA-cgjg-9mpw-wj7f)"
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/commit/cf365335812e8622bb5694674127093a49a8b3a2",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/releases/tag/v0.1.4",
+        "name": "Taskosaur v0.1.4 Release Notes"
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/blob/v0.1.3/backend/src/modules/auth/guards/roles.guard.ts#L58-L64",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/blob/v0.1.3/backend/src/modules/auth/guards/roles.guard.ts#L162-L171",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/taskosaur-before-0.1.4-cross-tenant-authorization-bypass-via-organizationid-in-rolesguard",
+        "name": "VulnCheck Advisory: Taskosaur before 0.1.4 Cross-Tenant Authorization Bypass via organizationId in RolesGuard"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Taskosaur RolesGuard 作用域混淆跨租户授权绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中的访问控制机制未正确实现，这种缺陷通常会导致未授权的用户或资源可以访问程序中的重要数据或资源，从而导致程序崩溃或出现其他错误。",
+        "title": "什么是授权检查错误"
+      },
+      {
+        "content": "- 特权提升攻击：攻击者可以通过利用此缺陷，绕过应用程序的访问控制机制，获取系统管理员权限，从而完全控制系统。\n- 数据泄露攻击：攻击者可以通过利用此缺陷，获取系统中敏感数据，如用户凭证、信用卡信息等。\n- 拒绝服务攻击：攻击者可以通过利用此缺陷，对系统进行拒绝服务攻击，从而使系统无法正常工作。\n- 恶意软件传播：攻击者可以通过利用此缺陷，将恶意软件传播到系统中，从而控制系统或窃取敏感数据。\n",
+        "title": "授权检查错误常见的攻击方式"
+      },
+      {
+        "content": "- 使用访问控制列表 (ACL):使用 ACL 可以限制用户对程序中的不同资源的访问权限。ACL 通常由用户名、权限和资源地址组成，可以确保只有授权用户才能访问程序中的重要数据或资源。\n- 使用访问令牌：使用访问令牌可以确保只有授权用户才能访问程序中的不同资源。令牌通常由用户 ID、权限和资源地址组成，可以确保只有授权用户才能更改令牌的权限。\n- 使用安全审计：在程序中记录安全审计日志，可以确保管理员可以追踪未授权用户的活动。同时，定期审查安全审计日志，可以及时发现未授权的活动并采取相应的措施。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查错误"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160022",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:L",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ]
+    },
+    "cvss_score": 7.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-863",
+    "description": "Taskosaur 是开源的项目管理与协作平台，后端采用 TypeScript 与 NestJS 构建，提供组织、工作区、项目以及 Jira、Trello 双向同步集成能力。\n受影响版本中，全局角色守卫 RolesGuard.canActivate() 将请求体、查询参数和路径参数合并为 scopeSource，并在路由未声明 @Scope 时调用 inferScopeFromParams() 依次按 organizationId、workspaceId、projectId、slug 推断校验作用域；JiraSyncController、TrelloWorkspaceController 等四个集成控制器均未声明 @Scope，其服务方法直接按路径中的 workspaceId 或 projectId 访问数据。攻击者只需以已登录普通用户身份在自己创建的组织中取得 OWNER 或 MANAGER 角色，在已知受害方工作区或项目 UUID 的前提下访问 /api/workspaces/:workspaceId/jira-sync、/api/workspaces/:workspaceId/trello-sync、/api/jira-sync/:projectId 或 /api/trello-sync/:projectId 等路由并附加 ?organizationId=<攻击者自有组织ID>，RolesGuard 会按攻击者自有组织校验角色并通过，而控制器与服务继续使用路径中的受害方 ID，读取或操作其他租户的 Jira/Trello 集成。攻击者据此可借受害方保存的 Jira/Trello 凭据列举外部项目、状态、看板和列表，导入项目（导入过程会将攻击者以 MANAGER 角色加入受害方工作区中的新项目），修改同步开关与间隔等配置，触发同步，或删除受害方集成连接。\n修复版本中通过修改 RolesGuard 与集成控制器关闭该绕过：RolesGuard.canActivate() 调用 rejectAmbiguousScopeIds()，当 organizationId、workspaceId、projectId 在路径参数、查询参数或请求体中出现多个不一致取值时直接拒绝请求；inferScope() 改为按 req.params、req.query、req.body 的顺序确定作用域，确保路径参数优先于查询参数；JiraWorkspaceController 与 TrelloWorkspaceController 补充 @Scope('WORKSPACE', 'workspaceId')，JiraSyncController 与 TrelloSyncController 的各项目路由与 connect 路由补充 @Scope('PROJECT', 'projectId')。这样守卫校验的作用域 ID 与处理器实际使用的资源 ID 保持一致，攻击者无法再用自有 organizationId 替换受害方工作区或项目 ID 通过角色检查。",
+    "effects": [
+      {
+        "comp_name": "taskosaur",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0.1.0,0.1.4)",
+            "min_fixed_version": "0.1.4",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "授权检查错误",
+    "kind_en": "Incorrect Authorization",
+    "last_modified_time": "2026-12-25",
+    "level": "High",
+    "mps_id": "MPS-fgle-vrhk",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-fgle-vrhk",
+        "name": "https://www.oscs1024.com/hd/MPS-fgle-vrhk"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160022",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160022"
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/security/advisories/GHSA-29c7-fmfw-v3v3",
+        "name": "GitHub Security Advisory (GHSA-29c7-fmfw-v3v3)"
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/security/advisories/GHSA-v5q2-8335-wcx4",
+        "name": "GitHub Security Advisory (GHSA-v5q2-8335-wcx4)"
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/security/advisories/GHSA-cgjg-9mpw-wj7f",
+        "name": "GitHub Security Advisory (GHSA-cgjg-9mpw-wj7f)"
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/commit/cf365335812e8622bb5694674127093a49a8b3a2",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/releases/tag/v0.1.4",
+        "name": "Taskosaur v0.1.4 Release Notes"
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/blob/v0.1.3/backend/src/modules/auth/guards/roles.guard.ts#L58-L64",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/Taskosaur/Taskosaur/blob/v0.1.3/backend/src/modules/auth/guards/roles.guard.ts#L162-L171",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/taskosaur-before-0.1.4-cross-tenant-authorization-bypass-via-organizationid-in-rolesguard",
+        "name": "VulnCheck Advisory: Taskosaur before 0.1.4 Cross-Tenant Authorization Bypass via organizationId in RolesGuard"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Taskosaur RolesGuard 作用域混淆跨租户授权绕过漏洞"
+  },
+  "first_saved_at": "2026-12-25T16:58:57+00:00"
+}
