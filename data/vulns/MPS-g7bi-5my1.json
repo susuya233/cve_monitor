@@ -1,0 +1,203 @@
+{
+  "saved_at": "2026-12-26T15:28:16+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-g7bi-5my1",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160235",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-306",
+    "description": "Ycode 是一个基于 Next.js 与 Supabase 构建的开源（MIT 许可）可视化网站构建器，可自托管或部署在 Vercel，支持拖拽编辑页面、CMS 集合与表单并发布站点；其构建器管理接口由 Next.js 16 的代理中间件（proxy.ts）统一执行 Supabase 会话认证。\n受影响版本中，proxy.ts 的 verifyApiAuth() 负责拦截除少量公开路径外的 /ycode/api/*、/ycode/preview 与 /api/templates 请求，未携带有效会话时返回 401；认证是否生效取决于本地解析函数 getSupabaseEnvConfig()，该函数仅支持从 SUPABASE_URL 环境变量或池化连接串中的 //postgres.<project-ref>: 用户名模式推导 Supabase 项目地址，解析失败时返回 null。verifyApiAuth() 把 null 视为未配置 Supabase 而直接放行，以 return null 结束校验，请求未经认证继续进入路由处理器；而路由处理器通过 getSupabaseAdmin() 与 parseSupabaseConfig() 解析凭证，其中 lib/supabase-config-parser.ts 的 tryExtractProjectId() 自 1.8.0 起额外接受 @db.<project-ref>.supabase.co 直连主机格式，两套解析器对同一环境的判断不一致。当实例按 Supabase Cloud 直连串（postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres）配置 SUPABASE_CONNECTION_URL 且未设置 SUPABASE_URL 时，代理跳过认证而路由仍以 service-role 客户端正常工作，未授权远程攻击者便能够调用受保护的构建器接口：POST /ycode/api/api-keys 以明文返回新建 API key（可用于 v1 API 读写 CMS 集合内容与表单提交），POST /ycode/api/mcp-tokens 返回 mcp_url（获得页面、图层、组件、集合、资产、设置与发布等 MCP 工具能力），POST /ycode/api/publish 发布站点并永久清除软删除内容，POST /ycode/api/files/upload 向公开资产桶上传不超过 50 MB 的文件，最终完全接管构建器。安装向导提示填写 Transaction pooler 连接串，但其服务端校验同样接受直连格式并原样保存且不写入 SUPABASE_URL，误用直连串的实例在默认安装流程后即处于受影响状态。\n修复版本中通过 1.43.0（PR #686，commit b490bba9b506ceed0dda4b1fa57419fd9245788a）完成修复：proxy.ts 移除本地 getSupabaseEnvConfig()，改用与 API 路由一致的共享解析函数 getSupabaseConfig()，两套组件对同一环境变量的判断恢复一致；当配置无法解析时 verifyApiAuth() 不再静默放行，而是返回 503 拒绝请求，实现 fail-closed，外层响应判断也由 status === 401 改为 !authResponse.ok 以覆盖新状态码。同一提交还将开发用途的 /ycode/api/layouts 接口限制为开发模式（isLayoutsApiEnabled()），并为 layout key 增加格式校验与预览图路径约束。暂时无法升级的实例可设置 SUPABASE_URL=https://<project-ref>.supabase.co 或改用 Transaction pooler 连接串使代理恢复解析能力；已暴露的实例应核查 api_keys 与 mcp_tokens 表并吊销非本人创建的条目。",
+    "effects": [
+      {
+        "comp_name": "ycode",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.8.0,1.43.0)",
+            "min_fixed_version": "1.43.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "关键功能的认证机制缺失",
+    "kind_en": "缺少关键功能的身份验证",
+    "last_modified_time": "2026-12-26",
+    "level": "Critical",
+    "mps_id": "MPS-g7bi-5my1",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-g7bi-5my1",
+        "name": "https://www.oscs1024.com/hd/MPS-g7bi-5my1"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160235",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160235"
+      },
+      {
+        "url": "https://github.com/ycode/ycode/security/advisories/GHSA-g6pq-gm39-756x",
+        "name": "GitHub Security Advisory (GHSA-g6pq-gm39-756x)"
+      },
+      {
+        "url": "https://github.com/ycode/ycode/commit/b490bba9b506ceed0dda4b1fa57419fd9245788a",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ycode/ycode/releases/tag/1.43.0",
+        "name": "ycode 1.43.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/ycode/ycode/blob/1.42.2/proxy.ts#L36-L58",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ycode/ycode/blob/1.42.2/proxy.ts#L107-L115",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/ycode-1.8.0-before-1.43.0-authentication-bypass-via-builder-api-proxy",
+        "name": "VulnCheck Advisory: Ycode 1.8.0 before 1.43.0 Authentication Bypass via Builder API Proxy"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Ycode Builder API 代理认证绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160235",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-306",
+    "description": "Ycode 是一个基于 Next.js 与 Supabase 构建的开源（MIT 许可）可视化网站构建器，可自托管或部署在 Vercel，支持拖拽编辑页面、CMS 集合与表单并发布站点；其构建器管理接口由 Next.js 16 的代理中间件（proxy.ts）统一执行 Supabase 会话认证。\n受影响版本中，proxy.ts 的 verifyApiAuth() 负责拦截除少量公开路径外的 /ycode/api/*、/ycode/preview 与 /api/templates 请求，未携带有效会话时返回 401；认证是否生效取决于本地解析函数 getSupabaseEnvConfig()，该函数仅支持从 SUPABASE_URL 环境变量或池化连接串中的 //postgres.<project-ref>: 用户名模式推导 Supabase 项目地址，解析失败时返回 null。verifyApiAuth() 把 null 视为未配置 Supabase 而直接放行，以 return null 结束校验，请求未经认证继续进入路由处理器；而路由处理器通过 getSupabaseAdmin() 与 parseSupabaseConfig() 解析凭证，其中 lib/supabase-config-parser.ts 的 tryExtractProjectId() 自 1.8.0 起额外接受 @db.<project-ref>.supabase.co 直连主机格式，两套解析器对同一环境的判断不一致。当实例按 Supabase Cloud 直连串（postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres）配置 SUPABASE_CONNECTION_URL 且未设置 SUPABASE_URL 时，代理跳过认证而路由仍以 service-role 客户端正常工作，未授权远程攻击者便能够调用受保护的构建器接口：POST /ycode/api/api-keys 以明文返回新建 API key（可用于 v1 API 读写 CMS 集合内容与表单提交），POST /ycode/api/mcp-tokens 返回 mcp_url（获得页面、图层、组件、集合、资产、设置与发布等 MCP 工具能力），POST /ycode/api/publish 发布站点并永久清除软删除内容，POST /ycode/api/files/upload 向公开资产桶上传不超过 50 MB 的文件，最终完全接管构建器。安装向导提示填写 Transaction pooler 连接串，但其服务端校验同样接受直连格式并原样保存且不写入 SUPABASE_URL，误用直连串的实例在默认安装流程后即处于受影响状态。\n修复版本中通过 1.43.0（PR #686，commit b490bba9b506ceed0dda4b1fa57419fd9245788a）完成修复：proxy.ts 移除本地 getSupabaseEnvConfig()，改用与 API 路由一致的共享解析函数 getSupabaseConfig()，两套组件对同一环境变量的判断恢复一致；当配置无法解析时 verifyApiAuth() 不再静默放行，而是返回 503 拒绝请求，实现 fail-closed，外层响应判断也由 status === 401 改为 !authResponse.ok 以覆盖新状态码。同一提交还将开发用途的 /ycode/api/layouts 接口限制为开发模式（isLayoutsApiEnabled()），并为 layout key 增加格式校验与预览图路径约束。暂时无法升级的实例可设置 SUPABASE_URL=https://<project-ref>.supabase.co 或改用 Transaction pooler 连接串使代理恢复解析能力；已暴露的实例应核查 api_keys 与 mcp_tokens 表并吊销非本人创建的条目。",
+    "effects": [
+      {
+        "comp_name": "ycode",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.8.0,1.43.0)",
+            "min_fixed_version": "1.43.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "关键功能的认证机制缺失",
+    "kind_en": "Missing Authentication for Critical Function",
+    "last_modified_time": "2026-12-26",
+    "level": "Critical",
+    "mps_id": "MPS-g7bi-5my1",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-g7bi-5my1",
+        "name": "https://www.oscs1024.com/hd/MPS-g7bi-5my1"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160235",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160235"
+      },
+      {
+        "url": "https://github.com/ycode/ycode/security/advisories/GHSA-g6pq-gm39-756x",
+        "name": "GitHub Security Advisory (GHSA-g6pq-gm39-756x)"
+      },
+      {
+        "url": "https://github.com/ycode/ycode/commit/b490bba9b506ceed0dda4b1fa57419fd9245788a",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ycode/ycode/releases/tag/1.43.0",
+        "name": "ycode 1.43.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/ycode/ycode/blob/1.42.2/proxy.ts#L36-L58",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ycode/ycode/blob/1.42.2/proxy.ts#L107-L115",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/ycode-1.8.0-before-1.43.0-authentication-bypass-via-builder-api-proxy",
+        "name": "VulnCheck Advisory: Ycode 1.8.0 before 1.43.0 Authentication Bypass via Builder API Proxy"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Ycode Builder API 代理认证绕过漏洞"
+  },
+  "first_saved_at": "2026-12-26T15:28:16+00:00"
+}

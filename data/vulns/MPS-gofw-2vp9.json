@@ -1,0 +1,205 @@
+{
+  "saved_at": "2026-12-26T15:28:11+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-gofw-2vp9",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160238",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ]
+    },
+    "cvss_score": 7.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-346",
+    "description": "fused-render 是 Fused 公司开源（MIT 许可证）的 Python 本地数据工作台，经 PyPI 以包名 fused-render 分发，在开发者本机启动绑定 127.0.0.1 的本地 Web 服务，提供数据应用渲染、内置终端与 Python 代码运行等能力。\n受影响版本中，本地服务对变更类 HTTP POST 路由的防护仅依赖 fused_render/server/common.py 的 _require_fused()：该函数只校验自定义请求头 X-Fused 取值为 1，其设计假设是跨站页面无法携带自定义头，服务本身从未校验 Host 头。未授权远程攻击者诱导运行 fused-render 的本地用户用浏览器访问其控制的网页，该网页域名在访问时已重新解析到 127.0.0.1（DNS rebinding），浏览器将其视为与本地服务同源，可以自由携带 X-Fused 头并读取响应。攻击者随后请求 POST /api/terminal，fused_render/server/routers/terminal.py 的 api_terminal_create() 通过 pty_session.REGISTRY.create() 创建真实登录 shell 的 pty 会话，再经 POST /api/terminal/{sid}/input 或 WebSocket 流写入命令，以运行 fused-render 的用户身份执行任意命令。\n修复版本中通过 0.9.62 版本包含的提交 5ce647d5 修复：fused_render/server/common.py 新增 loopback_host() 与 ASGI 包装类 LoopbackHostOnly，app.py 与 cli.py 中的全部 loopback 监听均改用该类包装，Host 不是 127.0.0.1、localhost、::1 或 *.localhost 的 HTTP 请求在进入任何路由前返回 421，WebSocket 以 1008 关闭，DNS rebinding 页面携带的网站域名 Host 被直接拒绝，/v1 网关因持有 bearer key 保持豁免；建议升级至 0.9.62 及以上版本（当前最新为 0.9.64）。",
+    "effects": [
+      {
+        "comp_name": "fused-render",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.5.91,0.9.62)",
+            "min_fixed_version": "0.9.62",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "源验证错误",
+    "kind_en": "来源验证错误",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-gofw-2vp9",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-gofw-2vp9",
+        "name": "https://www.oscs1024.com/hd/MPS-gofw-2vp9"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160238",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160238"
+      },
+      {
+        "url": "https://github.com/fusedio/fused-render/issues/3102",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/fusedio/fused-render/commit/5ce647d566eb3aac44862e2df053edb81c4ed20a",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/fusedio/fused-render/releases/tag/v0.9.62",
+        "name": "fused-render v0.9.62 Release Notes"
+      },
+      {
+        "url": "https://github.com/fusedio/fused-render/blob/v0.9.61/fused_render/server/common.py#L225-L239",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/fusedio/fused-render/blob/v0.9.61/fused_render/server/routers/terminal.py#L145-L155",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/fused-render-before-0.9.62-rce-via-dns-rebinding-of-terminal-api",
+        "name": "VulnCheck Advisory: fused-render before 0.9.62 RCE via DNS Rebinding of Terminal API"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "fused-render 本地服务端 Host 校验缺失远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160238",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ]
+    },
+    "cvss_score": 7.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-346",
+    "description": "fused-render 是 Fused 公司开源（MIT 许可证）的 Python 本地数据工作台，经 PyPI 以包名 fused-render 分发，在开发者本机启动绑定 127.0.0.1 的本地 Web 服务，提供数据应用渲染、内置终端与 Python 代码运行等能力。\n受影响版本中，本地服务对变更类 HTTP POST 路由的防护仅依赖 fused_render/server/common.py 的 _require_fused()：该函数只校验自定义请求头 X-Fused 取值为 1，其设计假设是跨站页面无法携带自定义头，服务本身从未校验 Host 头。未授权远程攻击者诱导运行 fused-render 的本地用户用浏览器访问其控制的网页，该网页域名在访问时已重新解析到 127.0.0.1（DNS rebinding），浏览器将其视为与本地服务同源，可以自由携带 X-Fused 头并读取响应。攻击者随后请求 POST /api/terminal，fused_render/server/routers/terminal.py 的 api_terminal_create() 通过 pty_session.REGISTRY.create() 创建真实登录 shell 的 pty 会话，再经 POST /api/terminal/{sid}/input 或 WebSocket 流写入命令，以运行 fused-render 的用户身份执行任意命令。\n修复版本中通过 0.9.62 版本包含的提交 5ce647d5 修复：fused_render/server/common.py 新增 loopback_host() 与 ASGI 包装类 LoopbackHostOnly，app.py 与 cli.py 中的全部 loopback 监听均改用该类包装，Host 不是 127.0.0.1、localhost、::1 或 *.localhost 的 HTTP 请求在进入任何路由前返回 421，WebSocket 以 1008 关闭，DNS rebinding 页面携带的网站域名 Host 被直接拒绝，/v1 网关因持有 bearer key 保持豁免；建议升级至 0.9.62 及以上版本（当前最新为 0.9.64）。",
+    "effects": [
+      {
+        "comp_name": "fused-render",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.5.91,0.9.62)",
+            "min_fixed_version": "0.9.62",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "源验证错误",
+    "kind_en": "Origin Validation Error",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-gofw-2vp9",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-gofw-2vp9",
+        "name": "https://www.oscs1024.com/hd/MPS-gofw-2vp9"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160238",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160238"
+      },
+      {
+        "url": "https://github.com/fusedio/fused-render/issues/3102",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/fusedio/fused-render/commit/5ce647d566eb3aac44862e2df053edb81c4ed20a",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/fusedio/fused-render/releases/tag/v0.9.62",
+        "name": "fused-render v0.9.62 Release Notes"
+      },
+      {
+        "url": "https://github.com/fusedio/fused-render/blob/v0.9.61/fused_render/server/common.py#L225-L239",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/fusedio/fused-render/blob/v0.9.61/fused_render/server/routers/terminal.py#L145-L155",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/fused-render-before-0.9.62-rce-via-dns-rebinding-of-terminal-api",
+        "name": "VulnCheck Advisory: fused-render before 0.9.62 RCE via DNS Rebinding of Terminal API"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "fused-render 本地服务端 Host 校验缺失远程代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-26T15:28:11+00:00"
+}
