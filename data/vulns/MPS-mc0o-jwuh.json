@@ -1,0 +1,211 @@
+{
+  "saved_at": "2026-12-26T23:18:26+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-mc0o-jwuh",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160414",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-1393",
+    "description": "OpenSign 是 OpenSignLabs 开源的电子签名平台（DocuSign 开源替代方案），后端基于 Node.js 与 Parse Server（MongoDB），前端为 React 应用，支持自托管部署，用于创建签署文档并邀请联系人（签署人）在线签署，GitHub 星标约 7500。\n受影响版本中，savecontact、editContact、linkContactToDoc、ContactBookAftersave 等云函数在创建联系人时，以联系人邮箱同时充当 _User 账号的用户名、邮箱与初始密码（如 apps/OpenSignServer/cloud/parsefunction/savecontact.js 直接写入 _user.set('password', email)）；登录页 /app/login 调用经 Parse.Cloud.define('loginuser', loginUser) 注册的云函数（apps/OpenSignServer/cloud/parsefunction/loginUser.js），该函数将请求参数 email 去空格并转小写后交给 Parse.User.logIn 校验，而账号存储的口令散列由同一邮箱字符串生成，未授权远程攻击者只需知道目标联系人的邮箱地址，即可在 /app/login 或直接调用 loginuser 时以同一邮箱同时充当用户名与密码完成登录并取得会话令牌，进而读取、下载、修改与该联系人相关的签署文档，并可修改密码实现持久化接管；3.3.3 版本经 PR #2375 移除联系人注册的 OTP 邮箱验证，且 usersignup 的 saveUser 命中已存在账号时直接返回现有会话而不应用注册时填写的新密码，初始密码在账号整个生命周期内持续有效。\n修复版本中通过，可通过以下措施缓解：立即要求实例内全部联系人通过修改密码功能更换初始密码；将 OpenSign 实例与 loginuser 接口限制为内网或可信来源访问，避免登录页直接暴露公网；关注上游 OpenSignLabs/OpenSign 仓库动态，待官方发布修复后再更新部署。截至 2026-12-26，上游 staging 与 main 分支尚无针对该默认密码问题的修复 commit，最新发布版 v3.3.3 仍受影响。",
+    "effects": [
+      {
+        "comp_name": "opensign",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.8.0,3.3.3]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "",
+    "kind_en": "",
+    "last_modified_time": "2026-12-27",
+    "level": "Critical",
+    "mps_id": "MPS-mc0o-jwuh",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-mc0o-jwuh",
+        "name": "https://www.oscs1024.com/hd/MPS-mc0o-jwuh"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160414",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160414"
+      },
+      {
+        "url": "https://github.com/OpenSignLabs/OpenSign/pull/2375#discussion_r4997855803",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/OpenSignLabs/OpenSign/releases/tag/v3.3.3",
+        "name": "OpenSign v3.3.3 Release Notes"
+      },
+      {
+        "url": "https://github.com/OpenSignLabs/OpenSign/blob/v3.3.3/apps/OpenSignServer/cloud/parsefunction/savecontact.js#L41-L46",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/OpenSignLabs/OpenSign/blob/v3.3.3/apps/OpenSignServer/cloud/parsefunction/ContactBookAftersave.js#L28-L33",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/OpenSignLabs/OpenSign/blob/v3.3.3/apps/OpenSignServer/cloud/parsefunction/linkContactToDoc.js#L220-L225",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/OpenSignLabs/OpenSign/blob/v3.3.3/apps/OpenSignServer/cloud/parsefunction/editContact.js#L45-L50",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/opensign-through-3.3.3-account-takeover-via-email-address-default-password",
+        "name": "VulnCheck Advisory: OpenSign through 3.3.3 Account Takeover via Email Address Default Password"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "OpenSign 联系人默认密码认证绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160414",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-1393",
+    "description": "OpenSign 是 OpenSignLabs 开源的电子签名平台（DocuSign 开源替代方案），后端基于 Node.js 与 Parse Server（MongoDB），前端为 React 应用，支持自托管部署，用于创建签署文档并邀请联系人（签署人）在线签署，GitHub 星标约 7500。\n受影响版本中，savecontact、editContact、linkContactToDoc、ContactBookAftersave 等云函数在创建联系人时，以联系人邮箱同时充当 _User 账号的用户名、邮箱与初始密码（如 apps/OpenSignServer/cloud/parsefunction/savecontact.js 直接写入 _user.set('password', email)）；登录页 /app/login 调用经 Parse.Cloud.define('loginuser', loginUser) 注册的云函数（apps/OpenSignServer/cloud/parsefunction/loginUser.js），该函数将请求参数 email 去空格并转小写后交给 Parse.User.logIn 校验，而账号存储的口令散列由同一邮箱字符串生成，未授权远程攻击者只需知道目标联系人的邮箱地址，即可在 /app/login 或直接调用 loginuser 时以同一邮箱同时充当用户名与密码完成登录并取得会话令牌，进而读取、下载、修改与该联系人相关的签署文档，并可修改密码实现持久化接管；3.3.3 版本经 PR #2375 移除联系人注册的 OTP 邮箱验证，且 usersignup 的 saveUser 命中已存在账号时直接返回现有会话而不应用注册时填写的新密码，初始密码在账号整个生命周期内持续有效。\n修复版本中通过，可通过以下措施缓解：立即要求实例内全部联系人通过修改密码功能更换初始密码；将 OpenSign 实例与 loginuser 接口限制为内网或可信来源访问，避免登录页直接暴露公网；关注上游 OpenSignLabs/OpenSign 仓库动态，待官方发布修复后再更新部署。截至 2026-12-26，上游 staging 与 main 分支尚无针对该默认密码问题的修复 commit，最新发布版 v3.3.3 仍受影响。",
+    "effects": [
+      {
+        "comp_name": "opensign",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.8.0,3.3.3]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "",
+    "kind_en": "",
+    "last_modified_time": "2026-12-27",
+    "level": "Critical",
+    "mps_id": "MPS-mc0o-jwuh",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-mc0o-jwuh",
+        "name": "https://www.oscs1024.com/hd/MPS-mc0o-jwuh"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160414",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160414"
+      },
+      {
+        "url": "https://github.com/OpenSignLabs/OpenSign/pull/2375#discussion_r4997855803",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/OpenSignLabs/OpenSign/releases/tag/v3.3.3",
+        "name": "OpenSign v3.3.3 Release Notes"
+      },
+      {
+        "url": "https://github.com/OpenSignLabs/OpenSign/blob/v3.3.3/apps/OpenSignServer/cloud/parsefunction/savecontact.js#L41-L46",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/OpenSignLabs/OpenSign/blob/v3.3.3/apps/OpenSignServer/cloud/parsefunction/ContactBookAftersave.js#L28-L33",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/OpenSignLabs/OpenSign/blob/v3.3.3/apps/OpenSignServer/cloud/parsefunction/linkContactToDoc.js#L220-L225",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/OpenSignLabs/OpenSign/blob/v3.3.3/apps/OpenSignServer/cloud/parsefunction/editContact.js#L45-L50",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/opensign-through-3.3.3-account-takeover-via-email-address-default-password",
+        "name": "VulnCheck Advisory: OpenSign through 3.3.3 Account Takeover via Email Address Default Password"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "OpenSign 联系人默认密码认证绕过漏洞"
+  },
+  "first_saved_at": "2026-12-26T23:18:26+00:00"
+}

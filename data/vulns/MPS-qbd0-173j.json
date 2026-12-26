@@ -1,0 +1,203 @@
+{
+  "saved_at": "2026-12-26T23:18:21+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-qbd0-173j",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160420",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-191",
+    "description": "SoapyRemote 是 Pothosware 维护的开源 C++ 项目，为 SoapySDR 软件无线电框架提供网络远程收发能力，由服务端程序 SoapySDRServer 与客户端插件组成。服务端默认监听 TCP 55132 端口，没有内置身份认证机制，设计上面向可信网络环境。\n受影响版本中，未认证远程攻击者连接服务端并发送 SETUP_STREAM 请求，将流参数 remote:mtu 设置为接近 0 的数值，无需任何账号或交互。server/ClientHandler.cpp 的 SoapyClientHandler::handleOnce 从参数中读取该 mtu 值后未做范围校验，原样传入 SoapyStreamEndpoint 构造函数；common/SoapyStreamEndpoint.cpp 在成员初始化列表中计算 _xferSize = mtu - PROTO_HEADER_SIZE（PROTO_HEADER_SIZE 固定为 48 字节）与 _buffSize = ((_xferSize - HEADER_SIZE)/numChans)/elemSize（HEADER_SIZE 为 24 字节的数据报头长度）。mtu 小于 48 时 _xferSize 变成巨大正数，data.buff.resize(_xferSize) 申请内存失败并抛出异常；mtu 处于 48 到 71 之间时堆缓冲区被分配得小于 24 字节的数据报头，TCP 模式下 recv(data.buff.data(), HEADER_SIZE, MSG_WAITALL) 仍向该缓冲区完整写入头部，形成堆越界写，UDP 模式下按数据报头越界读取已收到的数据；_xferSize 小于 HEADER_SIZE 时 _buffSize 计算中的减法结果变成巨大正数，buffs[i] 按 HEADER_SIZE + i*_buffSize*_elemSize 得到的偏移指向堆缓冲区之外，流工作线程随后按 _buffSize 经由这些指针读写样本数据，形成堆越界读写。发现者在 0.5.4 版本实测：RX 流出现驱动向缓冲区末尾之外写入样本的堆溢出，TX 流出现按数据报头元素个数的越界读，两者均导致 SoapySDRServer 进程崩溃。\n修复版本中通过提交 bdae9bf（已包含于发布版本 0.5.5）在 SoapyClientHandler::handleOnce 中补齐校验：解析 remote:mtu 时要求其数值落在 0 到 SOAPY_REMOTE_MAX_ENDPOINT_MTU（16 MiB）区间，校验条件写为 not (mtuArg >= 0 and mtuArg <= SOAPY_REMOTE_MAX_ENDPOINT_MTU) 以同时拒绝 NaN，越界时抛出 std::runtime_error 返回客户端；新增 SoapyStreamEndpoint::getOverhead() 返回 PROTO_HEADER_SIZE 与 HEADER_SIZE 的合计开销 72 字节，创建端点前要求通道列表非空、SoapySDR::formatToSize(format) 结果非 0、mtu 大于该开销，且 (mtu - overhead)/channels.size()/elemSize 不小于 1，任一条件不满足均抛出异常，服务端不再以未校验的 mtu 构造 SoapyStreamEndpoint，缓冲区尺寸下溢路径被消除。",
+    "effects": [
+      {
+        "comp_name": "soapyremote",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0.1.0,0.5.5)",
+            "min_fixed_version": "0.5.5",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "超界折返",
+    "kind_en": "整数下溢（环绕或环绕）",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-qbd0-173j",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-qbd0-173j",
+        "name": "https://www.oscs1024.com/hd/MPS-qbd0-173j"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160420",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160420"
+      },
+      {
+        "url": "https://github.com/pothosware/SoapyRemote/issues/115",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/pothosware/SoapyRemote/commit/bdae9bf3cb232639ca21ff3bc027986a8d6f0b95",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/pothosware/SoapyRemote/releases/tag/soapy-remote-0.5.5",
+        "name": "SoapyRemote soapy-remote-0.5.5 Release Notes"
+      },
+      {
+        "url": "https://github.com/pothosware/SoapyRemote/blob/soapy-remote-0.5.4/common/SoapyStreamEndpoint.cpp#L33-L46",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/pothosware/SoapyRemote/blob/soapy-remote-0.5.4/server/ClientHandler.cpp#L311-L314",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/soapyremote-before-0.5.5-integer-underflow-via-client-supplied-stream-mtu",
+        "name": "VulnCheck Advisory: SoapyRemote before 0.5.5 Integer Underflow via Client-Supplied Stream MTU"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "SoapyRemote 流端点 MTU 整数下溢远程拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160420",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-191",
+    "description": "SoapyRemote 是 Pothosware 维护的开源 C++ 项目，为 SoapySDR 软件无线电框架提供网络远程收发能力，由服务端程序 SoapySDRServer 与客户端插件组成。服务端默认监听 TCP 55132 端口，没有内置身份认证机制，设计上面向可信网络环境。\n受影响版本中，未认证远程攻击者连接服务端并发送 SETUP_STREAM 请求，将流参数 remote:mtu 设置为接近 0 的数值，无需任何账号或交互。server/ClientHandler.cpp 的 SoapyClientHandler::handleOnce 从参数中读取该 mtu 值后未做范围校验，原样传入 SoapyStreamEndpoint 构造函数；common/SoapyStreamEndpoint.cpp 在成员初始化列表中计算 _xferSize = mtu - PROTO_HEADER_SIZE（PROTO_HEADER_SIZE 固定为 48 字节）与 _buffSize = ((_xferSize - HEADER_SIZE)/numChans)/elemSize（HEADER_SIZE 为 24 字节的数据报头长度）。mtu 小于 48 时 _xferSize 变成巨大正数，data.buff.resize(_xferSize) 申请内存失败并抛出异常；mtu 处于 48 到 71 之间时堆缓冲区被分配得小于 24 字节的数据报头，TCP 模式下 recv(data.buff.data(), HEADER_SIZE, MSG_WAITALL) 仍向该缓冲区完整写入头部，形成堆越界写，UDP 模式下按数据报头越界读取已收到的数据；_xferSize 小于 HEADER_SIZE 时 _buffSize 计算中的减法结果变成巨大正数，buffs[i] 按 HEADER_SIZE + i*_buffSize*_elemSize 得到的偏移指向堆缓冲区之外，流工作线程随后按 _buffSize 经由这些指针读写样本数据，形成堆越界读写。发现者在 0.5.4 版本实测：RX 流出现驱动向缓冲区末尾之外写入样本的堆溢出，TX 流出现按数据报头元素个数的越界读，两者均导致 SoapySDRServer 进程崩溃。\n修复版本中通过提交 bdae9bf（已包含于发布版本 0.5.5）在 SoapyClientHandler::handleOnce 中补齐校验：解析 remote:mtu 时要求其数值落在 0 到 SOAPY_REMOTE_MAX_ENDPOINT_MTU（16 MiB）区间，校验条件写为 not (mtuArg >= 0 and mtuArg <= SOAPY_REMOTE_MAX_ENDPOINT_MTU) 以同时拒绝 NaN，越界时抛出 std::runtime_error 返回客户端；新增 SoapyStreamEndpoint::getOverhead() 返回 PROTO_HEADER_SIZE 与 HEADER_SIZE 的合计开销 72 字节，创建端点前要求通道列表非空、SoapySDR::formatToSize(format) 结果非 0、mtu 大于该开销，且 (mtu - overhead)/channels.size()/elemSize 不小于 1，任一条件不满足均抛出异常，服务端不再以未校验的 mtu 构造 SoapyStreamEndpoint，缓冲区尺寸下溢路径被消除。",
+    "effects": [
+      {
+        "comp_name": "soapyremote",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0.1.0,0.5.5)",
+            "min_fixed_version": "0.5.5",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "超界折返",
+    "kind_en": "Integer Underflow (Wrap or Wraparound)",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-qbd0-173j",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-qbd0-173j",
+        "name": "https://www.oscs1024.com/hd/MPS-qbd0-173j"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160420",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160420"
+      },
+      {
+        "url": "https://github.com/pothosware/SoapyRemote/issues/115",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/pothosware/SoapyRemote/commit/bdae9bf3cb232639ca21ff3bc027986a8d6f0b95",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/pothosware/SoapyRemote/releases/tag/soapy-remote-0.5.5",
+        "name": "SoapyRemote soapy-remote-0.5.5 Release Notes"
+      },
+      {
+        "url": "https://github.com/pothosware/SoapyRemote/blob/soapy-remote-0.5.4/common/SoapyStreamEndpoint.cpp#L33-L46",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/pothosware/SoapyRemote/blob/soapy-remote-0.5.4/server/ClientHandler.cpp#L311-L314",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/soapyremote-before-0.5.5-integer-underflow-via-client-supplied-stream-mtu",
+        "name": "VulnCheck Advisory: SoapyRemote before 0.5.5 Integer Underflow via Client-Supplied Stream MTU"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "SoapyRemote 流端点 MTU 整数下溢远程拒绝服务漏洞"
+  },
+  "first_saved_at": "2026-12-26T23:18:21+00:00"
+}

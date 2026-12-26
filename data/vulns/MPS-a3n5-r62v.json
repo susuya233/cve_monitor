@@ -1,0 +1,237 @@
+{
+  "saved_at": "2026-12-26T23:18:25+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-a3n5-r62v",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160415",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-78",
+    "description": "Volumio 是一个基于 Debian 与 Node.js 的开源无头音乐播放器操作系统，主要运行在 Raspberry Pi、x86 等音频设备上，用户通过 3000 端口的 Web 界面和 Socket.IO 接口控制播放，后端由开源仓库 volumio3-backend 实现。\n受影响版本中，未授权远程攻击者连接设备 3000 端口的 Socket.IO 服务后，发送 callMethod 事件并传入 endpoint、method 与 data 字段，app/plugins/user_interface/websocket/index.js 中的 callMethod 处理器不做任何身份校验，直接调用 CoreCommandRouter.prototype.executeOnPlugin() 执行指定插件上的同名方法，方法名无白名单限制；system_controller/system 插件的 setTimezone() 将客户端传入的 data 直接拼入 execSync() 执行的 shell 命令字符串（ln -s /usr/share/zoneinfo/<data> /etc/localtime 与 timedatectl set-timezone '<data>'），setHostname() 将主机名拼接进 exec() 执行的 /bin/hostname 命令，networkfs、mpd、i2s_dacs 等插件的 mountShare、deleteFolder、hotAddI2SDAC 等方法存在同类拼接；exec 与 execSync 会启动 /bin/sh 解析整条命令串，攻击者在 data 中注入 shell 元字符后可执行任意 OS 命令，多数命令经 sudo 以 root 身份运行，其余以 volumio 用户身份运行。\n修复版本中通过 Volumio 4.264 集成的修复提交 96d25e92（PR #368）消除该风险：全部客户端可控值不再经 shell 拼接执行，外部命令改用 execFile、execFileSync 或 spawn 的参数数组形式调用，并补充输入校验；setTimezone() 仅接受 getAvailableTimezones() 返回列表中的时区，setHostname() 在写入前拒绝包含控制字符的名称并以 -- 分隔参数调用 hostname，deleteFolder() 解析符号链接并限制删除范围在音乐库挂载点内，webradio 插件中执行远程 exec 字段的辅助方法不再作为插件方法暴露，callMethod 事件无法再触达该执行路径。",
+    "effects": [
+      {
+        "comp_name": "volumio",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,4.264)",
+            "min_fixed_version": "4.264",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "OS命令注入",
+    "kind_en": "操作系统命令中使用的特殊元素的不正确中和（“操作系统命令注入”）",
+    "last_modified_time": "2026-12-27",
+    "level": "Critical",
+    "mps_id": "MPS-a3n5-r62v",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-a3n5-r62v",
+        "name": "https://www.oscs1024.com/hd/MPS-a3n5-r62v"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160415",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160415"
+      },
+      {
+        "url": "https://github.com/volumio/volumio3-backend/pull/368",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/volumio/volumio3-backend/commit/96d25e92be38834f207995ad86274a4f4aa36dbc",
+        "name": ""
+      },
+      {
+        "url": "https://volumio.com/volumio-os/release-notes/",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/volumio/volumio3-backend/blob/bfc5bc242ecdc0e4bdda1dd5eadf831638dd0a94/app/plugins/user_interface/websocket/index.js#L329-L337",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/volumio/volumio3-backend/blob/bfc5bc242ecdc0e4bdda1dd5eadf831638dd0a94/app/index.js#L1090-L1102",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/volumio/volumio3-backend/blob/bfc5bc242ecdc0e4bdda1dd5eadf831638dd0a94/app/plugins/system_controller/system/index.js#L1696-L1703",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/volumio-before-4.264-unauthenticated-os-command-injection-via-socket-io-callmethod",
+        "name": "VulnCheck Advisory: Volumio before 4.264 Unauthenticated OS Command Injection via Socket.IO callMethod"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Volumio Socket.IO callMethod 命令注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160415",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-78",
+    "description": "Volumio 是一个基于 Debian 与 Node.js 的开源无头音乐播放器操作系统，主要运行在 Raspberry Pi、x86 等音频设备上，用户通过 3000 端口的 Web 界面和 Socket.IO 接口控制播放，后端由开源仓库 volumio3-backend 实现。\n受影响版本中，未授权远程攻击者连接设备 3000 端口的 Socket.IO 服务后，发送 callMethod 事件并传入 endpoint、method 与 data 字段，app/plugins/user_interface/websocket/index.js 中的 callMethod 处理器不做任何身份校验，直接调用 CoreCommandRouter.prototype.executeOnPlugin() 执行指定插件上的同名方法，方法名无白名单限制；system_controller/system 插件的 setTimezone() 将客户端传入的 data 直接拼入 execSync() 执行的 shell 命令字符串（ln -s /usr/share/zoneinfo/<data> /etc/localtime 与 timedatectl set-timezone '<data>'），setHostname() 将主机名拼接进 exec() 执行的 /bin/hostname 命令，networkfs、mpd、i2s_dacs 等插件的 mountShare、deleteFolder、hotAddI2SDAC 等方法存在同类拼接；exec 与 execSync 会启动 /bin/sh 解析整条命令串，攻击者在 data 中注入 shell 元字符后可执行任意 OS 命令，多数命令经 sudo 以 root 身份运行，其余以 volumio 用户身份运行。\n修复版本中通过 Volumio 4.264 集成的修复提交 96d25e92（PR #368）消除该风险：全部客户端可控值不再经 shell 拼接执行，外部命令改用 execFile、execFileSync 或 spawn 的参数数组形式调用，并补充输入校验；setTimezone() 仅接受 getAvailableTimezones() 返回列表中的时区，setHostname() 在写入前拒绝包含控制字符的名称并以 -- 分隔参数调用 hostname，deleteFolder() 解析符号链接并限制删除范围在音乐库挂载点内，webradio 插件中执行远程 exec 字段的辅助方法不再作为插件方法暴露，callMethod 事件无法再触达该执行路径。",
+    "effects": [
+      {
+        "comp_name": "volumio",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,4.264)",
+            "min_fixed_version": "4.264",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "OS命令注入",
+    "kind_en": "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+    "last_modified_time": "2026-12-27",
+    "level": "Critical",
+    "mps_id": "MPS-a3n5-r62v",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-a3n5-r62v",
+        "name": "https://www.oscs1024.com/hd/MPS-a3n5-r62v"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160415",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160415"
+      },
+      {
+        "url": "https://github.com/volumio/volumio3-backend/pull/368",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/volumio/volumio3-backend/commit/96d25e92be38834f207995ad86274a4f4aa36dbc",
+        "name": ""
+      },
+      {
+        "url": "https://volumio.com/volumio-os/release-notes/",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/volumio/volumio3-backend/blob/bfc5bc242ecdc0e4bdda1dd5eadf831638dd0a94/app/plugins/user_interface/websocket/index.js#L329-L337",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/volumio/volumio3-backend/blob/bfc5bc242ecdc0e4bdda1dd5eadf831638dd0a94/app/index.js#L1090-L1102",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/volumio/volumio3-backend/blob/bfc5bc242ecdc0e4bdda1dd5eadf831638dd0a94/app/plugins/system_controller/system/index.js#L1696-L1703",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/volumio-before-4.264-unauthenticated-os-command-injection-via-socket-io-callmethod",
+        "name": "VulnCheck Advisory: Volumio before 4.264 Unauthenticated OS Command Injection via Socket.IO callMethod"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Volumio Socket.IO callMethod 命令注入漏洞"
+  },
+  "first_saved_at": "2026-12-26T23:18:25+00:00"
+}

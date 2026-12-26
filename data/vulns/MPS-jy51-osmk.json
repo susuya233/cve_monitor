@@ -1,0 +1,203 @@
+{
+  "saved_at": "2026-12-26T23:18:27+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-jy51-osmk",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160412",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ]
+    },
+    "cvss_score": 7.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-639",
+    "description": "Kan（kan.bn）是一款开源的看板式项目管理工具，使用 TypeScript 编写并采用 AGPL-3.0 许可证，可自托管部署，同时提供 kan.bn 云端服务；用户通过 better-auth 魔法链接邮件完成登录，被邀请人点击邀请邮件中的链接后接受工作区邀请。\n受影响版本中，packages/auth/src/hooks.ts 的 createMiddlewareHooks() 注册的 better-auth after 中间件在处理 /magic-link/verify 回调时，从请求查询参数 callbackURL 中以 split(\"memberPublicId=\") 截取 memberPublicId，随后调用 memberRepo.getByPublicId() 按该键读取任意成员记录并交给 acceptInvite()，全程不校验记录状态、是否已软删除，也不比对当前登录用户邮箱与被邀请成员邮箱；而 packages/db/src/repository/member.repo.ts 中的 acceptInvite() 仅按 memberId 执行 UPDATE workspaceMembers，把该成员行的 status 置为 active 并将 userId 改写为当前会话用户，无任何附加 WHERE 条件。拥有普通成员身份的远程攻击者可经工作区成员列表获取管理员成员记录的 memberPublicId，再为自身控制的第二个邮箱请求携带 callbackURL=/boards?type=invite&memberPublicId=<管理员成员publicId> 的魔法链接并点击；verify 回调完成后，管理员成员行被改绑到攻击者账号的 userId，攻击者由此获得该工作区的管理员权限，可移除成员并删除整个工作区，全程无需目标管理员交互。\n修复版本中通过 packages/auth/src/hooks.ts 的钩子仅继续处理 status 为 invited 且未软删除的成员记录，先比对当前登录用户邮箱与被邀请成员邮箱（trim 后统一小写），不一致即返回，随后在 memberRepo.withWorkspaceLock() 工作区行锁内二次确认记录仍处于待接受状态，用户已在工作区内时软删除遗留待接受记录，否则才调用 acceptInvite()；member.repo.ts 的 acceptInvite() 在 UPDATE 的 WHERE 条件中补充 status='invited' 与 deletedAt IS NULL，从数据库层面阻止把 active 成员行改绑给其他用户。该修复随 2026-12-09 发布的 v0.9.0 生效。",
+    "effects": [
+      {
+        "comp_name": "kan",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0.1.0,0.9.0)",
+            "min_fixed_version": "0.9.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "通过用户控制密钥绕过授权机制",
+    "kind_en": "通过用户控制的密钥绕过授权",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-jy51-osmk",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-jy51-osmk",
+        "name": "https://www.oscs1024.com/hd/MPS-jy51-osmk"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160412",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160412"
+      },
+      {
+        "url": "https://github.com/kanbn/kan/pull/869",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/kanbn/kan/commit/5d840fe7943a16ab8cd38e39a95c99f029ec2189",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/kanbn/kan/releases/tag/v0.9.0",
+        "name": "kan v0.9.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/kanbn/kan/blob/v0.8.0/packages/auth/src/hooks.ts#L147-L165",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/kanbn/kan/blob/v0.8.0/packages/db/src/repository/member.repo.ts#L133-L147",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/kan-before-0.9.0-workspace-admin-takeover-via-memberpublicid-in-invite-callbackurl",
+        "name": "VulnCheck Advisory: Kan before 0.9.0 Workspace Admin Takeover via memberPublicId in Invite callbackURL"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Kan 邀请魔法链接成员身份改绑致管理员接管漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160412",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ]
+    },
+    "cvss_score": 7.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-639",
+    "description": "Kan（kan.bn）是一款开源的看板式项目管理工具，使用 TypeScript 编写并采用 AGPL-3.0 许可证，可自托管部署，同时提供 kan.bn 云端服务；用户通过 better-auth 魔法链接邮件完成登录，被邀请人点击邀请邮件中的链接后接受工作区邀请。\n受影响版本中，packages/auth/src/hooks.ts 的 createMiddlewareHooks() 注册的 better-auth after 中间件在处理 /magic-link/verify 回调时，从请求查询参数 callbackURL 中以 split(\"memberPublicId=\") 截取 memberPublicId，随后调用 memberRepo.getByPublicId() 按该键读取任意成员记录并交给 acceptInvite()，全程不校验记录状态、是否已软删除，也不比对当前登录用户邮箱与被邀请成员邮箱；而 packages/db/src/repository/member.repo.ts 中的 acceptInvite() 仅按 memberId 执行 UPDATE workspaceMembers，把该成员行的 status 置为 active 并将 userId 改写为当前会话用户，无任何附加 WHERE 条件。拥有普通成员身份的远程攻击者可经工作区成员列表获取管理员成员记录的 memberPublicId，再为自身控制的第二个邮箱请求携带 callbackURL=/boards?type=invite&memberPublicId=<管理员成员publicId> 的魔法链接并点击；verify 回调完成后，管理员成员行被改绑到攻击者账号的 userId，攻击者由此获得该工作区的管理员权限，可移除成员并删除整个工作区，全程无需目标管理员交互。\n修复版本中通过 packages/auth/src/hooks.ts 的钩子仅继续处理 status 为 invited 且未软删除的成员记录，先比对当前登录用户邮箱与被邀请成员邮箱（trim 后统一小写），不一致即返回，随后在 memberRepo.withWorkspaceLock() 工作区行锁内二次确认记录仍处于待接受状态，用户已在工作区内时软删除遗留待接受记录，否则才调用 acceptInvite()；member.repo.ts 的 acceptInvite() 在 UPDATE 的 WHERE 条件中补充 status='invited' 与 deletedAt IS NULL，从数据库层面阻止把 active 成员行改绑给其他用户。该修复随 2026-12-09 发布的 v0.9.0 生效。",
+    "effects": [
+      {
+        "comp_name": "kan",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[0.1.0,0.9.0)",
+            "min_fixed_version": "0.9.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "通过用户控制密钥绕过授权机制",
+    "kind_en": "Authorization Bypass Through User-Controlled Key",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-jy51-osmk",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-jy51-osmk",
+        "name": "https://www.oscs1024.com/hd/MPS-jy51-osmk"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160412",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160412"
+      },
+      {
+        "url": "https://github.com/kanbn/kan/pull/869",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/kanbn/kan/commit/5d840fe7943a16ab8cd38e39a95c99f029ec2189",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/kanbn/kan/releases/tag/v0.9.0",
+        "name": "kan v0.9.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/kanbn/kan/blob/v0.8.0/packages/auth/src/hooks.ts#L147-L165",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/kanbn/kan/blob/v0.8.0/packages/db/src/repository/member.repo.ts#L133-L147",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/kan-before-0.9.0-workspace-admin-takeover-via-memberpublicid-in-invite-callbackurl",
+        "name": "VulnCheck Advisory: Kan before 0.9.0 Workspace Admin Takeover via memberPublicId in Invite callbackURL"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Kan 邀请魔法链接成员身份改绑致管理员接管漏洞"
+  },
+  "first_saved_at": "2026-12-26T23:18:27+00:00"
+}

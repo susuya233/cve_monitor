@@ -1,0 +1,235 @@
+{
+  "saved_at": "2026-12-26T23:18:23+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-p8by-u1q2",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160417",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 7.4
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ]
+    },
+    "cvss_score": 9.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-347",
+    "description": "xmlseclibs 是一个开源 PHP 库（composer 包 robrichards/xmlseclibs），实现 W3C XML 数字签名（XMLDSig）与 XML 加密，是 PHP 生态中 SAML 单点登录、WS-Security 等 XML 签名场景的常用底层组件，SimpleSAMLphp 与 onelogin/php-saml 等主流 SAML 实现依赖该库，Packagist 累计下载量超过 1 亿次。\n受影响版本中，XMLSecurityKey::verifySignature() 的 HMAC-SHA1 分支缺少空密钥判断。4.x/5.x 维护线先用 is_string() 拒绝未加载的密钥、用 isAsymmetricKeyMaterial() 拒绝非对称密钥材料，空字符串密钥通过检查后，函数以公开已知的空密钥调用 hash_hmac() 计算期望签名，hash_equals() 比对一致即返回 1，验签通过；3.x 维护线由 prepareHmacArguments() 判定密钥可用性，null 与空字符串均被视为可用密钥，verifySignature() 同样以空密钥计算期望签名。空密钥可来自以空字符串调用 loadKey()、内容为空的密钥文件或未加载密钥的对象。未授权远程攻击者无需任何凭证，可向使用 xmlseclibs 验签且 HMAC-SHA1 密钥为空或未加载的目标提交以空密钥计算的 HMAC 签名，使伪造的 XML 文档（如 SAML 认证断言）被当作有效签名接受，冒充合法签名方绕过完整性校验。\n修复版本中通过，5.0.3（提交 2a3e7c6）使 verifySignature() 与 signData() 对空 HMAC 密钥抛出异常，enableLegacyMode() 流程同样生效，并新增覆盖空字符串、未加载与空文件来源的回归测试；3.2.1（提交 934815b）将 prepareHmacArguments() 的密钥可用性判断收紧为非空标量，空或未加载密钥直接判定不可用。两条维护线的空密钥验签路径均被消除，建议分别升级至 3.2.1 与 5.0.3。",
+    "effects": [
+      {
+        "comp_name": "robrichards/xmlseclibs",
+        "ecosystem": "composer",
+        "versions": [
+          {
+            "affected_version": "[2.0.0,3.2.1)",
+            "min_fixed_version": "3.2.1",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.0.0,5.0.3)",
+            "min_fixed_version": "5.0.3",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "密码学签名的验证不恰当",
+    "kind_en": "密码签名验证不当",
+    "last_modified_time": "2026-12-27",
+    "level": "Critical",
+    "mps_id": "MPS-p8by-u1q2",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-p8by-u1q2",
+        "name": "https://www.oscs1024.com/hd/MPS-p8by-u1q2"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160417",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160417"
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/security/advisories/GHSA-mwcm-wf7h-hmgq",
+        "name": "GitHub Security Advisory (GHSA-mwcm-wf7h-hmgq)"
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/commit/934815b396a146a0cb36e26449914dbd9f5484fa",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/commit/2a3e7c60badbbee3094d5cd46ac600afe128e4d8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/releases/tag/3.2.1",
+        "name": "xmlseclibs 3.2.1 Release Notes"
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/releases/tag/5.0.3",
+        "name": "xmlseclibs 5.0.3 Release Notes"
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/blob/3.2.0/src/XMLSecurityKey.php#L447-L475",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/blob/5.0.2/src/XMLSecurityKey.php#L1629-L1640",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/xmlseclibs-before-3.2.1-and-4.0.0-before-5.0.3-signature-forgery-via-empty-hmac-key",
+        "name": "VulnCheck Advisory: xmlseclibs before 3.2.1 and 4.0.0 before 5.0.3 Signature Forgery via Empty HMAC Key"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "php",
+      "开源"
+    ],
+    "title": "xmlseclibs 空HMAC密钥签名伪造漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160417",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 7.4
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ]
+    },
+    "cvss_score": 9.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-347",
+    "description": "xmlseclibs 是一个开源 PHP 库（composer 包 robrichards/xmlseclibs），实现 W3C XML 数字签名（XMLDSig）与 XML 加密，是 PHP 生态中 SAML 单点登录、WS-Security 等 XML 签名场景的常用底层组件，SimpleSAMLphp 与 onelogin/php-saml 等主流 SAML 实现依赖该库，Packagist 累计下载量超过 1 亿次。\n受影响版本中，XMLSecurityKey::verifySignature() 的 HMAC-SHA1 分支缺少空密钥判断。4.x/5.x 维护线先用 is_string() 拒绝未加载的密钥、用 isAsymmetricKeyMaterial() 拒绝非对称密钥材料，空字符串密钥通过检查后，函数以公开已知的空密钥调用 hash_hmac() 计算期望签名，hash_equals() 比对一致即返回 1，验签通过；3.x 维护线由 prepareHmacArguments() 判定密钥可用性，null 与空字符串均被视为可用密钥，verifySignature() 同样以空密钥计算期望签名。空密钥可来自以空字符串调用 loadKey()、内容为空的密钥文件或未加载密钥的对象。未授权远程攻击者无需任何凭证，可向使用 xmlseclibs 验签且 HMAC-SHA1 密钥为空或未加载的目标提交以空密钥计算的 HMAC 签名，使伪造的 XML 文档（如 SAML 认证断言）被当作有效签名接受，冒充合法签名方绕过完整性校验。\n修复版本中通过，5.0.3（提交 2a3e7c6）使 verifySignature() 与 signData() 对空 HMAC 密钥抛出异常，enableLegacyMode() 流程同样生效，并新增覆盖空字符串、未加载与空文件来源的回归测试；3.2.1（提交 934815b）将 prepareHmacArguments() 的密钥可用性判断收紧为非空标量，空或未加载密钥直接判定不可用。两条维护线的空密钥验签路径均被消除，建议分别升级至 3.2.1 与 5.0.3。",
+    "effects": [
+      {
+        "comp_name": "robrichards/xmlseclibs",
+        "ecosystem": "composer",
+        "versions": [
+          {
+            "affected_version": "[2.0.0,3.2.1)",
+            "min_fixed_version": "3.2.1",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[4.0.0,5.0.3)",
+            "min_fixed_version": "5.0.3",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "密码学签名的验证不恰当",
+    "kind_en": "Improper Verification of Cryptographic Signature",
+    "last_modified_time": "2026-12-27",
+    "level": "Critical",
+    "mps_id": "MPS-p8by-u1q2",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-p8by-u1q2",
+        "name": "https://www.oscs1024.com/hd/MPS-p8by-u1q2"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160417",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160417"
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/security/advisories/GHSA-mwcm-wf7h-hmgq",
+        "name": "GitHub Security Advisory (GHSA-mwcm-wf7h-hmgq)"
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/commit/934815b396a146a0cb36e26449914dbd9f5484fa",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/commit/2a3e7c60badbbee3094d5cd46ac600afe128e4d8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/releases/tag/3.2.1",
+        "name": "xmlseclibs 3.2.1 Release Notes"
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/releases/tag/5.0.3",
+        "name": "xmlseclibs 5.0.3 Release Notes"
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/blob/3.2.0/src/XMLSecurityKey.php#L447-L475",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/robrichards/xmlseclibs/blob/5.0.2/src/XMLSecurityKey.php#L1629-L1640",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/xmlseclibs-before-3.2.1-and-4.0.0-before-5.0.3-signature-forgery-via-empty-hmac-key",
+        "name": "VulnCheck Advisory: xmlseclibs before 3.2.1 and 4.0.0 before 5.0.3 Signature Forgery via Empty HMAC Key"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "php",
+      "开源"
+    ],
+    "title": "xmlseclibs 空HMAC密钥签名伪造漏洞"
+  },
+  "first_saved_at": "2026-12-26T23:18:23+00:00"
+}
