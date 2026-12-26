@@ -1,0 +1,231 @@
+{
+  "saved_at": "2026-12-26T19:52:32+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-b0ez-i8ly",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160330",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-22",
+    "description": "Halo 是一款使用 Java 编写的开源博客与内容管理系统（GitHub 项目 halo-dev/halo，采用 GPL-3.0 许可），基于 Spring WebFlux 与 Thymeleaf 模板引擎渲染主题页面，支持为单篇文章指定主题内的自定义渲染模板。\n受影响版本中，具备内置投稿角色（post-author）的认证用户可以调用用户中心文章接口更新或创建自己的文章，接口在 UcPostEndpoint.copyEditableSpec() 中通过 target.setTemplate(source.getTemplate()) 将请求体中的文章模板字段原样保存，未做任何校验。文章渲染时，PostViewNameResolver.resolvePostTemplate() 会把该字段交给 DefaultViewNameResolver.resolveViewNameOrDefault() 作为视图名使用。该方法仅按 {主题目录}/templates/{视图名} 拼接候选路径并调用 Files.exists() 判断文件是否存在，缺少 normalize() 与 startsWith(模板目录) 的包含性校验，也不拒绝包含 \"..\" 的名称。形如 ../../../attachments/upload/{file} 的模板名因此可以越过主题模板目录，指向附件存储目录中的文件。主题模板引擎由 TemplateEngineManager 构建，加载该文件并启用 Spring 标准方言，投稿用户预先上传的 HTML 附件随即被服务端当作 Thymeleaf 模板求值。公告作者验证了 [[${7*191}]] 这类表达式会被求值输出，并可通过 ${@environment.getProperty(...)} 访问 Spring Environment Bean，读取 java.home、user.name 等 JVM 系统属性与命令行属性。模板先在作者本人的 /preview/posts/{name} 预览页求值，文章发布后所有未认证访客访问 /archives/{slug} 时同样触发。利用前提是站点本地附件策略允许 .html 上传：2.27.0 之前默认本地策略不限文件类型，升级站点因 halo.run/do-not-overwrite 标签保留该策略；全新安装的默认策略仅允许图片、视频与音频，且远程对象存储策略不会把文件写到本机模板解析路径上。Thymeleaf 3.1 的表达式限制会拒绝 java.lang.Runtime 等类型引用，公告作者声明仅确认服务端模板表达式求值与 Bean 访问，未确认命令执行。\n修复版本中通过 DefaultViewNameResolver 新增的两道检查消除该缺陷：静态方法 isSafeViewName() 直接拒绝包含 \"..\"、反斜杠或 \"::\" 的视图名以及绝对路径；resolveContainedViewName() 将模板基础目录与候选路径分别调用 toAbsolutePath().normalize()，再用 startsWith() 确认候选路径仍位于模板目录内，任何一项不满足时回退默认文章模板。修复保留了嵌套自定义模板（如 custom/news）的正常解析能力。该修复最早包含在 v2.27.2 发布中（同一变更亦合并至 main 分支），受影响部署应升级到 2.27.2 或更高版本，并在升级后检查附件策略是否仍允许上传 .html 文件。",
+    "effects": [
+      {
+        "comp_name": "halo",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.22.0,2.27.2)",
+            "min_fixed_version": "2.27.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "路径遍历",
+    "kind_en": "对受限制目录的路径名的不正确限制（“路径遍历”）",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-b0ez-i8ly",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-b0ez-i8ly",
+        "name": "https://www.oscs1024.com/hd/MPS-b0ez-i8ly"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160330",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160330"
+      },
+      {
+        "url": "https://github.com/halo-dev/halo/security/advisories/GHSA-22fw-rw7p-p662",
+        "name": "GitHub Security Advisory (GHSA-22fw-rw7p-p662)"
+      },
+      {
+        "url": "https://github.com/halo-dev/halo/pull/10435",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/halo-dev/halo/commit/4c5f8bbe929aac636341cf19078697e9459440f8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/halo-dev/halo/releases/tag/v2.27.2",
+        "name": "halo v2.27.2 Release Notes"
+      },
+      {
+        "url": "https://github.com/halo-dev/halo/blob/v2.27.1/application/src/main/java/run/halo/app/theme/DefaultViewNameResolver.java#L37-L39",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/halo-before-2.27.2-path-traversal-via-post-spec-template",
+        "name": "VulnCheck Advisory: Halo before 2.27.2 Path Traversal via Post spec.template"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Halo spec.template 路径穿越致敏感信息泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160330",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-22",
+    "description": "Halo 是一款使用 Java 编写的开源博客与内容管理系统（GitHub 项目 halo-dev/halo，采用 GPL-3.0 许可），基于 Spring WebFlux 与 Thymeleaf 模板引擎渲染主题页面，支持为单篇文章指定主题内的自定义渲染模板。\n受影响版本中，具备内置投稿角色（post-author）的认证用户可以调用用户中心文章接口更新或创建自己的文章，接口在 UcPostEndpoint.copyEditableSpec() 中通过 target.setTemplate(source.getTemplate()) 将请求体中的文章模板字段原样保存，未做任何校验。文章渲染时，PostViewNameResolver.resolvePostTemplate() 会把该字段交给 DefaultViewNameResolver.resolveViewNameOrDefault() 作为视图名使用。该方法仅按 {主题目录}/templates/{视图名} 拼接候选路径并调用 Files.exists() 判断文件是否存在，缺少 normalize() 与 startsWith(模板目录) 的包含性校验，也不拒绝包含 \"..\" 的名称。形如 ../../../attachments/upload/{file} 的模板名因此可以越过主题模板目录，指向附件存储目录中的文件。主题模板引擎由 TemplateEngineManager 构建，加载该文件并启用 Spring 标准方言，投稿用户预先上传的 HTML 附件随即被服务端当作 Thymeleaf 模板求值。公告作者验证了 [[${7*191}]] 这类表达式会被求值输出，并可通过 ${@environment.getProperty(...)} 访问 Spring Environment Bean，读取 java.home、user.name 等 JVM 系统属性与命令行属性。模板先在作者本人的 /preview/posts/{name} 预览页求值，文章发布后所有未认证访客访问 /archives/{slug} 时同样触发。利用前提是站点本地附件策略允许 .html 上传：2.27.0 之前默认本地策略不限文件类型，升级站点因 halo.run/do-not-overwrite 标签保留该策略；全新安装的默认策略仅允许图片、视频与音频，且远程对象存储策略不会把文件写到本机模板解析路径上。Thymeleaf 3.1 的表达式限制会拒绝 java.lang.Runtime 等类型引用，公告作者声明仅确认服务端模板表达式求值与 Bean 访问，未确认命令执行。\n修复版本中通过 DefaultViewNameResolver 新增的两道检查消除该缺陷：静态方法 isSafeViewName() 直接拒绝包含 \"..\"、反斜杠或 \"::\" 的视图名以及绝对路径；resolveContainedViewName() 将模板基础目录与候选路径分别调用 toAbsolutePath().normalize()，再用 startsWith() 确认候选路径仍位于模板目录内，任何一项不满足时回退默认文章模板。修复保留了嵌套自定义模板（如 custom/news）的正常解析能力。该修复最早包含在 v2.27.2 发布中（同一变更亦合并至 main 分支），受影响部署应升级到 2.27.2 或更高版本，并在升级后检查附件策略是否仍允许上传 .html 文件。",
+    "effects": [
+      {
+        "comp_name": "halo",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.22.0,2.27.2)",
+            "min_fixed_version": "2.27.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "路径遍历",
+    "kind_en": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-b0ez-i8ly",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-b0ez-i8ly",
+        "name": "https://www.oscs1024.com/hd/MPS-b0ez-i8ly"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160330",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160330"
+      },
+      {
+        "url": "https://github.com/halo-dev/halo/security/advisories/GHSA-22fw-rw7p-p662",
+        "name": "GitHub Security Advisory (GHSA-22fw-rw7p-p662)"
+      },
+      {
+        "url": "https://github.com/halo-dev/halo/pull/10435",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/halo-dev/halo/commit/4c5f8bbe929aac636341cf19078697e9459440f8",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/halo-dev/halo/releases/tag/v2.27.2",
+        "name": "halo v2.27.2 Release Notes"
+      },
+      {
+        "url": "https://github.com/halo-dev/halo/blob/v2.27.1/application/src/main/java/run/halo/app/theme/DefaultViewNameResolver.java#L37-L39",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/halo-before-2.27.2-path-traversal-via-post-spec-template",
+        "name": "VulnCheck Advisory: Halo before 2.27.2 Path Traversal via Post spec.template"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Halo spec.template 路径穿越致敏感信息泄露漏洞"
+  },
+  "first_saved_at": "2026-12-26T19:52:32+00:00"
+}

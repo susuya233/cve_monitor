@@ -1,0 +1,173 @@
+{
+  "saved_at": "2026-12-26T19:52:34+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-sdgc-bmh1",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "当应用程序接受来自用户的输入，并将其直接拼接到SQL查询语句中，而没有对输入进行充分的验证和转义时，就会发生SQL注入。攻击者可以通过在输入中插入恶意的SQL代码，改变原始查询的意图，从而执行未经授权的操作或访问敏感数据。",
+        "title": "什么是SQL注入"
+      },
+      {
+        "content": "- 基于错误的输入过滤：攻击者通过向输入字段中插入特殊字符或SQL语句片段来破坏应用程序的输入过滤机制。这可能导致应用程序执行意外的SQL查询。\n- 基于布尔盲注：攻击者利用应用程序在查询结果中显示的不同响应来确定SQL语句的真假。通过构造特定的查询，攻击者可以逐步推断出数据库的结构和敏感信息。\n- 基于时间的盲注：攻击者通过在SQL查询中插入延迟语句来测试条件的真假。通过测量响应时间的差异，攻击者可以推断出SQL语句的真假和敏感数据的存在性。",
+        "title": "SQL注入常见的攻击方式"
+      },
+      {
+        "content": "- 使用参数化查询或预编译语句：避免将用户输入直接拼接到SQL查询语句中，而是使用参数化查询或预编译语句。这样可以将用户输入作为参数传递给查询，从而避免了注入攻击。\n- 输入验证和过滤：对用户输入进行充分的验证和过滤，确保输入符合预期的格式和范围。可以使用白名单验证、正则表达式或输入验证库等方法来过滤输入。\n- 最小权限原则：确保数据库用户具有最小的权限，并严格限制其对敏感数据和数据库操作的访问权限。\n- 不透明化敏感数据：对于敏感数据，如密码和信用卡号等，应该使用适当的加密和哈希算法进行存储，以减少数据泄露的风险。\n- 定期更新和维护：及时应用数据库供应商发布的安全补丁和更新，以修复已知的漏洞和弱点。",
+        "title": "如何预防SQL注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-156691",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "security@joomla.org",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.2
+        }
+      ]
+    },
+    "cvss_score": 9.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-89",
+    "description": "JS Jobs 是 joomsky.com 出品的 Joomla 招聘板组件，以安装包形式通过厂商官网分发，提供职位发布、职位搜索与简历管理等功能，组件代码无官方公开源码仓库。\n受影响版本中，未认证攻击者可通过公开的职位搜索页触发该漏洞。组件在 JSJobsModelJob::getRefinedJobs()（模型文件 site/models/job.php）中构造职位列表查询时，遍历已发布的自定义职位字段，并把请求中同名字段参数拼入针对 job.params 列的 LIKE 或 REGEXP 条件。其中 checkbox 与 multiple（多选）分支从请求读取数组并连接成待匹配字符串，仅经过 htmlspecialchars() 处理便拼入以单引号包裹的 SQL 字面量；该函数在 PHP 8.1 以下版本默认采用 ENT_COMPAT 标志，不转义单引号，攻击者传入的单引号可提前闭合该字面量并注入任意 SQL。相比之下，text、date、textarea 等分支在拼接前额外调用了 $db->escape()，不构成同等注入路径。保存搜索的加载路径 getSaveSearchForView() 对已保存过滤参数采用相同拼接方式，同属该缺陷面。可利用前提是站点以 PHP 8.1 以下版本运行，且管理员已发布 checkbox 或 multi-select 类型的自定义职位字段。\n修复版本中通过重新处理自定义字段过滤值的 SQL 拼接消除该注入，Joomla CNA 在 CVE 记录中确认 JS Jobs 1.6.0 已完成修复，使用 1.5.9 及以下版本的站点应升级到 1.6.0；组件源码未公开，具体修复差异无法逐行核对，同时建议将站点 PHP 环境升级至 8.1 及以上，以获得默认转义行为带来的额外防护。",
+    "effects": [
+      {
+        "comp_name": "js-jobs",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.0.0,1.6.0)",
+            "min_fixed_version": "1.6.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "SQL注入",
+    "kind_en": "SQL 命令中使用的特殊元素的不正确中和（“SQL 注入”）",
+    "last_modified_time": "2026-12-27",
+    "level": "Critical",
+    "mps_id": "MPS-sdgc-bmh1",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-sdgc-bmh1",
+        "name": "https://www.oscs1024.com/hd/MPS-sdgc-bmh1"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156691",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-156691"
+      },
+      {
+        "url": "https://www.joomsky.com/products/js-jobs.html",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "JS Jobs 组件自定义职位字段过滤 SQL 注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "当应用程序接受来自用户的输入，并将其直接拼接到SQL查询语句中，而没有对输入进行充分的验证和转义时，就会发生SQL注入。攻击者可以通过在输入中插入恶意的SQL代码，改变原始查询的意图，从而执行未经授权的操作或访问敏感数据。",
+        "title": "什么是SQL注入"
+      },
+      {
+        "content": "- 基于错误的输入过滤：攻击者通过向输入字段中插入特殊字符或SQL语句片段来破坏应用程序的输入过滤机制。这可能导致应用程序执行意外的SQL查询。\n- 基于布尔盲注：攻击者利用应用程序在查询结果中显示的不同响应来确定SQL语句的真假。通过构造特定的查询，攻击者可以逐步推断出数据库的结构和敏感信息。\n- 基于时间的盲注：攻击者通过在SQL查询中插入延迟语句来测试条件的真假。通过测量响应时间的差异，攻击者可以推断出SQL语句的真假和敏感数据的存在性。",
+        "title": "SQL注入常见的攻击方式"
+      },
+      {
+        "content": "- 使用参数化查询或预编译语句：避免将用户输入直接拼接到SQL查询语句中，而是使用参数化查询或预编译语句。这样可以将用户输入作为参数传递给查询，从而避免了注入攻击。\n- 输入验证和过滤：对用户输入进行充分的验证和过滤，确保输入符合预期的格式和范围。可以使用白名单验证、正则表达式或输入验证库等方法来过滤输入。\n- 最小权限原则：确保数据库用户具有最小的权限，并严格限制其对敏感数据和数据库操作的访问权限。\n- 不透明化敏感数据：对于敏感数据，如密码和信用卡号等，应该使用适当的加密和哈希算法进行存储，以减少数据泄露的风险。\n- 定期更新和维护：及时应用数据库供应商发布的安全补丁和更新，以修复已知的漏洞和弱点。",
+        "title": "如何预防SQL注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-156691",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "security@joomla.org",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.2
+        }
+      ]
+    },
+    "cvss_score": 9.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-89",
+    "description": "JS Jobs 是 joomsky.com 出品的 Joomla 招聘板组件，以安装包形式通过厂商官网分发，提供职位发布、职位搜索与简历管理等功能，组件代码无官方公开源码仓库。\n受影响版本中，未认证攻击者可通过公开的职位搜索页触发该漏洞。组件在 JSJobsModelJob::getRefinedJobs()（模型文件 site/models/job.php）中构造职位列表查询时，遍历已发布的自定义职位字段，并把请求中同名字段参数拼入针对 job.params 列的 LIKE 或 REGEXP 条件。其中 checkbox 与 multiple（多选）分支从请求读取数组并连接成待匹配字符串，仅经过 htmlspecialchars() 处理便拼入以单引号包裹的 SQL 字面量；该函数在 PHP 8.1 以下版本默认采用 ENT_COMPAT 标志，不转义单引号，攻击者传入的单引号可提前闭合该字面量并注入任意 SQL。相比之下，text、date、textarea 等分支在拼接前额外调用了 $db->escape()，不构成同等注入路径。保存搜索的加载路径 getSaveSearchForView() 对已保存过滤参数采用相同拼接方式，同属该缺陷面。可利用前提是站点以 PHP 8.1 以下版本运行，且管理员已发布 checkbox 或 multi-select 类型的自定义职位字段。\n修复版本中通过重新处理自定义字段过滤值的 SQL 拼接消除该注入，Joomla CNA 在 CVE 记录中确认 JS Jobs 1.6.0 已完成修复，使用 1.5.9 及以下版本的站点应升级到 1.6.0；组件源码未公开，具体修复差异无法逐行核对，同时建议将站点 PHP 环境升级至 8.1 及以上，以获得默认转义行为带来的额外防护。",
+    "effects": [
+      {
+        "comp_name": "js-jobs",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.0.0,1.6.0)",
+            "min_fixed_version": "1.6.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "SQL注入",
+    "kind_en": "Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",
+    "last_modified_time": "2026-12-27",
+    "level": "Critical",
+    "mps_id": "MPS-sdgc-bmh1",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-sdgc-bmh1",
+        "name": "https://www.oscs1024.com/hd/MPS-sdgc-bmh1"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156691",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-156691"
+      },
+      {
+        "url": "https://www.joomsky.com/products/js-jobs.html",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "JS Jobs 组件自定义职位字段过滤 SQL 注入漏洞"
+  },
+  "first_saved_at": "2026-12-26T19:52:34+00:00"
+}

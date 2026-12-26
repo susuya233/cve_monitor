@@ -1,0 +1,239 @@
+{
+  "saved_at": "2026-12-26T19:52:33+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-6cbi-hl4t",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "跨站点请求伪造 (CSRF)通过利用网站对用户请求的信任进行攻击。当用户在网站A登录并在同一浏览器会话中访问网站B时，攻击者可以构造特制的请求并诱使用户执行，以使网站B误以为这些请求是用户合法发起的。\n攻击者通常通过欺骗用户点击恶意链接、在受信任的网站中植入恶意代码或通过钓鱼等手段来实施CSRF攻击，一旦用户执行了恶意请求，攻击者可以以用户的身份执行任意操作，包括更改用户密码、发起资金转账或删除重要数据等。",
+        "title": "什么是CSRF"
+      },
+      {
+        "content": "- 链接欺骗：攻击者通过向用户发送包含恶意链接的电子邮件或社交媒体消息，诱使用户点击并执行恶意请求。\n- 图片引用攻击：攻击者通过在恶意网站上包含指向目标网站的图片引用，以触发用户浏览器自动发送目标网站的请求。\n- XSS利用：如果目标网站存在XSS漏洞，攻击者可以注入恶意脚本，以使用户在浏览器中执行恶意请求。",
+        "title": "CSRF常见的攻击方式"
+      },
+      {
+        "content": "- 随机令牌：网站可以在每个请求中包含一个随机生成的令牌（CSRF Token），并验证该令牌的有效性，以确认请求的来源是合法的。\n- SameSite Cookie：使用SameSite属性来限制跨站点请求，将Cookie的发送限制在同一站点上，减少了跨站请求伪造的风险。\n- 双重验证：对于敏感操作，网站可以要求用户进行额外的验证，例如输入验证码、提供第二个因素的身份验证等。\n- 强化浏览器策略：网站可以设置Content-Security-Policy（CSP）头，限制浏览器执行恶意脚本的能力，减少CSRF攻击的风险。\n- 限制用户操作：网站可以要求用户在执行敏感操作之前进行明确的确认或授权，防止恶意请求被误触发。\n- 安全编码实践：开发人员应遵循安全编码实践，对用户输入进行适当的验证和过滤，防止恶意请求的注入。",
+        "title": "如何预防CSRF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160333",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:L/A:H",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:L/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ]
+    },
+    "cvss_score": 7.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:L/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-352",
+    "description": "Dozzle 是一个以 MIT 协议开源的 Docker 与 Kubernetes 容器日志查看与管理工具（GitHub 项目 amir20/dozzle，Go 语言编写，约 1.5 万 stars），提供实时日志浏览、容器启停与重启操作、通知规则与 webhook 分发器等能力，常见于自托管运维与开发环境。\n受影响版本中，internal/web/notifications.go 的 createNotificationRule 与 createDispatcher 处理函数通过 json.NewDecoder(r.Body).Decode() 解码请求体，未校验 Content-Type。跨站页面可用浏览器不预检的 text/plain no-cors 简单请求向 /api/notifications/rules 与 /api/notifications/dispatchers 提交 JSON 正文，以受害者浏览器身份创建指向攻击者服务器的 webhook 分发器，以及 containerExpression、logExpression 均为 \"true\" 的通知规则；分发器 ID 由原子计数器顺序分配，页面按 1..N 盲发规则即可完成绑定。规则创建后，Dozzle 将其监控的每个容器的新增日志行连同容器 id、名称、镜像、标签、主机 id 与主机名持续 POST 到攻击者服务器，规则与分发器持久化保存在 /data 下，重启后仍生效。启用 --enable-actions 时，攻击者页面从自身 webhook 服务器读回泄露的容器 id，再以无请求体的跨站 POST 调用 /api/hosts/{host}/containers/{id}/actions/stop 或 remove 停止或删除容器。无认证部署（--auth-provider none）无需任何账号；simple、OIDC 或 GitHub 认证部署的会话 Cookie 为 SameSite=Lax，跨站请求不携带 Cookie，但同一可注册域下兄弟子域页面携带 credentials: \"include\" 的请求仍可复现。\n修复版本中通过 internal/web/setup.go 新增的 requireJSON 中间件统一要求写路由请求体为 application/json，其他类型返回 415；commit 3810836 将该中间件挂载到 /api/notifications/rules、/api/notifications/dispatchers、/api/notifications/preview、/api/notifications/test-webhook 及 prune、scale、update/self 等 Cluster 与 Cloud 写路由，commit 1b4efba 将其扩展到容器 actions、k8s rollout restart、setup/restart、setup/agent-cert、cloud feedback 与 findings ignore 等无请求体写路由，前端同步为对应 fetch 调用补上 Content-Type: application/json；浏览器跨站 no-cors 请求无法声明该类型，写入路径被阻断。两个修复提交均已包含在 v11.6.0 发布中。",
+    "effects": [
+      {
+        "comp_name": "github.com/amir20/dozzle",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[10.0.0,11.6.0)",
+            "min_fixed_version": "11.6.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "CSRF",
+    "kind_en": "跨站请求伪造 (CSRF)",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-6cbi-hl4t",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-6cbi-hl4t",
+        "name": "https://www.oscs1024.com/hd/MPS-6cbi-hl4t"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160333",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160333"
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/security/advisories/GHSA-xj58-3p3q-g3j8",
+        "name": "GitHub Security Advisory (GHSA-xj58-3p3q-g3j8)"
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/commit/3810836c4ebc0a50f28fdedb48614945d3f71d97",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/commit/1b4efba27c4ceacb604bfc4ca97b58698d6aca4d",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/releases/tag/v11.6.0",
+        "name": "dozzle v11.6.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/blob/v11.5.0/internal/web/notifications.go#L283-L285",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/blob/v11.5.0/internal/web/notifications.go#L449-L451",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/dozzle-before-11.6.0-cross-site-request-forgery-via-notification-and-container-action-routes",
+        "name": "VulnCheck Advisory: Dozzle before 11.6.0 Cross-Site Request Forgery via Notification and Container Action Routes"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Dozzle 通知接口 CSRF 容器日志泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "跨站点请求伪造 (CSRF)通过利用网站对用户请求的信任进行攻击。当用户在网站A登录并在同一浏览器会话中访问网站B时，攻击者可以构造特制的请求并诱使用户执行，以使网站B误以为这些请求是用户合法发起的。\n攻击者通常通过欺骗用户点击恶意链接、在受信任的网站中植入恶意代码或通过钓鱼等手段来实施CSRF攻击，一旦用户执行了恶意请求，攻击者可以以用户的身份执行任意操作，包括更改用户密码、发起资金转账或删除重要数据等。",
+        "title": "什么是CSRF"
+      },
+      {
+        "content": "- 链接欺骗：攻击者通过向用户发送包含恶意链接的电子邮件或社交媒体消息，诱使用户点击并执行恶意请求。\n- 图片引用攻击：攻击者通过在恶意网站上包含指向目标网站的图片引用，以触发用户浏览器自动发送目标网站的请求。\n- XSS利用：如果目标网站存在XSS漏洞，攻击者可以注入恶意脚本，以使用户在浏览器中执行恶意请求。",
+        "title": "CSRF常见的攻击方式"
+      },
+      {
+        "content": "- 随机令牌：网站可以在每个请求中包含一个随机生成的令牌（CSRF Token），并验证该令牌的有效性，以确认请求的来源是合法的。\n- SameSite Cookie：使用SameSite属性来限制跨站点请求，将Cookie的发送限制在同一站点上，减少了跨站请求伪造的风险。\n- 双重验证：对于敏感操作，网站可以要求用户进行额外的验证，例如输入验证码、提供第二个因素的身份验证等。\n- 强化浏览器策略：网站可以设置Content-Security-Policy（CSP）头，限制浏览器执行恶意脚本的能力，减少CSRF攻击的风险。\n- 限制用户操作：网站可以要求用户在执行敏感操作之前进行明确的确认或授权，防止恶意请求被误触发。\n- 安全编码实践：开发人员应遵循安全编码实践，对用户输入进行适当的验证和过滤，防止恶意请求的注入。",
+        "title": "如何预防CSRF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160333",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:L/A:H",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:L/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ]
+    },
+    "cvss_score": 7.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:L/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-352",
+    "description": "Dozzle 是一个以 MIT 协议开源的 Docker 与 Kubernetes 容器日志查看与管理工具（GitHub 项目 amir20/dozzle，Go 语言编写，约 1.5 万 stars），提供实时日志浏览、容器启停与重启操作、通知规则与 webhook 分发器等能力，常见于自托管运维与开发环境。\n受影响版本中，internal/web/notifications.go 的 createNotificationRule 与 createDispatcher 处理函数通过 json.NewDecoder(r.Body).Decode() 解码请求体，未校验 Content-Type。跨站页面可用浏览器不预检的 text/plain no-cors 简单请求向 /api/notifications/rules 与 /api/notifications/dispatchers 提交 JSON 正文，以受害者浏览器身份创建指向攻击者服务器的 webhook 分发器，以及 containerExpression、logExpression 均为 \"true\" 的通知规则；分发器 ID 由原子计数器顺序分配，页面按 1..N 盲发规则即可完成绑定。规则创建后，Dozzle 将其监控的每个容器的新增日志行连同容器 id、名称、镜像、标签、主机 id 与主机名持续 POST 到攻击者服务器，规则与分发器持久化保存在 /data 下，重启后仍生效。启用 --enable-actions 时，攻击者页面从自身 webhook 服务器读回泄露的容器 id，再以无请求体的跨站 POST 调用 /api/hosts/{host}/containers/{id}/actions/stop 或 remove 停止或删除容器。无认证部署（--auth-provider none）无需任何账号；simple、OIDC 或 GitHub 认证部署的会话 Cookie 为 SameSite=Lax，跨站请求不携带 Cookie，但同一可注册域下兄弟子域页面携带 credentials: \"include\" 的请求仍可复现。\n修复版本中通过 internal/web/setup.go 新增的 requireJSON 中间件统一要求写路由请求体为 application/json，其他类型返回 415；commit 3810836 将该中间件挂载到 /api/notifications/rules、/api/notifications/dispatchers、/api/notifications/preview、/api/notifications/test-webhook 及 prune、scale、update/self 等 Cluster 与 Cloud 写路由，commit 1b4efba 将其扩展到容器 actions、k8s rollout restart、setup/restart、setup/agent-cert、cloud feedback 与 findings ignore 等无请求体写路由，前端同步为对应 fetch 调用补上 Content-Type: application/json；浏览器跨站 no-cors 请求无法声明该类型，写入路径被阻断。两个修复提交均已包含在 v11.6.0 发布中。",
+    "effects": [
+      {
+        "comp_name": "github.com/amir20/dozzle",
+        "ecosystem": "go",
+        "versions": [
+          {
+            "affected_version": "[10.0.0,11.6.0)",
+            "min_fixed_version": "11.6.0",
+            "repository": "go",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "CSRF",
+    "kind_en": "Cross-Site Request Forgery (CSRF)",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-6cbi-hl4t",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-6cbi-hl4t",
+        "name": "https://www.oscs1024.com/hd/MPS-6cbi-hl4t"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160333",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160333"
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/security/advisories/GHSA-xj58-3p3q-g3j8",
+        "name": "GitHub Security Advisory (GHSA-xj58-3p3q-g3j8)"
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/commit/3810836c4ebc0a50f28fdedb48614945d3f71d97",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/commit/1b4efba27c4ceacb604bfc4ca97b58698d6aca4d",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/releases/tag/v11.6.0",
+        "name": "dozzle v11.6.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/blob/v11.5.0/internal/web/notifications.go#L283-L285",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/blob/v11.5.0/internal/web/notifications.go#L449-L451",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/dozzle-before-11.6.0-cross-site-request-forgery-via-notification-and-container-action-routes",
+        "name": "VulnCheck Advisory: Dozzle before 11.6.0 Cross-Site Request Forgery via Notification and Container Action Routes"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "go",
+      "开源"
+    ],
+    "title": "Dozzle 通知接口 CSRF 容器日志泄露漏洞"
+  },
+  "first_saved_at": "2026-12-26T19:52:33+00:00"
+}

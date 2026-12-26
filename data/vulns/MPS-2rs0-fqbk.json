@@ -1,0 +1,197 @@
+{
+  "saved_at": "2026-12-26T19:52:31+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-2rs0-fqbk",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160332",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ]
+    },
+    "cvss_score": 7.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-346",
+    "description": "Dozzle 是一个开源（MIT 许可）的轻量级 Docker 与 Kubernetes 容器日志查看器，使用 Go 与 Vue 实现，以单个容器镜像部署，在 GitHub 上拥有约 1.5 万 star，常用于自托管环境中浏览容器日志与进行运维排查。\n受影响版本中，服务器对 HTTP 请求头字段 Host 不做任何校验：默认的免认证模式（--auth-provider none）下，internal/web/routes.go 仅为启用认证的实例挂载 RequireAuthentication 中间件，exec 与 attach WebSocket 处理函数的唯一防线是 internal/web/terminal.go 中 upgrade() 使用的 coder/websocket 库默认同源检查，即浏览器 Origin 头的主机与请求 Host 一致才接受连接升级。攻击者控制一个公网域名，使其先解析到攻击者服务器，待受害者浏览器 DNS 缓存过期后再解析到目标 Dozzle 地址；此后受害者浏览器内 Origin 与 Host 都是攻击者的再绑定域名，同源检查通过。攻击者页面先通过事件流接口 /api/events/stream 读取主机与容器清单（容器 id 与名称），若运营者启用了 --enable-shell（默认关闭），exec 处理函数在认证提供者为 NONE 时 permit 恒为 true，直接调用 containerService.Exec 在容器内启动 shell，页面经 WebSocket 发送 userinput 帧即可在 Dozzle 可见的所有容器内以容器用户身份执行命令并回读输出，效果等同 docker exec；未启用 shell 时，攻击者仍可读取容器清单与容器日志内容。使用 simple 或 oidc 认证的实例不受此攻击路径影响，因为会话 Cookie 属于 Dozzle 真实主机名，不会随再绑定请求发送。\n修复版本中通过在 attach 与 exec 处理函数入口新增 shellHostAllowed() 守卫消除该缺陷：v11.6.0 的提交 3ae062cd 规定免认证模式下仅对 IP 地址、单标签主机名或以 .local、.lan、.home.arpa、.internal、.localhost 结尾的本地名称放行 shell，其余主机名一律返回 403，再绑定域名无法通过该检查；前端 assets/composable/containers/hostRestrictions.ts 同步新增 isLocalHostname() 并收紧 shellAllowedOn() 的判断。建议升级至 v11.6.0 及以上版本；受影响且暂无法升级的实例可为 Dozzle 启用 simple 或 oidc 认证，或经由拒绝未知 Host 的反向代理发布，并避免在免认证实例上开启 --enable-shell。",
+    "effects": [
+      {
+        "comp_name": "dozzle",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[8.12.0,11.6.0)",
+            "min_fixed_version": "11.6.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "源验证错误",
+    "kind_en": "来源验证错误",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-2rs0-fqbk",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-2rs0-fqbk",
+        "name": "https://www.oscs1024.com/hd/MPS-2rs0-fqbk"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160332",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160332"
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/security/advisories/GHSA-6f2q-5c5x-6f4v",
+        "name": "GitHub Security Advisory (GHSA-6f2q-5c5x-6f4v)"
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/commit/3ae062cd19a7a2493611fa9f1c8cb5113082247b",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/releases/tag/v11.6.0",
+        "name": "dozzle v11.6.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/blob/v11.5.0/internal/web/terminal.go#L22-L31",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/dozzle-before-11.6.0-dns-rebinding-via-missing-host-header-validation",
+        "name": "VulnCheck Advisory: Dozzle before 11.6.0 DNS Rebinding via Missing Host Header Validation"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Dozzle Host 头校验缺失致 DNS 重绑定容器命令执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160332",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.7
+        }
+      ]
+    },
+    "cvss_score": 7.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-346",
+    "description": "Dozzle 是一个开源（MIT 许可）的轻量级 Docker 与 Kubernetes 容器日志查看器，使用 Go 与 Vue 实现，以单个容器镜像部署，在 GitHub 上拥有约 1.5 万 star，常用于自托管环境中浏览容器日志与进行运维排查。\n受影响版本中，服务器对 HTTP 请求头字段 Host 不做任何校验：默认的免认证模式（--auth-provider none）下，internal/web/routes.go 仅为启用认证的实例挂载 RequireAuthentication 中间件，exec 与 attach WebSocket 处理函数的唯一防线是 internal/web/terminal.go 中 upgrade() 使用的 coder/websocket 库默认同源检查，即浏览器 Origin 头的主机与请求 Host 一致才接受连接升级。攻击者控制一个公网域名，使其先解析到攻击者服务器，待受害者浏览器 DNS 缓存过期后再解析到目标 Dozzle 地址；此后受害者浏览器内 Origin 与 Host 都是攻击者的再绑定域名，同源检查通过。攻击者页面先通过事件流接口 /api/events/stream 读取主机与容器清单（容器 id 与名称），若运营者启用了 --enable-shell（默认关闭），exec 处理函数在认证提供者为 NONE 时 permit 恒为 true，直接调用 containerService.Exec 在容器内启动 shell，页面经 WebSocket 发送 userinput 帧即可在 Dozzle 可见的所有容器内以容器用户身份执行命令并回读输出，效果等同 docker exec；未启用 shell 时，攻击者仍可读取容器清单与容器日志内容。使用 simple 或 oidc 认证的实例不受此攻击路径影响，因为会话 Cookie 属于 Dozzle 真实主机名，不会随再绑定请求发送。\n修复版本中通过在 attach 与 exec 处理函数入口新增 shellHostAllowed() 守卫消除该缺陷：v11.6.0 的提交 3ae062cd 规定免认证模式下仅对 IP 地址、单标签主机名或以 .local、.lan、.home.arpa、.internal、.localhost 结尾的本地名称放行 shell，其余主机名一律返回 403，再绑定域名无法通过该检查；前端 assets/composable/containers/hostRestrictions.ts 同步新增 isLocalHostname() 并收紧 shellAllowedOn() 的判断。建议升级至 v11.6.0 及以上版本；受影响且暂无法升级的实例可为 Dozzle 启用 simple 或 oidc 认证，或经由拒绝未知 Host 的反向代理发布，并避免在免认证实例上开启 --enable-shell。",
+    "effects": [
+      {
+        "comp_name": "dozzle",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[8.12.0,11.6.0)",
+            "min_fixed_version": "11.6.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "源验证错误",
+    "kind_en": "Origin Validation Error",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-2rs0-fqbk",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-2rs0-fqbk",
+        "name": "https://www.oscs1024.com/hd/MPS-2rs0-fqbk"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160332",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160332"
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/security/advisories/GHSA-6f2q-5c5x-6f4v",
+        "name": "GitHub Security Advisory (GHSA-6f2q-5c5x-6f4v)"
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/commit/3ae062cd19a7a2493611fa9f1c8cb5113082247b",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/releases/tag/v11.6.0",
+        "name": "dozzle v11.6.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/amir20/dozzle/blob/v11.5.0/internal/web/terminal.go#L22-L31",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/dozzle-before-11.6.0-dns-rebinding-via-missing-host-header-validation",
+        "name": "VulnCheck Advisory: Dozzle before 11.6.0 DNS Rebinding via Missing Host Header Validation"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Dozzle Host 头校验缺失致 DNS 重绑定容器命令执行漏洞"
+  },
+  "first_saved_at": "2026-12-26T19:52:31+00:00"
+}

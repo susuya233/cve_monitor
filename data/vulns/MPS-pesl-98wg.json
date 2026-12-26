@@ -1,0 +1,189 @@
+{
+  "saved_at": "2026-12-26T19:52:30+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-pesl-98wg",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160329",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-1336",
+    "description": "Django-CRM（PyPI 包名 django-crm）是一个基于 Django 框架开发的开源客户关系管理系统，采用 AGPL-3.0 许可，提供客户线索管理、销售流程跟踪与群发邮件（massmail）等能力，通常由企业自行托管部署。\n受影响版本中，拥有签名（Signature）新增或编辑权限的认证管理员，保存一段包含 Django 模板语法的签名文本后，访问 /massmail/signature-preview/ 预览接口触发服务端模板注入。massmail/views/signature_previews.py 中的 signature_preview() 根据查询参数读取签名对象，get_template() 将 signature.content 直接拼入模板字符串并用 django.template.Template 编译，随后以 RequestContext(request, {'preview': True}) 渲染，把 request 与 request.user 注入模板上下文；Django 模板引擎的变量解析沿关联关系逐级取值，攻击者可遍历反向关联读取同组成员（含超级用户）的 password 密码哈希，以及 massmail/models/email_account.py 中 EmailAccount 模型的 email_host_password、email_app_password 明文 SMTP/IMAP 凭据。massmail/views/message_previews.py 的 message_preview() 与 massmail/utils/email_creators.py 的 create_test_email() 存在相同的 RequestContext 用法。\n修复版本中通过 PR #595（提交 d4ad2054766b13eb107ecfcb3f614796921fc13b）将上述三处 RequestContext 替换为仅包含必要变量的 Context，移除 request 与 request.user 注入，并新增回归测试确认预览输出只依赖自身上下文；截至 2026-12-26 该修复仅合入 main 分支，最新正式发布版本仍为 v3.1.1，尚无可用的修复发布版，建议已部署用户将 Signature 模型编辑权限限制给可信账号，并关注官方后续版本发布。",
+    "effects": [
+      {
+        "comp_name": "django-crm",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[v0.90,3.1.1]",
+            "min_fixed_version": "",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "模板注入",
+    "kind_en": "模板引擎中使用的特殊元素的不正确中和",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-pesl-98wg",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-pesl-98wg",
+        "name": "https://www.oscs1024.com/hd/MPS-pesl-98wg"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160329",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160329"
+      },
+      {
+        "url": "https://github.com/DjangoCRM/django-crm/pull/595",
+        "name": "Pull Request #595"
+      },
+      {
+        "url": "https://github.com/DjangoCRM/django-crm/blob/v3.1.1/massmail/views/signature_previews.py#L13-L50",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/DjangoCRM/django-crm",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/django-crm-through-3.1.1-server-side-template-injection-via-signature-preview",
+        "name": "VulnCheck Advisory: Django-CRM through 3.1.1 Server-Side Template Injection via Signature Preview"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "Django-CRM 签名预览服务端模板注入凭据泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160329",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-1336",
+    "description": "Django-CRM（PyPI 包名 django-crm）是一个基于 Django 框架开发的开源客户关系管理系统，采用 AGPL-3.0 许可，提供客户线索管理、销售流程跟踪与群发邮件（massmail）等能力，通常由企业自行托管部署。\n受影响版本中，拥有签名（Signature）新增或编辑权限的认证管理员，保存一段包含 Django 模板语法的签名文本后，访问 /massmail/signature-preview/ 预览接口触发服务端模板注入。massmail/views/signature_previews.py 中的 signature_preview() 根据查询参数读取签名对象，get_template() 将 signature.content 直接拼入模板字符串并用 django.template.Template 编译，随后以 RequestContext(request, {'preview': True}) 渲染，把 request 与 request.user 注入模板上下文；Django 模板引擎的变量解析沿关联关系逐级取值，攻击者可遍历反向关联读取同组成员（含超级用户）的 password 密码哈希，以及 massmail/models/email_account.py 中 EmailAccount 模型的 email_host_password、email_app_password 明文 SMTP/IMAP 凭据。massmail/views/message_previews.py 的 message_preview() 与 massmail/utils/email_creators.py 的 create_test_email() 存在相同的 RequestContext 用法。\n修复版本中通过 PR #595（提交 d4ad2054766b13eb107ecfcb3f614796921fc13b）将上述三处 RequestContext 替换为仅包含必要变量的 Context，移除 request 与 request.user 注入，并新增回归测试确认预览输出只依赖自身上下文；截至 2026-12-26 该修复仅合入 main 分支，最新正式发布版本仍为 v3.1.1，尚无可用的修复发布版，建议已部署用户将 Signature 模型编辑权限限制给可信账号，并关注官方后续版本发布。",
+    "effects": [
+      {
+        "comp_name": "django-crm",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[v0.90,3.1.1]",
+            "min_fixed_version": "",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "模板注入",
+    "kind_en": "Improper Neutralization of Special Elements Used in a Template Engine",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-pesl-98wg",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-pesl-98wg",
+        "name": "https://www.oscs1024.com/hd/MPS-pesl-98wg"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160329",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160329"
+      },
+      {
+        "url": "https://github.com/DjangoCRM/django-crm/pull/595",
+        "name": "Pull Request #595"
+      },
+      {
+        "url": "https://github.com/DjangoCRM/django-crm/blob/v3.1.1/massmail/views/signature_previews.py#L13-L50",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/DjangoCRM/django-crm",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/django-crm-through-3.1.1-server-side-template-injection-via-signature-preview",
+        "name": "VulnCheck Advisory: Django-CRM through 3.1.1 Server-Side Template Injection via Signature Preview"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "Django-CRM 签名预览服务端模板注入凭据泄露漏洞"
+  },
+  "first_saved_at": "2026-12-26T19:52:30+00:00"
+}
