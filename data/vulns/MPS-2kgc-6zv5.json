@@ -1,0 +1,149 @@
+{
+  "saved_at": "2026-12-26T08:21:00+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-2kgc-6zv5",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-78120",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:N/I:L/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ]
+    },
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:N/I:L/A:H",
+    "cwe": "CWE-1284",
+    "description": "HAProxy 是一款开源的高性能 TCP 与 HTTP 负载均衡、反向代理软件，广泛用于网站与 API 服务的流量转发、会话保持和访问控制。其配置体系中的 sample 转换器可对请求样本做截取、修剪与协议解析，转换结果可用作 stick-table（粘性统计表）的键，服务于会话保持与速率限制。\n受影响版本中，sample 转换器在成功处理后把样本数据指针 smp->data.u.str.area 前移，但未同步减小记录缓冲区剩余容量的 smp->data.u.str.size，容量元数据保持转换前的数值而虚高。src/sample.c 的 sample_conv_bytes()（bytes 转换器）与 sample_conv_ltrim()（ltrim 转换器），以及 src/net_helper.c 中 3.4 版本新增的 sample_conv_eth_data()、sample_conv_eth_src()、sample_conv_ip_data()（eth.data、eth.src、ip.data 转换器）均存在该缺陷。未认证的远程攻击者可向配置了相应转换链的前端发送请求，并通过控制请求体等进入转换链的样本内容满足触发条件。当配置把此类转换结果用作键长更大的 binary 类型 stick-table 键时，src/stick_table.c 的 smp_to_stkey() 依据虚高的 size 判定剩余容量充足并跳过 smp_dup() 复制，随后执行 memset(area + data, 0, key_size - data)，在真实剩余容量不足的缓冲区上向堆中越界写入零字节，破坏工作进程堆内存并可导致拒绝服务。安全研究人员在启用 AddressSanitizer 的构建中实证了 req.body,lower,bytes(30000,1)、req.body,b64dec,eth.data、req.body,lower,ltrim('a') 三条远程触发路径，分别产生 4095、32766 与 4096 字节的越界零写；官方记录与研究报告均未声称可实现代码执行或信息泄露，未启用消毒器的优化构建中该越界写未稳定引发进程崩溃。\n修复版本中通过在上述转换器更新 area 指针时同步按偏移减小 size，使 smp_to_stkey() 能在剩余容量不足时正确执行 smp_dup() 复制，越界写入被消除。修复提交于 2026-07-20 合入官方主分支，随 2026-07-29 发布的社区版 2.6.32、2.8.27、3.0.26、3.2.22、3.3.13、3.4.3 分发，2026-12-02 发布的 3.5.0 起亦包含修复；3.1 系列在修复发布前已随 3.1.17（2026-03-19）终止维护，官方未再发布该系列更新，使用该系列的用户需迁移至受支持版本线。无法立即升级时，可排查配置中 stick-table 键表达式与相关 http-request 规则，移除或替换 bytes()、ltrim()、eth.data、eth.src、ip.data 的使用以消除触发路径。HAProxy Enterprise 用户请通过官方支持渠道获取对应修复版本。",
+    "effects": [
+      {
+        "comp_name": "haproxy",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.6,3.4.2]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "输入中指定数量的验证不当",
+    "kind_en": "输入中指定数量的验证不正确",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-2kgc-6zv5",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-2kgc-6zv5",
+        "name": "https://www.oscs1024.com/hd/MPS-2kgc-6zv5"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-78120",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-78120"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1MUdTeYf_fJPYGI9Sq4eYItIcyHHifug8/view?usp=sharing",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "HAProxy 样本转换器容量元数据失真堆越界写入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-78120",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:N/I:L/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ]
+    },
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:N/I:L/A:H",
+    "cwe": "CWE-1284",
+    "description": "HAProxy 是一款开源的高性能 TCP 与 HTTP 负载均衡、反向代理软件，广泛用于网站与 API 服务的流量转发、会话保持和访问控制。其配置体系中的 sample 转换器可对请求样本做截取、修剪与协议解析，转换结果可用作 stick-table（粘性统计表）的键，服务于会话保持与速率限制。\n受影响版本中，sample 转换器在成功处理后把样本数据指针 smp->data.u.str.area 前移，但未同步减小记录缓冲区剩余容量的 smp->data.u.str.size，容量元数据保持转换前的数值而虚高。src/sample.c 的 sample_conv_bytes()（bytes 转换器）与 sample_conv_ltrim()（ltrim 转换器），以及 src/net_helper.c 中 3.4 版本新增的 sample_conv_eth_data()、sample_conv_eth_src()、sample_conv_ip_data()（eth.data、eth.src、ip.data 转换器）均存在该缺陷。未认证的远程攻击者可向配置了相应转换链的前端发送请求，并通过控制请求体等进入转换链的样本内容满足触发条件。当配置把此类转换结果用作键长更大的 binary 类型 stick-table 键时，src/stick_table.c 的 smp_to_stkey() 依据虚高的 size 判定剩余容量充足并跳过 smp_dup() 复制，随后执行 memset(area + data, 0, key_size - data)，在真实剩余容量不足的缓冲区上向堆中越界写入零字节，破坏工作进程堆内存并可导致拒绝服务。安全研究人员在启用 AddressSanitizer 的构建中实证了 req.body,lower,bytes(30000,1)、req.body,b64dec,eth.data、req.body,lower,ltrim('a') 三条远程触发路径，分别产生 4095、32766 与 4096 字节的越界零写；官方记录与研究报告均未声称可实现代码执行或信息泄露，未启用消毒器的优化构建中该越界写未稳定引发进程崩溃。\n修复版本中通过在上述转换器更新 area 指针时同步按偏移减小 size，使 smp_to_stkey() 能在剩余容量不足时正确执行 smp_dup() 复制，越界写入被消除。修复提交于 2026-07-20 合入官方主分支，随 2026-07-29 发布的社区版 2.6.32、2.8.27、3.0.26、3.2.22、3.3.13、3.4.3 分发，2026-12-02 发布的 3.5.0 起亦包含修复；3.1 系列在修复发布前已随 3.1.17（2026-03-19）终止维护，官方未再发布该系列更新，使用该系列的用户需迁移至受支持版本线。无法立即升级时，可排查配置中 stick-table 键表达式与相关 http-request 规则，移除或替换 bytes()、ltrim()、eth.data、eth.src、ip.data 的使用以消除触发路径。HAProxy Enterprise 用户请通过官方支持渠道获取对应修复版本。",
+    "effects": [
+      {
+        "comp_name": "haproxy",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.6,3.4.2]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "输入中指定数量的验证不当",
+    "kind_en": "Improper Validation of Specified Quantity in Input",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-2kgc-6zv5",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-2kgc-6zv5",
+        "name": "https://www.oscs1024.com/hd/MPS-2kgc-6zv5"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-78120",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-78120"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1MUdTeYf_fJPYGI9Sq4eYItIcyHHifug8/view?usp=sharing",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "HAProxy 样本转换器容量元数据失真堆越界写入漏洞"
+  },
+  "first_saved_at": "2026-12-26T08:21:00+00:00"
+}
