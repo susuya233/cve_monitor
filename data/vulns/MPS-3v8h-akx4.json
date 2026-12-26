@@ -1,0 +1,183 @@
+{
+  "saved_at": "2026-12-26T01:58:42+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-3v8h-akx4",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-103052",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ]
+    },
+    "cvss_score": 9.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-290",
+    "description": "RSA Authentication Manager 是 RSA Security 公司的闭源商用身份认证管理平台，用于集中管理 SecurID 令牌、认证策略与企业用户的多因素认证，支持独立部署与 Webtier 分层部署；CT-KIP（Cryptographic Token Key Initialization Protocol）是该产品用于向 SecurID 软件令牌下发密钥材料的预配协议，对应的 ctkip-ws Web 服务按协议设计面向不可信网络运行，本身不要求认证。\n受影响版本中，未授权远程攻击者向 Webtier 模块的 ctkip-ws 服务发送携带恶意 SOAP Fault 的请求。该服务经由与 CVE-2026-90436 同源的 Apache Axis 1.x SOAP 栈解析 Fault：org.apache.axis.message.SOAPFaultDetailsBuilder.setValue() 读取 detail 中 exceptionName 元素指定的类名，经 org.apache.axis.utils.ClassUtils.forName() 以初始化模式加载，目标类的静态初始化块随之执行；Fault 还携带 data 元素时，org.apache.axis.message.SOAPFaultBuilder.createFault() 先以攻击者控制的字符串反射调用该类的 String 构造方法，之后再检查其是否为 org.apache.axis.AxisFault 子类，类型不符引发的异常被空 catch 吞掉，类中代码在检查前已执行。这类 Fault 在目标服务解析期间被解析，先于每服务 handler 链运行，服务上配置的认证 handler 无法拦截该请求。官方 CVE 记录确认该缺陷在 ctkip-ws 中构成未认证远程代码执行链：攻击者指定目标类路径上静态初始化块或 String 构造方法执行危险动作的类，相关代码以 Axis 进程权限运行。\n修复版本中通过升级官方补丁消除该风险：RSA 已发布 8.9 P4、8.8 P5 与 8.7 SP2 P8 三个分支修复版本，官方公告要求对每台 Authentication Manager 主机与每个 Webtier 主机应用补丁；RSA 未公开补丁代码细节，同源上游缺陷已在 Apache Axis commit 41f3b4e8d04e310ca81f86b92630ab2c11d608bd 中修复，其在反射实例化前增加 AxisFault 类型检查，并将类加载改为不触发静态初始化的非初始化模式，非 AxisFault 子类的指定类被忽略，真正的 AxisFault 子类 Fault 反序列化不受影响。无法立即升级的部署应限制不可信网络对 ctkip-ws 服务的访问，并在边界过滤携带 exceptionName 的 SOAP Fault 请求，该措施仅为过渡方案。",
+    "effects": [
+      {
+        "comp_name": "authentication_manager",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[8.8,8.8 P5)",
+            "min_fixed_version": "8.8 P5",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[0,8.7 SP2 P8)",
+            "min_fixed_version": "8.7 SP2 P8",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[8.9,8.9 P4)",
+            "min_fixed_version": "8.9 P4",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "使用欺骗进行的认证绕过",
+    "kind_en": "通过欺骗绕过身份验证",
+    "last_modified_time": "2026-12-26",
+    "level": "Critical",
+    "mps_id": "MPS-3v8h-akx4",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-3v8h-akx4",
+        "name": "https://www.oscs1024.com/hd/MPS-3v8h-akx4"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-103052",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-103052"
+      },
+      {
+        "url": "https://community.rsa.com/s/article/RSA-Authentication-Manager-Patch-Updates",
+        "name": ""
+      },
+      {
+        "url": "https://community.rsa.com/s/article/RSA-2026-21-Critical-Security-Update-for-RSA-Authentication-Manager",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "RSA Authentication Manager CT-KIP 远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-103052",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ]
+    },
+    "cvss_score": 9.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-290",
+    "description": "RSA Authentication Manager 是 RSA Security 公司的闭源商用身份认证管理平台，用于集中管理 SecurID 令牌、认证策略与企业用户的多因素认证，支持独立部署与 Webtier 分层部署；CT-KIP（Cryptographic Token Key Initialization Protocol）是该产品用于向 SecurID 软件令牌下发密钥材料的预配协议，对应的 ctkip-ws Web 服务按协议设计面向不可信网络运行，本身不要求认证。\n受影响版本中，未授权远程攻击者向 Webtier 模块的 ctkip-ws 服务发送携带恶意 SOAP Fault 的请求。该服务经由与 CVE-2026-90436 同源的 Apache Axis 1.x SOAP 栈解析 Fault：org.apache.axis.message.SOAPFaultDetailsBuilder.setValue() 读取 detail 中 exceptionName 元素指定的类名，经 org.apache.axis.utils.ClassUtils.forName() 以初始化模式加载，目标类的静态初始化块随之执行；Fault 还携带 data 元素时，org.apache.axis.message.SOAPFaultBuilder.createFault() 先以攻击者控制的字符串反射调用该类的 String 构造方法，之后再检查其是否为 org.apache.axis.AxisFault 子类，类型不符引发的异常被空 catch 吞掉，类中代码在检查前已执行。这类 Fault 在目标服务解析期间被解析，先于每服务 handler 链运行，服务上配置的认证 handler 无法拦截该请求。官方 CVE 记录确认该缺陷在 ctkip-ws 中构成未认证远程代码执行链：攻击者指定目标类路径上静态初始化块或 String 构造方法执行危险动作的类，相关代码以 Axis 进程权限运行。\n修复版本中通过升级官方补丁消除该风险：RSA 已发布 8.9 P4、8.8 P5 与 8.7 SP2 P8 三个分支修复版本，官方公告要求对每台 Authentication Manager 主机与每个 Webtier 主机应用补丁；RSA 未公开补丁代码细节，同源上游缺陷已在 Apache Axis commit 41f3b4e8d04e310ca81f86b92630ab2c11d608bd 中修复，其在反射实例化前增加 AxisFault 类型检查，并将类加载改为不触发静态初始化的非初始化模式，非 AxisFault 子类的指定类被忽略，真正的 AxisFault 子类 Fault 反序列化不受影响。无法立即升级的部署应限制不可信网络对 ctkip-ws 服务的访问，并在边界过滤携带 exceptionName 的 SOAP Fault 请求，该措施仅为过渡方案。",
+    "effects": [
+      {
+        "comp_name": "authentication_manager",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[8.8,8.8 P5)",
+            "min_fixed_version": "8.8 P5",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[0,8.7 SP2 P8)",
+            "min_fixed_version": "8.7 SP2 P8",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[8.9,8.9 P4)",
+            "min_fixed_version": "8.9 P4",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "使用欺骗进行的认证绕过",
+    "kind_en": "Authentication Bypass by Spoofing",
+    "last_modified_time": "2026-12-26",
+    "level": "Critical",
+    "mps_id": "MPS-3v8h-akx4",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-3v8h-akx4",
+        "name": "https://www.oscs1024.com/hd/MPS-3v8h-akx4"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-103052",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-103052"
+      },
+      {
+        "url": "https://community.rsa.com/s/article/RSA-Authentication-Manager-Patch-Updates",
+        "name": ""
+      },
+      {
+        "url": "https://community.rsa.com/s/article/RSA-2026-21-Critical-Security-Update-for-RSA-Authentication-Manager",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "RSA Authentication Manager CT-KIP 远程代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-26T01:58:42+00:00"
+}

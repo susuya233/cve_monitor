@@ -1,9 +1,9 @@
 {
-  "saved_at": "2026-12-23T16:13:25+00:00",
+  "saved_at": "2026-12-26T01:58:39+00:00",
   "first_seen": true,
   "translated": true,
   "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
-  "source_page": "https://www.oscs1024.com/hd/MPS-rio4-5t60",
+  "source_page": "https://www.oscs1024.com/hd/MPS-60di-coyg",
   "detail": {
     "analysis_status": 0,
     "articles": [
@@ -21,37 +21,29 @@
       }
     ],
     "cnvd_id": "",
-    "cve_id": "CVE-2026-158891",
+    "cve_id": "CVE-2026-111796",
     "cvss": {
       "cvssv31": [
         {
-          "source": "disclosure@vulncheck.com",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:H/I:H/A:L",
           "severity": "high",
-          "base_score": 8.8
-        }
-      ],
-      "cvssv4": [
-        {
-          "source": "disclosure@vulncheck.com",
-          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
-          "severity": "high",
-          "base_score": 8.7
+          "base_score": 8.9
         }
       ]
     },
-    "cvss_score": 8.7,
-    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cvss_score": 8.9,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:H/I:H/A:L",
     "cwe": "CWE-79",
-    "description": "Atlas 是一个开源的 AI 桌面浏览器（GitHub 项目 tryatlas/atlas，Apache-2.0 许可证），基于 Tauri 框架与 TypeScript、Rust 构建，提供浏览器面板、阅读视图、知识库与 AI 代理集成，用于在本地桌面环境中聚合网页阅读与大模型工作流。\n受影响版本中，浏览器面板阅读视图的前端组件 browser-panel.tsx 通过 fetchPage 调用 Tauri 命令 fetch_readable 获取网页正文，后端 src-tauri/src/commands/knowledge.rs 中的 sanitize_html 负责净化返回的 HTML。该函数先用 remove_tags 删除 script、iframe 等危险元素，再用 strip_style_attributes 去除内联 style 属性，但两者都不处理元素属性，onclick、onerror、onload 等 on* 内联事件属性原样保留在净化结果中。前端随后以 dangerouslySetInnerHTML 将该 HTML 注入主 WebView 渲染，而 tauri.conf.json 中 csp 配置为 null，WebView 没有任何内容安全策略拦截内联脚本。未授权远程攻击者只需诱导用户在阅读视图中打开其控制的页面，注入的事件属性便能在无 CSP 的特权 WebView 中执行任意 JavaScript，再调用已注册的 Tauri IPC 命令 read_file_content（fs.rs 中实现，按传入路径直接读取系统任意文件）和 byok_env_reveal（byok.rs 中实现，返回用户保存的 API 密钥环境变量），窃取本地敏感文件与已保存的模型 API 密钥。\n修复版本中通过在 sanitize_html 内新增 strip_event_handler_attributes 修复：该函数在 URL 解析前按 on 前缀识别并整体剥离 on* 事件属性，覆盖双引号、单引号与无引号三种写法，避免事件名枚举遗漏，配套单元测试覆盖上述绕过样例。已确认最早包含修复的正式版本为 alpha-0.3.1，建议用户将 Atlas 升级至 alpha-0.3.1 或更高版本。",
+    "description": "SPIP 是一个采用 PHP 编写的开源内容管理系统（CMS），常用于搭建企业官网、政府与教育机构门户和社区站点；其论坛功能由发行包捆绑的 spip/forum 插件提供。\n受影响版本中，公开论坛帖提交表单的处理代码 formulaires/forum.php 在校验函数 formulaires_forum_verifier_dist() 中只对站点名称 nom_site 执行 strip_tags 过滤，对站点引用链接字段 url_site 未做协议白名单校验；后台表单 formulaires/forum_prive.php 对该字段仅调用 tester_url_absolue() 检查是否为绝对地址，javascript: 伪协议地址可以顺利通过。未授权远程攻击者在公开论坛帖表单的 Lien hypertexte 区域填入 javascript: 地址（例如 javascript:alert(document.cookie)），经预览并提交后，该值随帖子写入数据库。存储值随后在两处被渲染为 HTML 锚点 href：公开论坛帖页面的 dist 模板 forum.html 经 attribut_html 过滤器输出，该过滤器只做 HTML 属性转义，无法拦截 javascript: 协议；管理后台论坛审核列表模板 prive/objets/liste/participer_forum_thread.html 直接以 href=\"(#URL_SITE)\" 输出未过滤值。访问者或管理员点击帖子中的引用链接后，攻击者脚本在其浏览器会话中执行，可窃取管理员会话凭证并以管理员身份执行操作。\n修复版本中通过新增的 forum_valider_url_site() 校验函数修复该缺陷：要求 url_site 为绝对地址、协议经 protocole_verifier() 限制为 http 与 https、必须解析出主机名，并拒绝携带 user:pass 凭据或主机名包含 :#?[] 等字符的输入；该校验同时接入公开表单 formulaires_forum_verifier_dist() 与后台表单 formulaires_forum_prive_verifier_dist()，非 http(s) 引用链接在提交阶段被拒绝，javascript: 地址无法进入存储与渲染链路。该修复随 spip/forum 3.1.19 发布，2026-10-06 构建的 SPIP 4.4.26 与 4.4.27 官方归档均捆绑该插件版本；使用旧版本的站点升级到上述版本后不再受影响。",
     "effects": [
       {
-        "comp_name": "atlas",
+        "comp_name": "spip",
         "ecosystem": "linux",
         "versions": [
           {
-            "affected_version": "[alpha-0.1.0,alpha-0.3.1)",
-            "min_fixed_version": "alpha-0.3.1",
+            "affected_version": "(-∞,4.4.26)",
+            "min_fixed_version": "4.4.26",
             "repository": "unmanaged",
             "solutions": [],
             "upstream": true
@@ -63,56 +55,41 @@
     "exp": false,
     "exp_evidence": [],
     "exploit_requirement": "",
-    "exploit_requirement_cost": "中",
+    "exploit_requirement_cost": "高",
     "exploitability": "中",
     "fix_suggestion": "建议修复",
     "kind": "XSS",
     "kind_en": "网页生成期间输入的不正确中和（“跨站点脚本”）",
-    "last_modified_time": "2026-12-23",
+    "last_modified_time": "2026-12-26",
     "level": "High",
-    "mps_id": "MPS-rio4-5t60",
+    "mps_id": "MPS-60di-coyg",
     "poc": false,
     "poc_url": [],
-    "published_time": "2026-12-23",
+    "published_time": "2026-12-26",
     "reference_url_list": [
       {
-        "url": "https://www.oscs1024.com/hd/MPS-rio4-5t60",
-        "name": "https://www.oscs1024.com/hd/MPS-rio4-5t60"
+        "url": "https://www.oscs1024.com/hd/MPS-60di-coyg",
+        "name": "https://www.oscs1024.com/hd/MPS-60di-coyg"
       },
       {
-        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158891",
-        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-158891"
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111796",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-111796"
       },
       {
-        "url": "https://github.com/tryatlas/atlas/pull/233",
+        "url": "https://files.spip.net/spip/archives/spip-v4.4.25.zip",
         "name": ""
       },
       {
-        "url": "https://github.com/tryatlas/atlas/commit/b1852ced98f1a4c4228986811aa12c3c27169d8b",
+        "url": "https://offsec1337.com/posts/CVE-2026-111796-PoC.html",
         "name": ""
-      },
-      {
-        "url": "https://github.com/tryatlas/atlas/releases/tag/alpha-0.3.1",
-        "name": "atlas alpha-0.3.1 Release Notes"
-      },
-      {
-        "url": "https://github.com/tryatlas/atlas/blob/alpha-0.3.0/src-tauri/src/commands/knowledge.rs#L498-L517",
-        "name": ""
-      },
-      {
-        "url": "https://github.com/tryatlas/atlas/blob/alpha-0.3.0/src/features/browser/components/browser-panel.tsx#L832-L837",
-        "name": ""
-      },
-      {
-        "url": "https://www.vulncheck.com/advisories/atlas-before-alpha-0.3.1-xss-via-event-handler-attributes-in-reader-view",
-        "name": "VulnCheck Advisory: Atlas before alpha-0.3.1 XSS via Event-Handler Attributes in Reader View"
       }
     ],
     "scope_influence": "",
     "tags": [
-      "应用软件"
+      "应用软件",
+      "终端软件"
     ],
-    "title": "Atlas 阅读视图 HTML 净化不完整致信息泄露漏洞",
+    "title": "SPIP 论坛站点引用链接存储型跨站脚本漏洞",
     "_translated": true
   },
   "detail_original": {
@@ -132,37 +109,29 @@
       }
     ],
     "cnvd_id": "",
-    "cve_id": "CVE-2026-158891",
+    "cve_id": "CVE-2026-111796",
     "cvss": {
       "cvssv31": [
         {
-          "source": "disclosure@vulncheck.com",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:H/I:H/A:L",
           "severity": "high",
-          "base_score": 8.8
-        }
-      ],
-      "cvssv4": [
-        {
-          "source": "disclosure@vulncheck.com",
-          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
-          "severity": "high",
-          "base_score": 8.7
+          "base_score": 8.9
         }
       ]
     },
-    "cvss_score": 8.7,
-    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cvss_score": 8.9,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:H/I:H/A:L",
     "cwe": "CWE-79",
-    "description": "Atlas 是一个开源的 AI 桌面浏览器（GitHub 项目 tryatlas/atlas，Apache-2.0 许可证），基于 Tauri 框架与 TypeScript、Rust 构建，提供浏览器面板、阅读视图、知识库与 AI 代理集成，用于在本地桌面环境中聚合网页阅读与大模型工作流。\n受影响版本中，浏览器面板阅读视图的前端组件 browser-panel.tsx 通过 fetchPage 调用 Tauri 命令 fetch_readable 获取网页正文，后端 src-tauri/src/commands/knowledge.rs 中的 sanitize_html 负责净化返回的 HTML。该函数先用 remove_tags 删除 script、iframe 等危险元素，再用 strip_style_attributes 去除内联 style 属性，但两者都不处理元素属性，onclick、onerror、onload 等 on* 内联事件属性原样保留在净化结果中。前端随后以 dangerouslySetInnerHTML 将该 HTML 注入主 WebView 渲染，而 tauri.conf.json 中 csp 配置为 null，WebView 没有任何内容安全策略拦截内联脚本。未授权远程攻击者只需诱导用户在阅读视图中打开其控制的页面，注入的事件属性便能在无 CSP 的特权 WebView 中执行任意 JavaScript，再调用已注册的 Tauri IPC 命令 read_file_content（fs.rs 中实现，按传入路径直接读取系统任意文件）和 byok_env_reveal（byok.rs 中实现，返回用户保存的 API 密钥环境变量），窃取本地敏感文件与已保存的模型 API 密钥。\n修复版本中通过在 sanitize_html 内新增 strip_event_handler_attributes 修复：该函数在 URL 解析前按 on 前缀识别并整体剥离 on* 事件属性，覆盖双引号、单引号与无引号三种写法，避免事件名枚举遗漏，配套单元测试覆盖上述绕过样例。已确认最早包含修复的正式版本为 alpha-0.3.1，建议用户将 Atlas 升级至 alpha-0.3.1 或更高版本。",
+    "description": "SPIP 是一个采用 PHP 编写的开源内容管理系统（CMS），常用于搭建企业官网、政府与教育机构门户和社区站点；其论坛功能由发行包捆绑的 spip/forum 插件提供。\n受影响版本中，公开论坛帖提交表单的处理代码 formulaires/forum.php 在校验函数 formulaires_forum_verifier_dist() 中只对站点名称 nom_site 执行 strip_tags 过滤，对站点引用链接字段 url_site 未做协议白名单校验；后台表单 formulaires/forum_prive.php 对该字段仅调用 tester_url_absolue() 检查是否为绝对地址，javascript: 伪协议地址可以顺利通过。未授权远程攻击者在公开论坛帖表单的 Lien hypertexte 区域填入 javascript: 地址（例如 javascript:alert(document.cookie)），经预览并提交后，该值随帖子写入数据库。存储值随后在两处被渲染为 HTML 锚点 href：公开论坛帖页面的 dist 模板 forum.html 经 attribut_html 过滤器输出，该过滤器只做 HTML 属性转义，无法拦截 javascript: 协议；管理后台论坛审核列表模板 prive/objets/liste/participer_forum_thread.html 直接以 href=\"(#URL_SITE)\" 输出未过滤值。访问者或管理员点击帖子中的引用链接后，攻击者脚本在其浏览器会话中执行，可窃取管理员会话凭证并以管理员身份执行操作。\n修复版本中通过新增的 forum_valider_url_site() 校验函数修复该缺陷：要求 url_site 为绝对地址、协议经 protocole_verifier() 限制为 http 与 https、必须解析出主机名，并拒绝携带 user:pass 凭据或主机名包含 :#?[] 等字符的输入；该校验同时接入公开表单 formulaires_forum_verifier_dist() 与后台表单 formulaires_forum_prive_verifier_dist()，非 http(s) 引用链接在提交阶段被拒绝，javascript: 地址无法进入存储与渲染链路。该修复随 spip/forum 3.1.19 发布，2026-10-06 构建的 SPIP 4.4.26 与 4.4.27 官方归档均捆绑该插件版本；使用旧版本的站点升级到上述版本后不再受影响。",
     "effects": [
       {
-        "comp_name": "atlas",
+        "comp_name": "spip",
         "ecosystem": "linux",
         "versions": [
           {
-            "affected_version": "[alpha-0.1.0,alpha-0.3.1)",
-            "min_fixed_version": "alpha-0.3.1",
+            "affected_version": "(-∞,4.4.26)",
+            "min_fixed_version": "4.4.26",
             "repository": "unmanaged",
             "solutions": [],
             "upstream": true
@@ -174,56 +143,41 @@
     "exp": false,
     "exp_evidence": [],
     "exploit_requirement": "",
-    "exploit_requirement_cost": "中",
+    "exploit_requirement_cost": "高",
     "exploitability": "中",
     "fix_suggestion": "Recommend",
     "kind": "XSS",
     "kind_en": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
-    "last_modified_time": "2026-12-23",
+    "last_modified_time": "2026-12-26",
     "level": "High",
-    "mps_id": "MPS-rio4-5t60",
+    "mps_id": "MPS-60di-coyg",
     "poc": false,
     "poc_url": [],
-    "published_time": "2026-12-23",
+    "published_time": "2026-12-26",
     "reference_url_list": [
       {
-        "url": "https://www.oscs1024.com/hd/MPS-rio4-5t60",
-        "name": "https://www.oscs1024.com/hd/MPS-rio4-5t60"
+        "url": "https://www.oscs1024.com/hd/MPS-60di-coyg",
+        "name": "https://www.oscs1024.com/hd/MPS-60di-coyg"
       },
       {
-        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158891",
-        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-158891"
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111796",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-111796"
       },
       {
-        "url": "https://github.com/tryatlas/atlas/pull/233",
+        "url": "https://files.spip.net/spip/archives/spip-v4.4.25.zip",
         "name": ""
       },
       {
-        "url": "https://github.com/tryatlas/atlas/commit/b1852ced98f1a4c4228986811aa12c3c27169d8b",
+        "url": "https://offsec1337.com/posts/CVE-2026-111796-PoC.html",
         "name": ""
-      },
-      {
-        "url": "https://github.com/tryatlas/atlas/releases/tag/alpha-0.3.1",
-        "name": "atlas alpha-0.3.1 Release Notes"
-      },
-      {
-        "url": "https://github.com/tryatlas/atlas/blob/alpha-0.3.0/src-tauri/src/commands/knowledge.rs#L498-L517",
-        "name": ""
-      },
-      {
-        "url": "https://github.com/tryatlas/atlas/blob/alpha-0.3.0/src/features/browser/components/browser-panel.tsx#L832-L837",
-        "name": ""
-      },
-      {
-        "url": "https://www.vulncheck.com/advisories/atlas-before-alpha-0.3.1-xss-via-event-handler-attributes-in-reader-view",
-        "name": "VulnCheck Advisory: Atlas before alpha-0.3.1 XSS via Event-Handler Attributes in Reader View"
       }
     ],
     "scope_influence": "",
     "tags": [
-      "应用软件"
+      "应用软件",
+      "终端软件"
     ],
-    "title": "Atlas 阅读视图 HTML 净化不完整致信息泄露漏洞"
+    "title": "SPIP 论坛站点引用链接存储型跨站脚本漏洞"
   },
-  "first_saved_at": "2026-12-23T16:13:25+00:00"
+  "first_saved_at": "2026-12-26T01:58:39+00:00"
 }

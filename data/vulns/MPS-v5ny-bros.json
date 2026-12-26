@@ -1,0 +1,225 @@
+{
+  "saved_at": "2026-12-26T01:58:47+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-v5ny-bros",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用已释放的内存区域。当一个对象被释放后，程序可能继续引用该内存地址，导致使用了无效的内存。攻击者可以利用这个漏洞，通过修改已释放的内存内容来执行恶意代码或者获取敏感信息。",
+        "title": "什么是UAF"
+      },
+      {
+        "content": "- 悬空指针攻击：攻击者利用程序中的已释放指针，重新分配内存并故意将指针指向已释放的内存区域。然后，当程序继续使用该指针时，攻击者可以执行恶意代码或者篡改内存数据。\r\n- 虚函数表劫持：针对面向对象的程序，攻击者可以通过修改已释放对象的虚函数表（VTable）指针，来改变程序的行为。攻击者可以控制程序执行任意代码或者调用任意函数。\r\n- 堆喷射：攻击者通过大量分配和释放特定大小的内存块，以创建特定的内存布局。然后，攻击者可以利用UAF漏洞来操作特定的内存块，例如修改函数指针，从而实现代码执行。",
+        "title": "UAF常见的攻击方式"
+      },
+      {
+        "content": "- 释放后置空指针：在释放内存后，立即将指针置为空，防止后续误用。\r\n- 使用析构函数：在对象被释放时，使用析构函数来清理相关资源，避免UAF漏洞的发生。\r\n- 使用引用计数或垃圾回收机制：引入引用计数或垃圾回收机制可以自动处理内存释放，减少UAF的发生。\r\n- 使用现代化的编程语言和框架：现代编程语言和框架通常具有内存管理机制，如自动内存回收和强类型检查，可以有效减少UAF漏洞的发生。\r\n- 定期更新和修复：及时更新和修复软件，包括操作系统、应用程序和库文件，以防止已知的UAF漏洞被攻击利用。",
+        "title": "如何预防UAF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-124454",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ]
+    },
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-416",
+    "description": "KDE Okular 是 KDE 社区开源的通用文档查看器，基于 Qt 开发，支持 PDF、EPUB、PostScript 等多种格式，随主流 Linux 发行版广泛分发；其内置基于 QJSEngine 的 JavaScript 执行引擎，可在打开 PDF 时执行文档内嵌的 ECMAScript 脚本（表单事件、文档动作与定时器），该支持为编译期可选特性，发行版构建中默认启用。\n受影响版本中，未授权远程攻击者可构造内嵌 JavaScript 的恶意 PDF 文件，诱使受害者用 Okular 打开并触发释放后使用：核心执行链为 DocumentPrivate::executeScriptEvent() 将文档事件转交 Scripter::execute()，进入基于 QJSEngine 的 ExecutorJS；ExecutorJSPrivate 以 QStack<Event*> 保存裸 Event 指针，JSEvent 包装对象直接持有 Event* 裸指针，app、Doc、display、spell、util、global 等全局桥接对象经 newQObject() 注入全局作用域但未声明 CppOwnership，JSApp 的 setInterval()/setTimeOut() 定时器注册在 Q_GLOBAL_STATIC 全局缓存且 timeout 回调连接到文档父窗口对象，JSField 字段包装缓存同为全局静态；当文档刷新或关闭使 C++ 侧对象先于 JS 引擎引用被释放后，脚本仍可经 event、Doc、定时器回调或字段包装访问已释放内存，构成可重复触发的释放后使用；KDE 官方公告确认，报告者提交的概念验证已利用该缺陷实现任意代码执行。\n修复版本中通过提交 601e76fcc 将事件栈与 JSEvent 改为 std::shared_ptr 贯穿保活，提交 7a336ee09 与 80991d375 新增 installGlobalCppProperty() 把全部全局桥接对象改为 C++ 侧 std::unique_ptr 持有并设置 QJSEngine::CppOwnership，提交 28eec549c 将字段缓存收敛为文档执行器作用域的 JSFieldCache，提交 c16ca685c、69afb8e79 与 0efa859b9 将 interval 定时器移入 JSApp 实例级 m_timerCache 并在析构时统一释放、把定时器回调连接上下文由文档父窗口对象改为 JSApp 自身，所有 JS 可达对象均由 C++ 管理生命周期，消除释放后使用；应升级到 Okular 26.08.2 或更高版本（Debian 已发布 DSA-6676-1，Ubuntu 已发布 USN-9645-1）。",
+    "effects": [
+      {
+        "comp_name": "okular",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[23.08,26.08.2)",
+            "min_fixed_version": "26.08.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "UAF",
+    "kind_en": "免费后使用",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-v5ny-bros",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-v5ny-bros",
+        "name": "https://www.oscs1024.com/hd/MPS-v5ny-bros"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-124454",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-124454"
+      },
+      {
+        "url": "https://okular.kde.org",
+        "name": ""
+      },
+      {
+        "url": "https://invent.kde.org/graphics/okular/-/commit/601e76fcc1e5fbab793b970b2742a5e00d68ca94",
+        "name": ""
+      },
+      {
+        "url": "https://invent.kde.org/graphics/okular/-/commit/69afb8e794358bfafc8e0c1ab3261cc16f82ae7e",
+        "name": ""
+      },
+      {
+        "url": "https://invent.kde.org/graphics/okular/-/commit/c16ca685c580814ea31d244856e700cbe996cc41",
+        "name": ""
+      },
+      {
+        "url": "https://invent.kde.org/graphics/okular/-/commit/28eec549c5aaaddc11b089353332b3cf82962222",
+        "name": ""
+      },
+      {
+        "url": "https://invent.kde.org/graphics/okular/-/commit/80991d375aba83b7ea71d6c76c1eeeec391c3cd5",
+        "name": ""
+      },
+      {
+        "url": "https://invent.kde.org/graphics/okular/-/commit/7a336ee092666c6a6c60f6b6669258a51733cf8e",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源",
+      "终端软件"
+    ],
+    "title": "KDE Okular PDF JavaScript 引擎释放后使用任意代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用已释放的内存区域。当一个对象被释放后，程序可能继续引用该内存地址，导致使用了无效的内存。攻击者可以利用这个漏洞，通过修改已释放的内存内容来执行恶意代码或者获取敏感信息。",
+        "title": "什么是UAF"
+      },
+      {
+        "content": "- 悬空指针攻击：攻击者利用程序中的已释放指针，重新分配内存并故意将指针指向已释放的内存区域。然后，当程序继续使用该指针时，攻击者可以执行恶意代码或者篡改内存数据。\r\n- 虚函数表劫持：针对面向对象的程序，攻击者可以通过修改已释放对象的虚函数表（VTable）指针，来改变程序的行为。攻击者可以控制程序执行任意代码或者调用任意函数。\r\n- 堆喷射：攻击者通过大量分配和释放特定大小的内存块，以创建特定的内存布局。然后，攻击者可以利用UAF漏洞来操作特定的内存块，例如修改函数指针，从而实现代码执行。",
+        "title": "UAF常见的攻击方式"
+      },
+      {
+        "content": "- 释放后置空指针：在释放内存后，立即将指针置为空，防止后续误用。\r\n- 使用析构函数：在对象被释放时，使用析构函数来清理相关资源，避免UAF漏洞的发生。\r\n- 使用引用计数或垃圾回收机制：引入引用计数或垃圾回收机制可以自动处理内存释放，减少UAF的发生。\r\n- 使用现代化的编程语言和框架：现代编程语言和框架通常具有内存管理机制，如自动内存回收和强类型检查，可以有效减少UAF漏洞的发生。\r\n- 定期更新和修复：及时更新和修复软件，包括操作系统、应用程序和库文件，以防止已知的UAF漏洞被攻击利用。",
+        "title": "如何预防UAF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-124454",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ]
+    },
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-416",
+    "description": "KDE Okular 是 KDE 社区开源的通用文档查看器，基于 Qt 开发，支持 PDF、EPUB、PostScript 等多种格式，随主流 Linux 发行版广泛分发；其内置基于 QJSEngine 的 JavaScript 执行引擎，可在打开 PDF 时执行文档内嵌的 ECMAScript 脚本（表单事件、文档动作与定时器），该支持为编译期可选特性，发行版构建中默认启用。\n受影响版本中，未授权远程攻击者可构造内嵌 JavaScript 的恶意 PDF 文件，诱使受害者用 Okular 打开并触发释放后使用：核心执行链为 DocumentPrivate::executeScriptEvent() 将文档事件转交 Scripter::execute()，进入基于 QJSEngine 的 ExecutorJS；ExecutorJSPrivate 以 QStack<Event*> 保存裸 Event 指针，JSEvent 包装对象直接持有 Event* 裸指针，app、Doc、display、spell、util、global 等全局桥接对象经 newQObject() 注入全局作用域但未声明 CppOwnership，JSApp 的 setInterval()/setTimeOut() 定时器注册在 Q_GLOBAL_STATIC 全局缓存且 timeout 回调连接到文档父窗口对象，JSField 字段包装缓存同为全局静态；当文档刷新或关闭使 C++ 侧对象先于 JS 引擎引用被释放后，脚本仍可经 event、Doc、定时器回调或字段包装访问已释放内存，构成可重复触发的释放后使用；KDE 官方公告确认，报告者提交的概念验证已利用该缺陷实现任意代码执行。\n修复版本中通过提交 601e76fcc 将事件栈与 JSEvent 改为 std::shared_ptr 贯穿保活，提交 7a336ee09 与 80991d375 新增 installGlobalCppProperty() 把全部全局桥接对象改为 C++ 侧 std::unique_ptr 持有并设置 QJSEngine::CppOwnership，提交 28eec549c 将字段缓存收敛为文档执行器作用域的 JSFieldCache，提交 c16ca685c、69afb8e79 与 0efa859b9 将 interval 定时器移入 JSApp 实例级 m_timerCache 并在析构时统一释放、把定时器回调连接上下文由文档父窗口对象改为 JSApp 自身，所有 JS 可达对象均由 C++ 管理生命周期，消除释放后使用；应升级到 Okular 26.08.2 或更高版本（Debian 已发布 DSA-6676-1，Ubuntu 已发布 USN-9645-1）。",
+    "effects": [
+      {
+        "comp_name": "okular",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[23.08,26.08.2)",
+            "min_fixed_version": "26.08.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "UAF",
+    "kind_en": "Use After Free",
+    "last_modified_time": "2026-12-26",
+    "level": "High",
+    "mps_id": "MPS-v5ny-bros",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-26",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-v5ny-bros",
+        "name": "https://www.oscs1024.com/hd/MPS-v5ny-bros"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-124454",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-124454"
+      },
+      {
+        "url": "https://okular.kde.org",
+        "name": ""
+      },
+      {
+        "url": "https://invent.kde.org/graphics/okular/-/commit/601e76fcc1e5fbab793b970b2742a5e00d68ca94",
+        "name": ""
+      },
+      {
+        "url": "https://invent.kde.org/graphics/okular/-/commit/69afb8e794358bfafc8e0c1ab3261cc16f82ae7e",
+        "name": ""
+      },
+      {
+        "url": "https://invent.kde.org/graphics/okular/-/commit/c16ca685c580814ea31d244856e700cbe996cc41",
+        "name": ""
+      },
+      {
+        "url": "https://invent.kde.org/graphics/okular/-/commit/28eec549c5aaaddc11b089353332b3cf82962222",
+        "name": ""
+      },
+      {
+        "url": "https://invent.kde.org/graphics/okular/-/commit/80991d375aba83b7ea71d6c76c1eeeec391c3cd5",
+        "name": ""
+      },
+      {
+        "url": "https://invent.kde.org/graphics/okular/-/commit/7a336ee092666c6a6c60f6b6669258a51733cf8e",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源",
+      "终端软件"
+    ],
+    "title": "KDE Okular PDF JavaScript 引擎释放后使用任意代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-26T01:58:47+00:00"
+}
