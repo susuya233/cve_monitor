@@ -1,0 +1,157 @@
+{
+  "saved_at": "2026-12-27T10:54:37+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-3380-6d89",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-149385",
+    "cvss": {},
+    "cvss_score": 7.7,
+    "cvss_vector": "",
+    "cwe": "CWE-22",
+    "description": "Apache Airflow 是 Apache 软件基金会开源的工作流编排平台，广泛用于数据管道调度；microsoft-azure provider 是其官方云集成插件，其中的 GCSToAzureBlobStorageOperator 与 S3ToAzureBlobStorageOperator 传输算子用于把 Google Cloud Storage 或 AWS S3 源桶中的对象复制到 Azure Blob Storage。\n受影响版本中，这两个传输算子把从源桶列出的对象名与配置的 blob_prefix 直接用 posixpath.join 拼接成目标 blob 名，未拒绝包含 . 或 .. 路径段、以 / 开头或含反斜杠分隔的对象名。.. 段会在 Azure Blob 请求 URL 中被解析为上层路径，前导 / 会让 posixpath.join 丢弃整个前缀，反斜杠在部分按路径语义读取 blob 名的工具中同样充当分隔符。拥有源 GCS 或 S3 桶对象写入权限的攻击者上传此类对象名后，传输任务运行时 blob 会被写到配置的 blob_prefix 之外，包括该 Azure 连接凭据可写的其他容器，覆盖或篡改越界位置已有的 blob 数据。\n修复版本中通过，15.6.0 在 airflow.providers.microsoft.azure.utils 新增 validate_blob_name 校验函数，要求最终 blob 名必须位于 blob_prefix 之下，拒绝包含 . 或 .. 段（反斜杠同样视为分隔符）、前导 / 或超出前缀的名称并抛出 ValueError；两个算子在复制任何数据前对全部目标名执行该校验，从源头阻止越界写入。",
+    "effects": [
+      {
+        "comp_name": "apache-airflow-providers-microsoft-azure",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[10.2.0,15.6.0)",
+            "min_fixed_version": "15.6.0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "路径遍历",
+    "kind_en": "对受限制目录的路径名的不正确限制（“路径遍历”）",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-3380-6d89",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "http://www.mail-archive.com/announce@apache.org/msg13177.html",
+        "name": ""
+      },
+      {
+        "url": "https://www.mail-archive.com/announce@apache.org/msg13177.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/airflow/commit/9d620d99ec5f2c899697dec733fc6f6ec47c9d2d",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "Apache Airflow Azure 传输路径穿越越权写入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-149385",
+    "cvss": {},
+    "cvss_score": 7.7,
+    "cvss_vector": "",
+    "cwe": "CWE-22",
+    "description": "Apache Airflow 是 Apache 软件基金会开源的工作流编排平台，广泛用于数据管道调度；microsoft-azure provider 是其官方云集成插件，其中的 GCSToAzureBlobStorageOperator 与 S3ToAzureBlobStorageOperator 传输算子用于把 Google Cloud Storage 或 AWS S3 源桶中的对象复制到 Azure Blob Storage。\n受影响版本中，这两个传输算子把从源桶列出的对象名与配置的 blob_prefix 直接用 posixpath.join 拼接成目标 blob 名，未拒绝包含 . 或 .. 路径段、以 / 开头或含反斜杠分隔的对象名。.. 段会在 Azure Blob 请求 URL 中被解析为上层路径，前导 / 会让 posixpath.join 丢弃整个前缀，反斜杠在部分按路径语义读取 blob 名的工具中同样充当分隔符。拥有源 GCS 或 S3 桶对象写入权限的攻击者上传此类对象名后，传输任务运行时 blob 会被写到配置的 blob_prefix 之外，包括该 Azure 连接凭据可写的其他容器，覆盖或篡改越界位置已有的 blob 数据。\n修复版本中通过，15.6.0 在 airflow.providers.microsoft.azure.utils 新增 validate_blob_name 校验函数，要求最终 blob 名必须位于 blob_prefix 之下，拒绝包含 . 或 .. 段（反斜杠同样视为分隔符）、前导 / 或超出前缀的名称并抛出 ValueError；两个算子在复制任何数据前对全部目标名执行该校验，从源头阻止越界写入。",
+    "effects": [
+      {
+        "comp_name": "apache-airflow-providers-microsoft-azure",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[10.2.0,15.6.0)",
+            "min_fixed_version": "15.6.0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "路径遍历",
+    "kind_en": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-3380-6d89",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "http://www.mail-archive.com/announce@apache.org/msg13177.html",
+        "name": ""
+      },
+      {
+        "url": "https://www.mail-archive.com/announce@apache.org/msg13177.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/airflow/commit/9d620d99ec5f2c899697dec733fc6f6ec47c9d2d",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "Apache Airflow Azure 传输路径穿越越权写入漏洞"
+  },
+  "first_saved_at": "2026-12-27T10:54:37+00:00"
+}
