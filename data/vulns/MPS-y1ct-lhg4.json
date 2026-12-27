@@ -1,0 +1,211 @@
+{
+  "saved_at": "2026-12-27T03:52:45+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-y1ct-lhg4",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "",
+    "cvss": {},
+    "cvss_score": 7.4,
+    "cvss_vector": "",
+    "cwe": "CWE-367",
+    "description": "V8 快照反序列化组件负责在渲染进程启动与创建上下文时，把预序列化的启动快照和 context snapshot 还原为堆对象，其中 context snapshot 反序列化与 JavaScript 执行并发进行。\n受影响版本中，Deserializer::PostProcessNewObject() 在后处理新分配对象时重新读取沙箱内可变 Map 的 instance_type 来选择分支；沙箱内攻击者在 context snapshot 反序列化期间把 JS_OBJECT_TYPE 改为 JS_TYPED_ARRAY_TYPE，使 PostProcessNewJSReceiver() 进入 typed-array 分支并多执行一次 source_.GetUint30()，快照字节流随之脱同步，脱同步数据在 ReadApiReference() 中被当作受管外部指针，WriteExternalPointer() 最终对 V8 沙箱外的可执行映射执行 8 字节写，形成沙箱绕过。\n修复版本中通过把 context snapshot 拆分为 trusted/untrusted 两个区段，将 embedder 字段与 API wrapper 数据移入沙箱外受信区段末尾，对象引用改用带显式索引校验的 GetUntrustedBackReferencedObject()，并把关键一致性校验升级为 CHECK/SBXCHECK，消除依赖可变 Map 的流脱同步路径。",
+    "effects": [
+      {
+        "comp_name": "chrome",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,160.0.8187.0)",
+            "min_fixed_version": "160.0.8187.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "chromium",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,160.0.8187.0)",
+            "min_fixed_version": "160.0.8187.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "v8",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,16.0.131)",
+            "min_fixed_version": "16.0.131",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "检查时间与使用时间(TOCTOU)的竞争条件",
+    "kind_en": "检查时间使用时间 (TOCTOU) 竞争条件",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-y1ct-lhg4",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://issues.chromium.org/issues/575087780",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/v8/v8/commit/b04165f98097325d697d8602ff080218014bcd0e",
+        "name": ""
+      },
+      {
+        "url": "https://chromium-review.googlesource.com/c/v8/v8/+/8856456",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/v8/v8/releases/tag/16.0.131",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/commit/c9a2fde8a5f0d54370620e0ee14fb664dae4b314",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/releases/tag/160.0.8187.0",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源",
+      "终端软件"
+    ],
+    "title": "Google Chrome V8 < 16.0.131 沙箱绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "",
+    "cvss": {},
+    "cvss_score": 7.4,
+    "cvss_vector": "",
+    "cwe": "CWE-367",
+    "description": "V8 快照反序列化组件负责在渲染进程启动与创建上下文时，把预序列化的启动快照和 context snapshot 还原为堆对象，其中 context snapshot 反序列化与 JavaScript 执行并发进行。\n受影响版本中，Deserializer::PostProcessNewObject() 在后处理新分配对象时重新读取沙箱内可变 Map 的 instance_type 来选择分支；沙箱内攻击者在 context snapshot 反序列化期间把 JS_OBJECT_TYPE 改为 JS_TYPED_ARRAY_TYPE，使 PostProcessNewJSReceiver() 进入 typed-array 分支并多执行一次 source_.GetUint30()，快照字节流随之脱同步，脱同步数据在 ReadApiReference() 中被当作受管外部指针，WriteExternalPointer() 最终对 V8 沙箱外的可执行映射执行 8 字节写，形成沙箱绕过。\n修复版本中通过把 context snapshot 拆分为 trusted/untrusted 两个区段，将 embedder 字段与 API wrapper 数据移入沙箱外受信区段末尾，对象引用改用带显式索引校验的 GetUntrustedBackReferencedObject()，并把关键一致性校验升级为 CHECK/SBXCHECK，消除依赖可变 Map 的流脱同步路径。",
+    "effects": [
+      {
+        "comp_name": "chrome",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,160.0.8187.0)",
+            "min_fixed_version": "160.0.8187.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "chromium",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,160.0.8187.0)",
+            "min_fixed_version": "160.0.8187.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "v8",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,16.0.131)",
+            "min_fixed_version": "16.0.131",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "检查时间与使用时间(TOCTOU)的竞争条件",
+    "kind_en": "Time-of-check Time-of-use (TOCTOU) Race Condition",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-y1ct-lhg4",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://issues.chromium.org/issues/575087780",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/v8/v8/commit/b04165f98097325d697d8602ff080218014bcd0e",
+        "name": ""
+      },
+      {
+        "url": "https://chromium-review.googlesource.com/c/v8/v8/+/8856456",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/v8/v8/releases/tag/16.0.131",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/commit/c9a2fde8a5f0d54370620e0ee14fb664dae4b314",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/chromium/chromium/releases/tag/160.0.8187.0",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源",
+      "终端软件"
+    ],
+    "title": "Google Chrome V8 < 16.0.131 沙箱绕过漏洞"
+  },
+  "first_saved_at": "2026-12-27T03:52:45+00:00"
+}
