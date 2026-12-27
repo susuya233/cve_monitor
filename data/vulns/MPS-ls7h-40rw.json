@@ -1,0 +1,179 @@
+{
+  "saved_at": "2026-12-27T17:14:51+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-ls7h-40rw",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160583",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:L",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ]
+    },
+    "cvss_score": 7.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-639",
+    "description": "CyberPanel 是一款基于 OpenLiteSpeed/LiteSpeed 技术栈的开源（GPL-3.0）Web 托管控制面板，提供网站、数据库、邮件、DNS 与备份等管理功能，常见于主机服务商与自建站服务器。其增量备份模块（IncBackups）支持按计划把网站文件、数据库和邮件备份到 SFTP、S3 等远程目的地。\n受影响版本中，IncBackups/views.py 的 save_changes、remove_site、add_website 三个视图（路由 saveChanges、removeSite、addWebsite）只校验当前账号的 scheduleBackups（Schedule Backup）权限，随后直接用请求体中的 id 执行 BackupJob.objects.get(pk=job_id) 取回任意备份计划，而 BackupJob 模型没有归属字段，跨账号访问在数据层无法被拦截。持有 Schedule Backup 权限的普通面板账号可通过 add_website 把服务器上任意网站（含其他租户域名）挂到自己的备份计划；计划执行时 plogical/IncScheduler.py 的 startBackup 函数遍历全部 BackupJob 记录，按 job.destination 对每个挂载站点执行 IncJobs('createBackup')，站点文件、数据库与邮件随之写入该计划配置的目的地，目的地由攻击者控制时即形成整站备份外泄。同一缺陷还允许该账号通过 save_changes 修改其他账号计划的备份选项，通过 remove_site 把站点从其他账号计划中移除，通过 schedule_delete 删除任意计划，并通过 getCurrentBackupSchedules 枚举全部账号的计划与目的地配置。\n修复版本中通过，可通过以下措施缓解：在 Modify ACL 中撤销非管理员角色的 Schedule Backups（scheduleBackups）权限并复审全部自定义 ACL；复核备份计划表与目的地清单，确认无未知站点挂载；将面板端口（默认 8090）限制为可信网络访问。截至 2026-12-27，最新正式版 3.0.22 与开发分支最新提交 7ea48502 仍包含上述缺陷，上游尚未发布修复版本。",
+    "effects": [
+      {
+        "comp_name": "cyberpanel",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,3.0.22]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "通过用户控制密钥绕过授权机制",
+    "kind_en": "通过用户控制的密钥绕过授权",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-ls7h-40rw",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ls7h-40rw",
+        "name": "https://www.oscs1024.com/hd/MPS-ls7h-40rw"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160583",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160583"
+      },
+      {
+        "url": "https://cyberpanel.net/KnowledgeBase/home/change-logs/",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/usmannasir/cyberpanel/blob/7ea4850284bb9f874212651dc345b9c04f8b7ef7/IncBackups/views.py#L674-L746",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/cyberpanel-through-3.0.22-authorization-bypass-via-incbackups-schedule-job-id",
+        "name": "VulnCheck Advisory: CyberPanel through 3.0.22 Authorization Bypass via IncBackups Schedule Job ID"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "CyberPanel 增量备份计划授权绕过备份外泄漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160583",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:L",
+          "severity": "high",
+          "base_score": 7.6
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.2
+        }
+      ]
+    },
+    "cvss_score": 7.2,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-639",
+    "description": "CyberPanel 是一款基于 OpenLiteSpeed/LiteSpeed 技术栈的开源（GPL-3.0）Web 托管控制面板，提供网站、数据库、邮件、DNS 与备份等管理功能，常见于主机服务商与自建站服务器。其增量备份模块（IncBackups）支持按计划把网站文件、数据库和邮件备份到 SFTP、S3 等远程目的地。\n受影响版本中，IncBackups/views.py 的 save_changes、remove_site、add_website 三个视图（路由 saveChanges、removeSite、addWebsite）只校验当前账号的 scheduleBackups（Schedule Backup）权限，随后直接用请求体中的 id 执行 BackupJob.objects.get(pk=job_id) 取回任意备份计划，而 BackupJob 模型没有归属字段，跨账号访问在数据层无法被拦截。持有 Schedule Backup 权限的普通面板账号可通过 add_website 把服务器上任意网站（含其他租户域名）挂到自己的备份计划；计划执行时 plogical/IncScheduler.py 的 startBackup 函数遍历全部 BackupJob 记录，按 job.destination 对每个挂载站点执行 IncJobs('createBackup')，站点文件、数据库与邮件随之写入该计划配置的目的地，目的地由攻击者控制时即形成整站备份外泄。同一缺陷还允许该账号通过 save_changes 修改其他账号计划的备份选项，通过 remove_site 把站点从其他账号计划中移除，通过 schedule_delete 删除任意计划，并通过 getCurrentBackupSchedules 枚举全部账号的计划与目的地配置。\n修复版本中通过，可通过以下措施缓解：在 Modify ACL 中撤销非管理员角色的 Schedule Backups（scheduleBackups）权限并复审全部自定义 ACL；复核备份计划表与目的地清单，确认无未知站点挂载；将面板端口（默认 8090）限制为可信网络访问。截至 2026-12-27，最新正式版 3.0.22 与开发分支最新提交 7ea48502 仍包含上述缺陷，上游尚未发布修复版本。",
+    "effects": [
+      {
+        "comp_name": "cyberpanel",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,3.0.22]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "通过用户控制密钥绕过授权机制",
+    "kind_en": "Authorization Bypass Through User-Controlled Key",
+    "last_modified_time": "2026-12-27",
+    "level": "High",
+    "mps_id": "MPS-ls7h-40rw",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-27",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ls7h-40rw",
+        "name": "https://www.oscs1024.com/hd/MPS-ls7h-40rw"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160583",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160583"
+      },
+      {
+        "url": "https://cyberpanel.net/KnowledgeBase/home/change-logs/",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/usmannasir/cyberpanel/blob/7ea4850284bb9f874212651dc345b9c04f8b7ef7/IncBackups/views.py#L674-L746",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/cyberpanel-through-3.0.22-authorization-bypass-via-incbackups-schedule-job-id",
+        "name": "VulnCheck Advisory: CyberPanel through 3.0.22 Authorization Bypass via IncBackups Schedule Job ID"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "CyberPanel 增量备份计划授权绕过备份外泄漏洞"
+  },
+  "first_saved_at": "2026-12-27T17:14:51+00:00"
+}
