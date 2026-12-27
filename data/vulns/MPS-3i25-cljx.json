@@ -1,0 +1,133 @@
+{
+  "saved_at": "2026-12-27T21:47:25+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-3i25-cljx",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-157016",
+    "cvss": {},
+    "cvss_score": 5.3,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "cwe": "CWE-212",
+    "description": "Apache SkyWalking Python Agent 是 Apache SkyWalking 分布式追踪系统的开源 Python 探针（PyPI 包名 apache-skywalking），通过对 Celery、urllib.request、httpx、requests、urllib3、pulsar 等常用库自动插桩，采集 Python 应用的链路追踪数据并上报到 SkyWalking OAP 服务端。\n受影响版本中，探针将 URL 中内嵌的 user:password@host 形态凭据原样写入链路数据并上报到 OAP 服务端，任何能够读取链路数据的用户（无需管理员权限）都能看到这些凭据。具体路径：sw_celery 插件的 send_task 将含凭据的 Celery broker_url 直接写入 mq.broker 标签；sw_urllib_request 插件的 _sw_open 将含凭据的完整请求 URL 直接写入 http.url 标签；sw_httpx 插件的 _sw_send 用 str(url_object).replace(username, '').replace(password, '') 按解码后的明文做字符串替换，凭据含百分号编码字符（如 p%40ss）时替换不命中，编码后的密码残留在 URL 中；requests 与 urllib3 插件经 filter.py 的 sw_urlparse 生成操作名与对端地址，畸形 URL（如端口非法）使 urlparse 抛出 ValueError 时该函数保留含凭据的原始 netloc；启用 agent_log_reporter_safe_mode 时 sw_filter 的正则 ://(.*?)@ 在第一个 @ 处截断，密码含未转义 @ 时部分密码残留在日志中；sw_pulsar 插件同样将含凭据的 service_url 直接写入对端地址字段。\n修复版本中通过新增 skywalking/utils/filter.py 的 sw_strip_userinfo 统一剥离 URL 中的 userinfo，畸形 URL 或含未转义 @ 的密码不再泄露部分密码；sw_urlparse 在 urlparse 失败时回落到剥离 userinfo 后再解析；sw_celery 新增 get_safe_broker 支持以分号分隔的 failover broker 列表；sw_httpx、sw_urllib_request、sw_pulsar 的上报点统一改用该函数。v1.4.0 包含上述修复。已上报的凭据在链路数据过期前仍存留于 OAP 存储中，建议同步轮换相关凭据。",
+    "effects": [
+      {
+        "comp_name": "apache-skywalking",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.3.0,1.4.0)",
+            "min_fixed_version": "1.4.0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "敏感数据的不恰当跨边界移除",
+    "kind_en": "Improper Removal of Sensitive Information Before Storage or Transfer",
+    "last_modified_time": "2026-12-28",
+    "level": "High",
+    "mps_id": "MPS-3i25-cljx",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-28",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-3i25-cljx",
+        "name": "https://www.oscs1024.com/hd/MPS-3i25-cljx"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-157016",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-157016"
+      },
+      {
+        "url": "https://lists.apache.org/thread/dtlx2q3mhkrlqgrnt0yy733zkxx87l7m",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "Apache SkyWalking Python Agent 链路URL凭据泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "attack_vector_type": "Network",
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-157016",
+    "cvss": {},
+    "cvss_score": 5.3,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "cwe": "CWE-212",
+    "description": "Apache SkyWalking Python Agent 是 Apache SkyWalking 分布式追踪系统的开源 Python 探针（PyPI 包名 apache-skywalking），通过对 Celery、urllib.request、httpx、requests、urllib3、pulsar 等常用库自动插桩，采集 Python 应用的链路追踪数据并上报到 SkyWalking OAP 服务端。\n受影响版本中，探针将 URL 中内嵌的 user:password@host 形态凭据原样写入链路数据并上报到 OAP 服务端，任何能够读取链路数据的用户（无需管理员权限）都能看到这些凭据。具体路径：sw_celery 插件的 send_task 将含凭据的 Celery broker_url 直接写入 mq.broker 标签；sw_urllib_request 插件的 _sw_open 将含凭据的完整请求 URL 直接写入 http.url 标签；sw_httpx 插件的 _sw_send 用 str(url_object).replace(username, '').replace(password, '') 按解码后的明文做字符串替换，凭据含百分号编码字符（如 p%40ss）时替换不命中，编码后的密码残留在 URL 中；requests 与 urllib3 插件经 filter.py 的 sw_urlparse 生成操作名与对端地址，畸形 URL（如端口非法）使 urlparse 抛出 ValueError 时该函数保留含凭据的原始 netloc；启用 agent_log_reporter_safe_mode 时 sw_filter 的正则 ://(.*?)@ 在第一个 @ 处截断，密码含未转义 @ 时部分密码残留在日志中；sw_pulsar 插件同样将含凭据的 service_url 直接写入对端地址字段。\n修复版本中通过新增 skywalking/utils/filter.py 的 sw_strip_userinfo 统一剥离 URL 中的 userinfo，畸形 URL 或含未转义 @ 的密码不再泄露部分密码；sw_urlparse 在 urlparse 失败时回落到剥离 userinfo 后再解析；sw_celery 新增 get_safe_broker 支持以分号分隔的 failover broker 列表；sw_httpx、sw_urllib_request、sw_pulsar 的上报点统一改用该函数。v1.4.0 包含上述修复。已上报的凭据在链路数据过期前仍存留于 OAP 存储中，建议同步轮换相关凭据。",
+    "effects": [
+      {
+        "comp_name": "apache-skywalking",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.3.0,1.4.0)",
+            "min_fixed_version": "1.4.0",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "敏感数据的不恰当跨边界移除",
+    "kind_en": "Improper Removal of Sensitive Information Before Storage or Transfer",
+    "last_modified_time": "2026-12-28",
+    "level": "High",
+    "mps_id": "MPS-3i25-cljx",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-28",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-3i25-cljx",
+        "name": "https://www.oscs1024.com/hd/MPS-3i25-cljx"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-157016",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-157016"
+      },
+      {
+        "url": "https://lists.apache.org/thread/dtlx2q3mhkrlqgrnt0yy733zkxx87l7m",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "Apache SkyWalking Python Agent 链路URL凭据泄露漏洞"
+  },
+  "first_saved_at": "2026-12-27T21:47:25+00:00"
+}
