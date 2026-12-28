@@ -1,0 +1,249 @@
+{
+  "saved_at": "2026-12-28T09:12:14+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-ybjt-7knc",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160603",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "AV:N/AC:L/Au:N/C:C/I:C/A:C",
+          "severity": "high",
+          "base_score": 10
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H/E:X/RL:X/RC:R",
+          "severity": "critical",
+          "base_score": 10
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 10
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 10
+        }
+      ]
+    },
+    "cvss_score": 10,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-78",
+    "description": "Mercury MAX1500G 是深圳市美科星通信技术有限公司（水星网络）推出的 AX1500 双频千兆 Wi-Fi 6 插墙式无线路由器，面向家庭与小型办公环境提供无线上网、Mesh 组网和网关接入功能；设备固件内置 /bin/dms 设备管理与 Web 管理服务，负责处理设备管理协议请求。\n受影响版本中，/bin/dms 服务通过 JSON 方法分发路径处理设备管理请求，该路径不包含鉴权字段，未认证攻击者无需任何凭据便可提交请求；系统命令处理器对部分配置命令名采用子串匹配而非严格的命令解析，匹配后的输入被传入基于 shell 的执行函数，且未对 shell 元字符进行过滤或转义，攻击者可在请求参数中拼接 shell 元字符注入任意操作系统命令；dms 进程以 root 权限运行，注入的命令继承 root 权限执行，导致路由器被完全接管，攻击者可读取或篡改设备文件与配置、修改网络管理设置、建立持久化，或将该设备作为跳板攻击其所在内网。研究团队在基于官方固件的 FirmAE/QEMU 全系统仿真环境中完成端到端验证，其公开说明将实测暴露面描述为局域网侧管理面；CVE.org 官方记录标注该漏洞可远程发起，实际可达性取决于设备管理接口的网络暴露情况。\n修复版本中通过，建议受影响用户限制设备管理接口的访问范围：仅允许可信局域网网段访问管理界面，关闭非必要的广域网侧远程管理功能，拒绝不可信网段对设备管理服务的入站访问；厂商在披露早期已被联系但未作任何回应，截至 2026-12-28 官方尚未发布修复补丁或升级版本，上述措施只能缩小暴露面，无法消除漏洞本身，管理接口暴露于不可信网络的设备仍面临被接管的风险。",
+    "effects": [
+      {
+        "comp_name": "max1500g",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.0_1.0.3_Build_20240624_Rel.41062]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "极高",
+    "fix_suggestion": "强烈建议修复",
+    "kind": "OS命令注入",
+    "kind_en": "操作系统命令中使用的特殊元素的不正确中和（“操作系统命令注入”）",
+    "last_modified_time": "2026-12-28",
+    "level": "Critical",
+    "mps_id": "MPS-ybjt-7knc",
+    "poc": true,
+    "poc_url": [],
+    "published_time": "2026-12-28",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ybjt-7knc",
+        "name": "https://www.oscs1024.com/hd/MPS-ybjt-7knc"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160603",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160603"
+      },
+      {
+        "url": "https://vuldb.com/vuln/465865",
+        "name": "VDB-465865 | Mercury MAX1500G dms os command injection"
+      },
+      {
+        "url": "https://vuldb.com/vuln/465865/cti",
+        "name": "VDB-465865 | CTI Indicators (IOB, IOC, TTP)"
+      },
+      {
+        "url": "https://vuldb.com/cve/CVE-2026-160603",
+        "name": "CVE-2026-160603 | CVE Analysis and Report"
+      },
+      {
+        "url": "https://vuldb.com/submit/1130779",
+        "name": "Submit #1130779 | Mercury MAX1500G V1.0_1.0.3_Build_20240624_Rel.41062 Command Injection"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "poc",
+      "应用软件",
+      "强烈建议修复"
+    ],
+    "title": "Mercury MAX1500G dms命令注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-160603",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "AV:N/AC:L/Au:N/C:C/I:C/A:C",
+          "severity": "high",
+          "base_score": 10
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H/E:X/RL:X/RC:R",
+          "severity": "critical",
+          "base_score": 10
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 10
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 10
+        }
+      ]
+    },
+    "cvss_score": 10,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-78",
+    "description": "Mercury MAX1500G 是深圳市美科星通信技术有限公司（水星网络）推出的 AX1500 双频千兆 Wi-Fi 6 插墙式无线路由器，面向家庭与小型办公环境提供无线上网、Mesh 组网和网关接入功能；设备固件内置 /bin/dms 设备管理与 Web 管理服务，负责处理设备管理协议请求。\n受影响版本中，/bin/dms 服务通过 JSON 方法分发路径处理设备管理请求，该路径不包含鉴权字段，未认证攻击者无需任何凭据便可提交请求；系统命令处理器对部分配置命令名采用子串匹配而非严格的命令解析，匹配后的输入被传入基于 shell 的执行函数，且未对 shell 元字符进行过滤或转义，攻击者可在请求参数中拼接 shell 元字符注入任意操作系统命令；dms 进程以 root 权限运行，注入的命令继承 root 权限执行，导致路由器被完全接管，攻击者可读取或篡改设备文件与配置、修改网络管理设置、建立持久化，或将该设备作为跳板攻击其所在内网。研究团队在基于官方固件的 FirmAE/QEMU 全系统仿真环境中完成端到端验证，其公开说明将实测暴露面描述为局域网侧管理面；CVE.org 官方记录标注该漏洞可远程发起，实际可达性取决于设备管理接口的网络暴露情况。\n修复版本中通过，建议受影响用户限制设备管理接口的访问范围：仅允许可信局域网网段访问管理界面，关闭非必要的广域网侧远程管理功能，拒绝不可信网段对设备管理服务的入站访问；厂商在披露早期已被联系但未作任何回应，截至 2026-12-28 官方尚未发布修复补丁或升级版本，上述措施只能缩小暴露面，无法消除漏洞本身，管理接口暴露于不可信网络的设备仍面临被接管的风险。",
+    "effects": [
+      {
+        "comp_name": "max1500g",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.0_1.0.3_Build_20240624_Rel.41062]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "低",
+    "exploitability": "极高",
+    "fix_suggestion": "StrongRecommend",
+    "kind": "OS命令注入",
+    "kind_en": "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+    "last_modified_time": "2026-12-28",
+    "level": "Critical",
+    "mps_id": "MPS-ybjt-7knc",
+    "poc": true,
+    "poc_url": [],
+    "published_time": "2026-12-28",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ybjt-7knc",
+        "name": "https://www.oscs1024.com/hd/MPS-ybjt-7knc"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160603",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-160603"
+      },
+      {
+        "url": "https://vuldb.com/vuln/465865",
+        "name": "VDB-465865 | Mercury MAX1500G dms os command injection"
+      },
+      {
+        "url": "https://vuldb.com/vuln/465865/cti",
+        "name": "VDB-465865 | CTI Indicators (IOB, IOC, TTP)"
+      },
+      {
+        "url": "https://vuldb.com/cve/CVE-2026-160603",
+        "name": "CVE-2026-160603 | CVE Analysis and Report"
+      },
+      {
+        "url": "https://vuldb.com/submit/1130779",
+        "name": "Submit #1130779 | Mercury MAX1500G V1.0_1.0.3_Build_20240624_Rel.41062 Command Injection"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "poc",
+      "应用软件",
+      "强烈建议修复"
+    ],
+    "title": "Mercury MAX1500G dms命令注入漏洞"
+  },
+  "first_saved_at": "2026-12-28T09:12:14+00:00"
+}
