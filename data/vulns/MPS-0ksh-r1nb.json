@@ -1,0 +1,149 @@
+{
+  "saved_at": "2026-12-28T01:53:44+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-0ksh-r1nb",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-93906",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ]
+    },
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H",
+    "cwe": "CWE-1049",
+    "description": "XWiki Task Manager Application（com.xwiki.task:application-task）是 XWiki SAS 基于 LGPL-2.1 协议开源的 XWiki 平台任务管理扩展应用，通过 XWiki 扩展机制安装后提供任务看板、Gantt 甘特图等任务视图。\n受影响版本中，为 Gantt 甘特图宏提供任务 JSON 数据的隐藏页面 TaskManager.GanttMacro.JSONTaskSource 将 HTTP 请求参数 maxTasks 直接作为查询上限：页面脚本以 $numbertool.toNumber($request.maxTasks) 读取该参数后未做任何上限校验，随后通过 $services.query.xwql($query).setLimit($maxTasks) 把攻击者可控值传入 XWQL 查询。拥有 XWiki 普通用户权限的远程攻击者可以把 maxTasks 设为数百万级别，单次请求即触发对任务数据表的超大规模查询、结果传输与 JSON 序列化，造成高 CPU 占用甚至内存耗尽（OOM），使 XWiki 实例明显变慢乃至不可用。\n修复版本中通过提交 98d33b87b48bc8b22b9110d2cbf25dbac5f263ea 修复：$maxTasks 改为经 $mathtool.min($mathtool.max($numbertool.toNumber($request.maxTasks), 1), 200) 计算，钳制在 [1, 200] 区间，超出上限的请求按 200 处理，单次查询最多返回 200 条任务记录，消除了无界查询导致的 CPU 与内存资源耗尽。Task Manager Application 3.11.0（tag 提交日期 2026-05-25）起包含该修复，建议升级至 3.11.0 或更高版本。",
+    "effects": [
+      {
+        "comp_name": "com.xwiki.task:application-task",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[3.7.1,3.11.0)",
+            "min_fixed_version": "3.11.0",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "大数据表中的数据查询操作过多",
+    "kind_en": "Excessive Data Query Operations in a Large Data Table",
+    "last_modified_time": "2026-12-28",
+    "level": "High",
+    "mps_id": "MPS-0ksh-r1nb",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-28",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-0ksh-r1nb",
+        "name": "https://www.oscs1024.com/hd/MPS-0ksh-r1nb"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-93906",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-93906"
+      },
+      {
+        "url": "https://github.com/xwikisas/application-task/security/advisories/GHSA-w9jq-cr68-gj7f",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "XWiki Task Manager Gantt maxTasks 未限制拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-93906",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ]
+    },
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H",
+    "cwe": "CWE-1049",
+    "description": "XWiki Task Manager Application（com.xwiki.task:application-task）是 XWiki SAS 基于 LGPL-2.1 协议开源的 XWiki 平台任务管理扩展应用，通过 XWiki 扩展机制安装后提供任务看板、Gantt 甘特图等任务视图。\n受影响版本中，为 Gantt 甘特图宏提供任务 JSON 数据的隐藏页面 TaskManager.GanttMacro.JSONTaskSource 将 HTTP 请求参数 maxTasks 直接作为查询上限：页面脚本以 $numbertool.toNumber($request.maxTasks) 读取该参数后未做任何上限校验，随后通过 $services.query.xwql($query).setLimit($maxTasks) 把攻击者可控值传入 XWQL 查询。拥有 XWiki 普通用户权限的远程攻击者可以把 maxTasks 设为数百万级别，单次请求即触发对任务数据表的超大规模查询、结果传输与 JSON 序列化，造成高 CPU 占用甚至内存耗尽（OOM），使 XWiki 实例明显变慢乃至不可用。\n修复版本中通过提交 98d33b87b48bc8b22b9110d2cbf25dbac5f263ea 修复：$maxTasks 改为经 $mathtool.min($mathtool.max($numbertool.toNumber($request.maxTasks), 1), 200) 计算，钳制在 [1, 200] 区间，超出上限的请求按 200 处理，单次查询最多返回 200 条任务记录，消除了无界查询导致的 CPU 与内存资源耗尽。Task Manager Application 3.11.0（tag 提交日期 2026-05-25）起包含该修复，建议升级至 3.11.0 或更高版本。",
+    "effects": [
+      {
+        "comp_name": "com.xwiki.task:application-task",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[3.7.1,3.11.0)",
+            "min_fixed_version": "3.11.0",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "大数据表中的数据查询操作过多",
+    "kind_en": "Excessive Data Query Operations in a Large Data Table",
+    "last_modified_time": "2026-12-28",
+    "level": "High",
+    "mps_id": "MPS-0ksh-r1nb",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-28",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-0ksh-r1nb",
+        "name": "https://www.oscs1024.com/hd/MPS-0ksh-r1nb"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-93906",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-93906"
+      },
+      {
+        "url": "https://github.com/xwikisas/application-task/security/advisories/GHSA-w9jq-cr68-gj7f",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "XWiki Task Manager Gantt maxTasks 未限制拒绝服务漏洞"
+  },
+  "first_saved_at": "2026-12-28T01:53:44+00:00"
+}

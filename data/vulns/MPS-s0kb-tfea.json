@@ -1,0 +1,207 @@
+{
+  "saved_at": "2026-12-28T01:53:46+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-s0kb-tfea",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-55800",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-862",
+    "description": "MinIO AIStor 是 MinIO 公司推出的商业 S3 兼容对象存储产品，面向 AI 数据湖与企业级存储场景，由此前开源的 MinIO 服务器演进而来；归档的开源仓库 minio/minio（61,000 余 star）同样受此缺陷影响。\n受影响版本中，S3 写入请求可携带 X-Amz-Replication-Status 头把对象标记为复制副本，副本按设计继承源对象的保留策略，不再适用目标桶的 Object Lock 默认保留设置，而该头本应要求调用方持有 s3:ReplicateObject 权限。在公开可核对的归档开源版本源码中，PutObjectHandler（cmd/object-handlers.go）只在头值为 REPLICA 时调用 isPutActionAllowed 校验该权限，REPLICA-EDGE 取值会跳过校验；NewMultipartUploadHandler（cmd/object-multipart-handlers.go）与 CopyObjectHandler（cmd/object-handlers.go）对任意非空头值均无权限校验，仍把对象记为副本并写入 ReplicaStatus 元数据；checkPutObjectLockAllowed（cmd/bucket-object-lock.go）识别到副本头后返回空保留策略，桶默认保留对本次写入失效。据此，仅持有目标桶 s3:PutObject 权限的认证用户（CopyObject 变体需另具源对象 s3:GetObject 权限）携带 REPLICA 或 REPLICA-EDGE 头发起写入，可使新对象脱离默认保留保护；携带 REPLICA 的分段上传初始化与 CopyObject 写入还会被排除在桶的出站复制之外，造成容灾副本缺失；CopyObject 携带其他非空头值时可篡改对象记录的复制状态。\n修复版本中通过统一校验消除缺陷：MinIO AIStor RELEASE.2026-05-28T20-50-32Z 对携带 REPLICA 或 REPLICA-EDGE 头的 PutObject、分段上传初始化与 CopyObject 请求统一要求 s3:ReplicateObject 权限，校验前移到对象写入之前，CopyObject 携带其他非空头值时不再记录为副本，建议尽快升级至该版本或更高版本。无法立即升级时，可在反向代理或负载均衡处对非复制源集群流量移除或拒绝 X-Amz-Replication-Status 请求头，并收窄相关桶的 s3:PutObject 授权，该缓解措施会降低暴露面但不能完全消除风险；已归档的开源 minio/minio 服务器已终止维护且不包含对应修复，仍在使用的用户应迁移至受支持版本并配合上述缓解措施。",
+    "effects": [
+      {
+        "comp_name": "minio",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,RELEASE.2025-10-15T17-29-55Z]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "minio aistor",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,RELEASE.2026-05-28T20-50-32Z)",
+            "min_fixed_version": "RELEASE.2026-05-28T20-50-32Z",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "授权检查缺失",
+    "kind_en": "缺少授权",
+    "last_modified_time": "2026-12-28",
+    "level": "High",
+    "mps_id": "MPS-s0kb-tfea",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-28",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-s0kb-tfea",
+        "name": "https://www.oscs1024.com/hd/MPS-s0kb-tfea"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-55800",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-55800"
+      },
+      {
+        "url": "https://dl.min.io/security/advisories/MSA-2026-001",
+        "name": ""
+      },
+      {
+        "url": "https://www.min.io/product/aistor",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "MinIO AIStor 副本状态头鉴权缺失致默认保留绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-55800",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-862",
+    "description": "MinIO AIStor 是 MinIO 公司推出的商业 S3 兼容对象存储产品，面向 AI 数据湖与企业级存储场景，由此前开源的 MinIO 服务器演进而来；归档的开源仓库 minio/minio（61,000 余 star）同样受此缺陷影响。\n受影响版本中，S3 写入请求可携带 X-Amz-Replication-Status 头把对象标记为复制副本，副本按设计继承源对象的保留策略，不再适用目标桶的 Object Lock 默认保留设置，而该头本应要求调用方持有 s3:ReplicateObject 权限。在公开可核对的归档开源版本源码中，PutObjectHandler（cmd/object-handlers.go）只在头值为 REPLICA 时调用 isPutActionAllowed 校验该权限，REPLICA-EDGE 取值会跳过校验；NewMultipartUploadHandler（cmd/object-multipart-handlers.go）与 CopyObjectHandler（cmd/object-handlers.go）对任意非空头值均无权限校验，仍把对象记为副本并写入 ReplicaStatus 元数据；checkPutObjectLockAllowed（cmd/bucket-object-lock.go）识别到副本头后返回空保留策略，桶默认保留对本次写入失效。据此，仅持有目标桶 s3:PutObject 权限的认证用户（CopyObject 变体需另具源对象 s3:GetObject 权限）携带 REPLICA 或 REPLICA-EDGE 头发起写入，可使新对象脱离默认保留保护；携带 REPLICA 的分段上传初始化与 CopyObject 写入还会被排除在桶的出站复制之外，造成容灾副本缺失；CopyObject 携带其他非空头值时可篡改对象记录的复制状态。\n修复版本中通过统一校验消除缺陷：MinIO AIStor RELEASE.2026-05-28T20-50-32Z 对携带 REPLICA 或 REPLICA-EDGE 头的 PutObject、分段上传初始化与 CopyObject 请求统一要求 s3:ReplicateObject 权限，校验前移到对象写入之前，CopyObject 携带其他非空头值时不再记录为副本，建议尽快升级至该版本或更高版本。无法立即升级时，可在反向代理或负载均衡处对非复制源集群流量移除或拒绝 X-Amz-Replication-Status 请求头，并收窄相关桶的 s3:PutObject 授权，该缓解措施会降低暴露面但不能完全消除风险；已归档的开源 minio/minio 服务器已终止维护且不包含对应修复，仍在使用的用户应迁移至受支持版本并配合上述缓解措施。",
+    "effects": [
+      {
+        "comp_name": "minio",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,RELEASE.2025-10-15T17-29-55Z]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "minio aistor",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,RELEASE.2026-05-28T20-50-32Z)",
+            "min_fixed_version": "RELEASE.2026-05-28T20-50-32Z",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "授权检查缺失",
+    "kind_en": "Missing Authorization",
+    "last_modified_time": "2026-12-28",
+    "level": "High",
+    "mps_id": "MPS-s0kb-tfea",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-28",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-s0kb-tfea",
+        "name": "https://www.oscs1024.com/hd/MPS-s0kb-tfea"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-55800",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-55800"
+      },
+      {
+        "url": "https://dl.min.io/security/advisories/MSA-2026-001",
+        "name": ""
+      },
+      {
+        "url": "https://www.min.io/product/aistor",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "MinIO AIStor 副本状态头鉴权缺失致默认保留绕过漏洞"
+  },
+  "first_saved_at": "2026-12-28T01:53:46+00:00"
+}
