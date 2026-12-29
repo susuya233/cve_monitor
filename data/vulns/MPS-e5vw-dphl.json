@@ -1,0 +1,181 @@
+{
+  "saved_at": "2026-12-29T11:56:10+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-e5vw-dphl",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159708",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "security@joomla.org",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-862",
+    "description": "ContentBuilder NG（com_contentbuilderng）是法国 vcmb.fr 维护的 GPL-2.0 开源 Joomla 扩展，用于在 Joomla 站点前端管理并展示自定义表单记录，提供列表、详情、统计（CBStats）等视图，以及供嵌入式列表和统计页使用的 cblisthelp、cbstatshelp 帮助页。\n受影响版本中，站点侧帮助控制器 CblisthelpController 与 CbstatshelpController 继承 Joomla 的 BaseController，仅声明 default_view 属性而未覆写 display()；组件分发器 site/src/Dispatcher/Dispatcher.php 只在 task 为空或 task 携带控制器前缀时改写 view，请求携带裸 task 时保留攻击者提供的 controller 与 view 值。Joomla 基类 BaseController::display() 按请求中的 view 参数选择要渲染的视图，未授权远程攻击者构造把帮助控制器（如 controller=cblisthelp、task=display）与受限视图名（如 view=list）组合的站点 URL，可绕过 ListController 在渲染前经 PermissionService::checkPermissions() 执行的视图访问校验，使列表和统计视图在无权限检查的情况下渲染，读取对其关闭访问的视图记录数据。\n修复版本中通过提交 5d8b3de9（随 6.1.23 发布）为两个帮助控制器覆写 display()，先执行 $this->input->set('view', $this->default_view) 把视图固定为帮助页自身视图，再调用父类渲染；同一提交在分发器中对裸 task 请求强制 controller、view、task 与目标控制器一致，使帮助页只能渲染自身的帮助视图。受限视图回到 ListController 等带权限校验的控制器处理后，原有 PermissionService 检查恢复生效，建议用户尽快升级到 6.1.23。",
+    "effects": [
+      {
+        "comp_name": "com_contentbuilderng",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[6.1.10,6.1.23)",
+            "min_fixed_version": "6.1.23",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "默认可利用",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "授权检查缺失",
+    "kind_en": "缺少授权",
+    "last_modified_time": "2026-12-29",
+    "level": "High",
+    "mps_id": "MPS-e5vw-dphl",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-e5vw-dphl",
+        "name": "https://www.oscs1024.com/hd/MPS-e5vw-dphl"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159708",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159708"
+      },
+      {
+        "url": "https://breezingforms-ng.vcmb.fr/",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/vcmb-cyclo/com_contentbuilderng/releases/tag/v6.1.23",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "ContentBuilder NG helper 控制器访问限制绕过信息泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中未正确实现授权机制，从而导致程序可以被未授权的用户访问或篡改",
+        "title": "什么是授权检查缺失"
+      },
+      {
+        "content": "- 伪造授权请求：攻击者可以通过发送伪造的授权请求来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过伪造用户名和密码、证书等来模拟授权请求，从而绕过授权验证。\n- 命令注入攻击：攻击者可以通过在应用程序中注入恶意的命令来绕过授权验证，从而实现访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中注入恶意的命令来访问受保护的数据库或文件系统。\n- 文件包含攻击：攻击者可以通过在应用程序中包含恶意的文件，从而利用 Missing Authorization 漏洞来访问受保护的资源或数据。例如，攻击者可以通过在 Web 应用程序中包含恶意的 CSS 或 JavaScript 文件来欺骗应用程序将用户输入的数据执行为授权请求，从而绕过授权验证。\n- 拒绝服务攻击 (DDoS):攻击者可以通过向应用程序发送大量的请求来占用其资源，从而实现拒绝服务攻击。例如，攻击者可以通过向 Web 服务器发送大量的 HTTP 请求来占用其资源，从而使 Web 服务器无法正常响应合法的请求。\n",
+        "title": "授权检查缺失常见的攻击方式"
+      },
+      {
+        "content": "- 使用身份验证和授权机制：程序应该使用适当的身份验证和授权机制来验证用户的身份和权限，以确保只有授权用户可以访问受保护的资源或数据。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查缺失"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-159708",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "security@joomla.org",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-862",
+    "description": "ContentBuilder NG（com_contentbuilderng）是法国 vcmb.fr 维护的 GPL-2.0 开源 Joomla 扩展，用于在 Joomla 站点前端管理并展示自定义表单记录，提供列表、详情、统计（CBStats）等视图，以及供嵌入式列表和统计页使用的 cblisthelp、cbstatshelp 帮助页。\n受影响版本中，站点侧帮助控制器 CblisthelpController 与 CbstatshelpController 继承 Joomla 的 BaseController，仅声明 default_view 属性而未覆写 display()；组件分发器 site/src/Dispatcher/Dispatcher.php 只在 task 为空或 task 携带控制器前缀时改写 view，请求携带裸 task 时保留攻击者提供的 controller 与 view 值。Joomla 基类 BaseController::display() 按请求中的 view 参数选择要渲染的视图，未授权远程攻击者构造把帮助控制器（如 controller=cblisthelp、task=display）与受限视图名（如 view=list）组合的站点 URL，可绕过 ListController 在渲染前经 PermissionService::checkPermissions() 执行的视图访问校验，使列表和统计视图在无权限检查的情况下渲染，读取对其关闭访问的视图记录数据。\n修复版本中通过提交 5d8b3de9（随 6.1.23 发布）为两个帮助控制器覆写 display()，先执行 $this->input->set('view', $this->default_view) 把视图固定为帮助页自身视图，再调用父类渲染；同一提交在分发器中对裸 task 请求强制 controller、view、task 与目标控制器一致，使帮助页只能渲染自身的帮助视图。受限视图回到 ListController 等带权限校验的控制器处理后，原有 PermissionService 检查恢复生效，建议用户尽快升级到 6.1.23。",
+    "effects": [
+      {
+        "comp_name": "com_contentbuilderng",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[6.1.10,6.1.23)",
+            "min_fixed_version": "6.1.23",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "默认可利用",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "授权检查缺失",
+    "kind_en": "Missing Authorization",
+    "last_modified_time": "2026-12-29",
+    "level": "High",
+    "mps_id": "MPS-e5vw-dphl",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-e5vw-dphl",
+        "name": "https://www.oscs1024.com/hd/MPS-e5vw-dphl"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159708",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-159708"
+      },
+      {
+        "url": "https://breezingforms-ng.vcmb.fr/",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/vcmb-cyclo/com_contentbuilderng/releases/tag/v6.1.23",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "ContentBuilder NG helper 控制器访问限制绕过信息泄露漏洞"
+  },
+  "first_saved_at": "2026-12-29T11:56:10+00:00"
+}

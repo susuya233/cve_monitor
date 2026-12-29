@@ -1,0 +1,165 @@
+{
+  "saved_at": "2026-12-29T11:56:05+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-0lki-45d9",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-161496",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "1f61831b-2240-4c56-a7ad-1df654a69a89",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-95",
+    "description": "XWiki Blog 应用（application-blog）是 XWiki 社区维护的开源博客扩展，为 XWiki 企业 Wiki 平台提供博文创建、分类与归档管理能力，以 Maven 构件 org.xwiki.contrib.blog:application-blog-ui 发布。该应用不被 XWiki Standard 默认捆绑，需手动安装，仅安装了该应用的实例受影响。\n受影响版本中，博文迁移报告页面 Blog.BlogPostsMigration 在展示待迁移博文时，把每篇博文的文档引用 $post 以 wiki 链接语法 [[$post>>$post]] 直接写入页面内容，未做任何转义；该页面以页面作者（通常为管理员）的权限渲染，作者一般具备编程权限（programming rights）。拥有页面编辑权限的攻击者创建页面名嵌入 wiki 脚本标记（例如内联 Groovy 或 Velocity 代码）且未设置分类的博文，该页面名随博文出现在迁移列表中；管理员浏览 Blog.BlogPostsMigration 时，嵌入页面名的脚本标记被当作 wiki 内容解析，以 Blog.BlogPostsMigration 作者的权限执行，攻击者由此可执行任意编程权限操作，在服务器上实现远程代码执行。\n修复版本中通过在 Blog.BlogPostsMigration 的待迁移博文展示与迁移执行两处输出前，调用 $services.rendering.escape($post, 'xwiki/2.1') 将博文引用按 xwiki/2.1 语法转义后再写入 wiki 链接的标签与目标，页面名中的脚本标记仅作为纯文本显示，不再被解析执行。该修复随 Blog Application 9.15.10 发布；官方同时提供将修复 commit 54db626 手动应用到 Blog.BlogPostsMigration 页面的方式。",
+    "effects": [
+      {
+        "comp_name": "org.xwiki.contrib.blog:application-blog-ui",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[9.4,9.15.10)",
+            "min_fixed_version": "9.15.10",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须拥有目标 XWiki 实例的页面编辑权限，可创建页面名嵌入 wiki 脚本标记且未设置分类的博文。；管理员须浏览 Blog.BlogPostsMigration 迁移页面。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "eval注入",
+    "kind_en": "动态评估代码中指令的不当中和（“评估注入”）",
+    "last_modified_time": "2026-12-29",
+    "level": "High",
+    "mps_id": "MPS-0lki-45d9",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-0lki-45d9",
+        "name": "https://www.oscs1024.com/hd/MPS-0lki-45d9"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161496",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-161496"
+      },
+      {
+        "url": "https://github.com/xwiki-contrib/application-blog/security/advisories/GHSA-924h-hrq7-pwv5",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/xwiki-contrib/application-blog/commit/54db62616d1c2faf6d3f0261b3338afe53de66f8",
+        "name": ""
+      },
+      {
+        "url": "https://jira.xwiki.org/browse/BLOG-258",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "XWiki Blog 应用迁移页面博文引用未转义远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-161496",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "1f61831b-2240-4c56-a7ad-1df654a69a89",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-95",
+    "description": "XWiki Blog 应用（application-blog）是 XWiki 社区维护的开源博客扩展，为 XWiki 企业 Wiki 平台提供博文创建、分类与归档管理能力，以 Maven 构件 org.xwiki.contrib.blog:application-blog-ui 发布。该应用不被 XWiki Standard 默认捆绑，需手动安装，仅安装了该应用的实例受影响。\n受影响版本中，博文迁移报告页面 Blog.BlogPostsMigration 在展示待迁移博文时，把每篇博文的文档引用 $post 以 wiki 链接语法 [[$post>>$post]] 直接写入页面内容，未做任何转义；该页面以页面作者（通常为管理员）的权限渲染，作者一般具备编程权限（programming rights）。拥有页面编辑权限的攻击者创建页面名嵌入 wiki 脚本标记（例如内联 Groovy 或 Velocity 代码）且未设置分类的博文，该页面名随博文出现在迁移列表中；管理员浏览 Blog.BlogPostsMigration 时，嵌入页面名的脚本标记被当作 wiki 内容解析，以 Blog.BlogPostsMigration 作者的权限执行，攻击者由此可执行任意编程权限操作，在服务器上实现远程代码执行。\n修复版本中通过在 Blog.BlogPostsMigration 的待迁移博文展示与迁移执行两处输出前，调用 $services.rendering.escape($post, 'xwiki/2.1') 将博文引用按 xwiki/2.1 语法转义后再写入 wiki 链接的标签与目标，页面名中的脚本标记仅作为纯文本显示，不再被解析执行。该修复随 Blog Application 9.15.10 发布；官方同时提供将修复 commit 54db626 手动应用到 Blog.BlogPostsMigration 页面的方式。",
+    "effects": [
+      {
+        "comp_name": "org.xwiki.contrib.blog:application-blog-ui",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[9.4,9.15.10)",
+            "min_fixed_version": "9.15.10",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须拥有目标 XWiki 实例的页面编辑权限，可创建页面名嵌入 wiki 脚本标记且未设置分类的博文。；管理员须浏览 Blog.BlogPostsMigration 迁移页面。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "eval注入",
+    "kind_en": "Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')",
+    "last_modified_time": "2026-12-29",
+    "level": "High",
+    "mps_id": "MPS-0lki-45d9",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-0lki-45d9",
+        "name": "https://www.oscs1024.com/hd/MPS-0lki-45d9"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161496",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-161496"
+      },
+      {
+        "url": "https://github.com/xwiki-contrib/application-blog/security/advisories/GHSA-924h-hrq7-pwv5",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/xwiki-contrib/application-blog/commit/54db62616d1c2faf6d3f0261b3338afe53de66f8",
+        "name": ""
+      },
+      {
+        "url": "https://jira.xwiki.org/browse/BLOG-258",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "XWiki Blog 应用迁移页面博文引用未转义远程代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-29T11:56:05+00:00"
+}

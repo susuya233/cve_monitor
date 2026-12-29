@@ -1,0 +1,227 @@
+{
+  "saved_at": "2026-12-29T11:56:08+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-ais3-yhte",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序在处理用户输入时的不完善或缺乏验证机制，所以攻击者能够通过向应用程序发送恶意输入，利用应用程序对输入数据的错误处理方式来注入自己的恶意代码。这些恶意代码会被应用程序误认为是合法的指令或数据，并在执行过程中被执行。",
+        "title": "什么是代码注入"
+      },
+      {
+        "content": "应用程序使用可执行动态代码的函数来执行用户可控的参数，当应用程序对于用户输入过滤不完全时，攻击者可以注入恶意代码并控制代码执行流程。",
+        "title": "代码注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对所有用户输入进行验证和过滤，确保只接受预期的有效输入。这包括对输入数据进行输入长度验证、类型检查和格式验证等。\r\n- 使用参数化查询或预编译语句：对于数据库查询操作，应该使用参数化查询或预编译语句，确保输入数据不会被误认为是执行代码。\r\n- 最小特权原则：应用程序在执行操作系统命令或动态代码时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。\r\n- 安全编码实践：开发人员应该采用安全编码实践，包括避免使用eval函数、避免拼接用户输入的字符串作为代码执行等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止代码注入攻击。",
+        "title": "如何预防代码注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-161483",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "1f61831b-2240-4c56-a7ad-1df654a69a89",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:H/VI:H/VA:H/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:H/VI:H/VA:H/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-94",
+    "description": "XWiki Platform 是一个开源的通用 Java Wiki 平台，广泛用于企业知识库与文档协作；其 WYSIWYG 编辑器服务由 Maven 构件 org.xwiki.platform:xwiki-platform-wysiwyg-api 提供，配套的 CKEditor 为平台内置默认可视化编辑器。\n受影响版本中，脚本服务类 WysiwygEditorScriptService 的 toAnnotatedXHTML() 方法负责把页面源内容转换成 WYSIWYG 编辑器使用的带标注 XHTML，转换过程中内容里的 {{groovy}} 等脚本宏会被实际执行。该方法未通过 AuthorExecutor 把宏执行身份归属为内容真实作者，脚本宏执行时的脚本权限判定按当前登录用户（即打开编辑器的用户）计算，而不是按保存内容的作者拒绝。于是，拥有普通页面编辑权限但无脚本权限的攻击者可先在页面（如默认开放给本人编辑的个人主页）或 AppWithinMinutes.Content 对象的文本属性中保存脚本宏；具备脚本或编程权限的特权用户（如管理员）一旦通过 sheet=CKEditor.ContentSheet、xpage=editwysiwyg 或对象属性编辑模式加载该内容，宏以该特权用户的脚本与编程权限执行，形成远程代码执行；编辑器加载请求还可伪装为评论区图片地址，在管理员浏览页面时自动触发。\n修复版本中通过重构 WysiwygEditorScriptService.toAnnotatedXHTML() 修复了该问题：新增 getAuthorExecutor() 在转换内容与源文档正文或对象属性值一致时，取该文档的 contentAuthor 或 effectiveMetadataAuthor 作为执行身份，并经 AuthorExecutor.call() 以该身份执行 HTMLConverter.toHTML()，使无脚本权限作者保存的脚本宏被拒绝执行；同一修复还让 CKEditor Velocity 宏与 TextAreaClass 统一传递带语言信息的 documentReferenceWithLocale，保证源引用命中真实文档。修复已随 16.10.18、17.10.10、18.4.2 与 18.5.0-rc-1 发布，除升级外官方未提供其他缓解措施。",
+    "effects": [
+      {
+        "comp_name": "org.xwiki.platform:xwiki-platform-wysiwyg-api",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[18.0.0,18.4.2)",
+            "min_fixed_version": "18.4.2",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[2.6-rc-1,16.10.18)",
+            "min_fixed_version": "16.10.18",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[17.0.0,17.10.10)",
+            "min_fixed_version": "17.10.10",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者账号须拥有目标 Wiki 任一页面的编辑权限（个人主页在 XWiki 默认开放给本人编辑）。；具备脚本或编程权限的特权用户（如管理员）须加载含攻击者内容的 WYSIWYG 编辑器 URL，该请求可伪装为评论区图片地址自动触发。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "代码注入",
+    "kind_en": "代码生成控制不当（“代码注入”）",
+    "last_modified_time": "2026-12-29",
+    "level": "High",
+    "mps_id": "MPS-ais3-yhte",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ais3-yhte",
+        "name": "https://www.oscs1024.com/hd/MPS-ais3-yhte"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161483",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-161483"
+      },
+      {
+        "url": "https://github.com/xwiki/xwiki-platform/security/advisories/GHSA-w93w-vrx9-fcvg",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/xwiki/xwiki-platform/commit/1ff1ad666c39e1bcab80a1822b4725763a8a3447",
+        "name": ""
+      },
+      {
+        "url": "https://jira.xwiki.org/browse/XWIKI-24174",
+        "name": ""
+      },
+      {
+        "url": "https://jira.xwiki.org/browse/XWIKI-24301",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "XWiki Platform WYSIWYG宏执行作者归属错误远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序在处理用户输入时的不完善或缺乏验证机制，所以攻击者能够通过向应用程序发送恶意输入，利用应用程序对输入数据的错误处理方式来注入自己的恶意代码。这些恶意代码会被应用程序误认为是合法的指令或数据，并在执行过程中被执行。",
+        "title": "什么是代码注入"
+      },
+      {
+        "content": "应用程序使用可执行动态代码的函数来执行用户可控的参数，当应用程序对于用户输入过滤不完全时，攻击者可以注入恶意代码并控制代码执行流程。",
+        "title": "代码注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对所有用户输入进行验证和过滤，确保只接受预期的有效输入。这包括对输入数据进行输入长度验证、类型检查和格式验证等。\r\n- 使用参数化查询或预编译语句：对于数据库查询操作，应该使用参数化查询或预编译语句，确保输入数据不会被误认为是执行代码。\r\n- 最小特权原则：应用程序在执行操作系统命令或动态代码时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。\r\n- 安全编码实践：开发人员应该采用安全编码实践，包括避免使用eval函数、避免拼接用户输入的字符串作为代码执行等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止代码注入攻击。",
+        "title": "如何预防代码注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-161483",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "1f61831b-2240-4c56-a7ad-1df654a69a89",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:H/VI:H/VA:H/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:H/VI:H/VA:H/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-94",
+    "description": "XWiki Platform 是一个开源的通用 Java Wiki 平台，广泛用于企业知识库与文档协作；其 WYSIWYG 编辑器服务由 Maven 构件 org.xwiki.platform:xwiki-platform-wysiwyg-api 提供，配套的 CKEditor 为平台内置默认可视化编辑器。\n受影响版本中，脚本服务类 WysiwygEditorScriptService 的 toAnnotatedXHTML() 方法负责把页面源内容转换成 WYSIWYG 编辑器使用的带标注 XHTML，转换过程中内容里的 {{groovy}} 等脚本宏会被实际执行。该方法未通过 AuthorExecutor 把宏执行身份归属为内容真实作者，脚本宏执行时的脚本权限判定按当前登录用户（即打开编辑器的用户）计算，而不是按保存内容的作者拒绝。于是，拥有普通页面编辑权限但无脚本权限的攻击者可先在页面（如默认开放给本人编辑的个人主页）或 AppWithinMinutes.Content 对象的文本属性中保存脚本宏；具备脚本或编程权限的特权用户（如管理员）一旦通过 sheet=CKEditor.ContentSheet、xpage=editwysiwyg 或对象属性编辑模式加载该内容，宏以该特权用户的脚本与编程权限执行，形成远程代码执行；编辑器加载请求还可伪装为评论区图片地址，在管理员浏览页面时自动触发。\n修复版本中通过重构 WysiwygEditorScriptService.toAnnotatedXHTML() 修复了该问题：新增 getAuthorExecutor() 在转换内容与源文档正文或对象属性值一致时，取该文档的 contentAuthor 或 effectiveMetadataAuthor 作为执行身份，并经 AuthorExecutor.call() 以该身份执行 HTMLConverter.toHTML()，使无脚本权限作者保存的脚本宏被拒绝执行；同一修复还让 CKEditor Velocity 宏与 TextAreaClass 统一传递带语言信息的 documentReferenceWithLocale，保证源引用命中真实文档。修复已随 16.10.18、17.10.10、18.4.2 与 18.5.0-rc-1 发布，除升级外官方未提供其他缓解措施。",
+    "effects": [
+      {
+        "comp_name": "org.xwiki.platform:xwiki-platform-wysiwyg-api",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[18.0.0,18.4.2)",
+            "min_fixed_version": "18.4.2",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[2.6-rc-1,16.10.18)",
+            "min_fixed_version": "16.10.18",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[17.0.0,17.10.10)",
+            "min_fixed_version": "17.10.10",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者账号须拥有目标 Wiki 任一页面的编辑权限（个人主页在 XWiki 默认开放给本人编辑）。；具备脚本或编程权限的特权用户（如管理员）须加载含攻击者内容的 WYSIWYG 编辑器 URL，该请求可伪装为评论区图片地址自动触发。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "代码注入",
+    "kind_en": "Improper Control of Generation of Code ('Code Injection')",
+    "last_modified_time": "2026-12-29",
+    "level": "High",
+    "mps_id": "MPS-ais3-yhte",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ais3-yhte",
+        "name": "https://www.oscs1024.com/hd/MPS-ais3-yhte"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161483",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-161483"
+      },
+      {
+        "url": "https://github.com/xwiki/xwiki-platform/security/advisories/GHSA-w93w-vrx9-fcvg",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/xwiki/xwiki-platform/commit/1ff1ad666c39e1bcab80a1822b4725763a8a3447",
+        "name": ""
+      },
+      {
+        "url": "https://jira.xwiki.org/browse/XWIKI-24174",
+        "name": ""
+      },
+      {
+        "url": "https://jira.xwiki.org/browse/XWIKI-24301",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "XWiki Platform WYSIWYG宏执行作者归属错误远程代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-29T11:56:08+00:00"
+}
