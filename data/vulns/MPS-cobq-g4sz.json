@@ -1,0 +1,187 @@
+{
+  "saved_at": "2026-12-29T03:24:06+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-cobq-g4sz",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-161357",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-639",
+    "description": "DRYTRIX TimeTracker 是一款基于 Python/Flask 的开源（GPL-3.0）自托管工时跟踪与开票系统，提供 Web 界面和 REST API v1，用于管理客户、项目、工时记录与发票等业务数据。\n受影响版本中，客户更新接口 update_client_api() 挂载在 /api/v1/clients/<client_id> 的 PUT/PATCH 路由上，仅通过装饰器 require_api_token(\"write:clients\") 校验请求令牌具备 write:clients 作用域（write:*、* 通配同样放行），随后把 URL 路径中的 client_id 直接传给 ClientService().update_client() 完成数据库写入；同一文件中的查询接口 get_client() 会调用 user_can_access_client() 校验目标客户是否在请求用户的授权范围内，update_client_api() 缺少这项对象级授权校验，也未调用 user_can_edit_client() 校验编辑权限。持有有效 API 令牌的非管理员普通用户可以遍历 client_id，向自身客户范围之外的任意客户发送 PUT/PATCH 请求，篡改其名称、邮箱、公司、电话、地址、默认每小时费率以及 custom_fields 中的 Peppol 电子开票标识（peppol_endpoint_id、peppol_scheme_id），导致业务数据被未授权修改；该漏洞不泄露数据，危害集中在完整性层面。\n修复版本中通过在 update_client_api() 读取请求体前调用新增的 require_client_access(client_id, edit=True)（由 app/utils/api_object_auth.py 提供）补上两道校验：先以 user_can_access_client() 判断请求用户是否在目标客户的授权范围内，范围外请求返回 404 以避免泄露对象存在性，再以 user_can_edit_client() 判断是否具备客户编辑权限，无权限请求返回 403，两项检查未通过即中止更新，阻止越权写入。建议将 DRYTRIX TimeTracker 升级至 5.23.0 或更高版本。",
+    "effects": [
+      {
+        "comp_name": "timetracker",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[5.11.1,5.23.0)",
+            "min_fixed_version": "5.23.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "通过用户控制密钥绕过授权机制",
+    "kind_en": "通过用户控制的密钥绕过授权",
+    "last_modified_time": "2026-12-29",
+    "level": "High",
+    "mps_id": "MPS-cobq-g4sz",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-cobq-g4sz",
+        "name": "https://www.oscs1024.com/hd/MPS-cobq-g4sz"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161357",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-161357"
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/commit/c5ff0eba3b770070373bc4e57034aa13863e65b2",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/releases/tag/v5.23.0",
+        "name": "TimeTracker v5.23.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/blob/v5.22.0/app/routes/api_v1_clients.py#L226-L255",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/drytrix-timetracker-5.11.1-before-5.23.0-missing-authorization-via-api-v1-clients-id",
+        "name": "VulnCheck Advisory: DRYTRIX TimeTracker 5.11.1 before 5.23.0 Missing Authorization via /api/v1/clients/<id>"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "TimeTracker API 客户端更新接口越权修改漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-161357",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-639",
+    "description": "DRYTRIX TimeTracker 是一款基于 Python/Flask 的开源（GPL-3.0）自托管工时跟踪与开票系统，提供 Web 界面和 REST API v1，用于管理客户、项目、工时记录与发票等业务数据。\n受影响版本中，客户更新接口 update_client_api() 挂载在 /api/v1/clients/<client_id> 的 PUT/PATCH 路由上，仅通过装饰器 require_api_token(\"write:clients\") 校验请求令牌具备 write:clients 作用域（write:*、* 通配同样放行），随后把 URL 路径中的 client_id 直接传给 ClientService().update_client() 完成数据库写入；同一文件中的查询接口 get_client() 会调用 user_can_access_client() 校验目标客户是否在请求用户的授权范围内，update_client_api() 缺少这项对象级授权校验，也未调用 user_can_edit_client() 校验编辑权限。持有有效 API 令牌的非管理员普通用户可以遍历 client_id，向自身客户范围之外的任意客户发送 PUT/PATCH 请求，篡改其名称、邮箱、公司、电话、地址、默认每小时费率以及 custom_fields 中的 Peppol 电子开票标识（peppol_endpoint_id、peppol_scheme_id），导致业务数据被未授权修改；该漏洞不泄露数据，危害集中在完整性层面。\n修复版本中通过在 update_client_api() 读取请求体前调用新增的 require_client_access(client_id, edit=True)（由 app/utils/api_object_auth.py 提供）补上两道校验：先以 user_can_access_client() 判断请求用户是否在目标客户的授权范围内，范围外请求返回 404 以避免泄露对象存在性，再以 user_can_edit_client() 判断是否具备客户编辑权限，无权限请求返回 403，两项检查未通过即中止更新，阻止越权写入。建议将 DRYTRIX TimeTracker 升级至 5.23.0 或更高版本。",
+    "effects": [
+      {
+        "comp_name": "timetracker",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[5.11.1,5.23.0)",
+            "min_fixed_version": "5.23.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "通过用户控制密钥绕过授权机制",
+    "kind_en": "Authorization Bypass Through User-Controlled Key",
+    "last_modified_time": "2026-12-29",
+    "level": "High",
+    "mps_id": "MPS-cobq-g4sz",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-cobq-g4sz",
+        "name": "https://www.oscs1024.com/hd/MPS-cobq-g4sz"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161357",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-161357"
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/commit/c5ff0eba3b770070373bc4e57034aa13863e65b2",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/releases/tag/v5.23.0",
+        "name": "TimeTracker v5.23.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/blob/v5.22.0/app/routes/api_v1_clients.py#L226-L255",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/drytrix-timetracker-5.11.1-before-5.23.0-missing-authorization-via-api-v1-clients-id",
+        "name": "VulnCheck Advisory: DRYTRIX TimeTracker 5.11.1 before 5.23.0 Missing Authorization via /api/v1/clients/<id>"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "TimeTracker API 客户端更新接口越权修改漏洞"
+  },
+  "first_saved_at": "2026-12-29T03:24:06+00:00"
+}

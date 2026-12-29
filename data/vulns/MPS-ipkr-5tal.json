@@ -1,0 +1,203 @@
+{
+  "saved_at": "2026-12-29T03:24:08+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-ipkr-5tal",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-161356",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-288",
+    "description": "DRYTRIX TimeTracker 是一款采用 GPL-3.0 许可证的开源自托管时间跟踪、项目与发票管理 Web 应用，面向自由职业者、团队和代理机构提供工时记录、客户项目及开票功能。\n受影响版本中，当配置 AUTH_METHOD=saml 时，app/routes/auth.py 的 login() 视图通过 requires_password_form(auth_method) 计算是否需要校验密码，该函数在 app/utils/auth_method.py 中仅对 local、both、ldap 和 all 返回 True，对 saml 返回 False。未授权远程攻击者据此向 POST /login 提交一个处于启用状态的有效用户名（例如 admin）并将 password 留空，login() 会跳过密码校验分支并落入原本用于 AUTH_METHOD=none 的免密分支，随后调用 _finalize_login_after_verification() 为目标账号建立会话；当目标账号未启用 two_factor_enabled 时，即使账号已经设置密码，攻击者也可获得已认证会话并访问或修改业务数据，管理员账号还会带来后台管理权限。\n修复版本中通过 c5ff0eba3b770070373bc4e57034aa13863e65b2 调整认证流程：login() 在 auth_method 为 saml 时直接拒绝 POST /login 请求并重定向至 SAML 登录入口，不再接受本地用户名表单；同时新增 allows_passwordless_login()，仅当 AUTH_METHOD=none 时允许免密登录，SSO-only 模式不再因 requires_password_form() 返回 False 而进入用户名免密分支。该修复已包含在 v5.23.0 及后续版本中，另对 AUTH_METHOD=none 下无密码管理员要求首次登录设置至少 8 位密码，防止空密码管理员账号被远程接管。",
+    "effects": [
+      {
+        "comp_name": "timetracker",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[5.20.0,5.23.0)",
+            "min_fixed_version": "5.23.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "使用候选路径或通道进行的认证绕过",
+    "kind_en": "使用备用路径或通道绕过身份验证",
+    "last_modified_time": "2026-12-29",
+    "level": "Critical",
+    "mps_id": "MPS-ipkr-5tal",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ipkr-5tal",
+        "name": "https://www.oscs1024.com/hd/MPS-ipkr-5tal"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161356",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-161356"
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/commit/c5ff0eba3b770070373bc4e57034aa13863e65b2",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/releases/tag/v5.23.0",
+        "name": "TimeTracker v5.23.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/blob/v5.22.0/app/routes/auth.py#L379-L388",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/blob/v5.22.0/app/routes/auth.py#L630-L636",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/blob/v5.22.0/app/utils/auth_method.py#L34-L37",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/drytrix-timetracker-5.20.0-before-5.23.0-authentication-bypass-via-saml-login",
+        "name": "VulnCheck Advisory: DRYTRIX TimeTracker 5.20.0 before 5.23.0 Authentication Bypass via SAML Login"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "TimeTracker SAML 登录认证绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-161356",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-288",
+    "description": "DRYTRIX TimeTracker 是一款采用 GPL-3.0 许可证的开源自托管时间跟踪、项目与发票管理 Web 应用，面向自由职业者、团队和代理机构提供工时记录、客户项目及开票功能。\n受影响版本中，当配置 AUTH_METHOD=saml 时，app/routes/auth.py 的 login() 视图通过 requires_password_form(auth_method) 计算是否需要校验密码，该函数在 app/utils/auth_method.py 中仅对 local、both、ldap 和 all 返回 True，对 saml 返回 False。未授权远程攻击者据此向 POST /login 提交一个处于启用状态的有效用户名（例如 admin）并将 password 留空，login() 会跳过密码校验分支并落入原本用于 AUTH_METHOD=none 的免密分支，随后调用 _finalize_login_after_verification() 为目标账号建立会话；当目标账号未启用 two_factor_enabled 时，即使账号已经设置密码，攻击者也可获得已认证会话并访问或修改业务数据，管理员账号还会带来后台管理权限。\n修复版本中通过 c5ff0eba3b770070373bc4e57034aa13863e65b2 调整认证流程：login() 在 auth_method 为 saml 时直接拒绝 POST /login 请求并重定向至 SAML 登录入口，不再接受本地用户名表单；同时新增 allows_passwordless_login()，仅当 AUTH_METHOD=none 时允许免密登录，SSO-only 模式不再因 requires_password_form() 返回 False 而进入用户名免密分支。该修复已包含在 v5.23.0 及后续版本中，另对 AUTH_METHOD=none 下无密码管理员要求首次登录设置至少 8 位密码，防止空密码管理员账号被远程接管。",
+    "effects": [
+      {
+        "comp_name": "timetracker",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[5.20.0,5.23.0)",
+            "min_fixed_version": "5.23.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "使用候选路径或通道进行的认证绕过",
+    "kind_en": "Authentication Bypass Using an Alternate Path or Channel",
+    "last_modified_time": "2026-12-29",
+    "level": "Critical",
+    "mps_id": "MPS-ipkr-5tal",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-ipkr-5tal",
+        "name": "https://www.oscs1024.com/hd/MPS-ipkr-5tal"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161356",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-161356"
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/commit/c5ff0eba3b770070373bc4e57034aa13863e65b2",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/releases/tag/v5.23.0",
+        "name": "TimeTracker v5.23.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/blob/v5.22.0/app/routes/auth.py#L379-L388",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/blob/v5.22.0/app/routes/auth.py#L630-L636",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/DRYTRIX/TimeTracker/blob/v5.22.0/app/utils/auth_method.py#L34-L37",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/drytrix-timetracker-5.20.0-before-5.23.0-authentication-bypass-via-saml-login",
+        "name": "VulnCheck Advisory: DRYTRIX TimeTracker 5.20.0 before 5.23.0 Authentication Bypass via SAML Login"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "TimeTracker SAML 登录认证绕过漏洞"
+  },
+  "first_saved_at": "2026-12-29T03:24:08+00:00"
+}

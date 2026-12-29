@@ -1,0 +1,205 @@
+{
+  "saved_at": "2026-12-29T03:24:04+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-oqgv-p4y3",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-161361",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-770",
+    "description": "getID3 是一个开源 PHP 媒体元数据解析库，用于读取 MP3、ASF/WMV、FLV 等音视频文件的格式信息与元数据标签，以 Composer 包 james-heinrich/getid3 发布，并被 WordPress、Drupal、Joomla 等应用捆绑或集成，用于处理上传媒体的元数据。\n受影响版本中，ASF 解析器 getid3/module.audio-video.asf.php 的 Analyze() 方法与 FLV 解析器 getid3/module.audio-video.flv.php 的 AMFReader::readArray() 方法把直接从文件数据读取的条目数量用作循环上限：ASF Codec List Object 的 codec_entries_count、Marker Object 的 markers_count、Simple Index Object 的 index_entries_count、Index Object 的 index_entry_count 与 AMF strict array 的元素个数均无上限校验。文件数据耗尽后 substr() 返回空字符串、计数读取返回 0，解析流程不会中断，循环按声明的数量持续为每个条目分配 PHP 数组元素，Simple Index Object 与 Index Object 还会按声明数量发起大长度 fread() 读取。能够向调用 getID3::analyze() 的 PHP 应用提交文件的远程攻击者，提交一个不足 100 字节、声明超大条目计数的构造 ASF 或 FLV 文件，便能耗尽 PHP memory_limit 并触发 allowed memory size exhausted 致命错误，解析进程在 analyze() 返回前被终止；厂商在 PHP 8.3.37 与 PHP 8.5.13、默认 memory_limit 128M 环境下对五条触发路径分别完成 10 次与 3 次冷复现且全部命中，重复提交可持续占用并触发回收 PHP-FPM 或 Apache 工作进程，造成拒绝服务。\n修复版本中通过提交 aab6d72 为上述五处循环逐一增加按对象剩余字节数与每类条目最小尺寸计算的容量上限，超限时截断条目数、回写对象计数字段并记录警告，AMFReader 新增 warnings 属性把截断告警并入分析结果；正向对照中 1000 条合法 Simple Index 条目与 500 条合法 AMF 数组元素在修复后仍全部正常解析，v1.9.29 更新日志亦列明该修复。2.0 分支截至 2026-12-29 尚未合入该修复，使用 2.0.0 beta 版本的部署暂无对应升级，可通过限制解析入口、降低 memory_limit 缓解。",
+    "effects": [
+      {
+        "comp_name": "james-heinrich/getid3",
+        "ecosystem": "composer",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.9.29)",
+            "min_fixed_version": "1.9.29",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "不加限制或调节的资源分配",
+    "kind_en": "不受限制或节流地分配资源",
+    "last_modified_time": "2026-12-29",
+    "level": "High",
+    "mps_id": "MPS-oqgv-p4y3",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-oqgv-p4y3",
+        "name": "https://www.oscs1024.com/hd/MPS-oqgv-p4y3"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161361",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-161361"
+      },
+      {
+        "url": "https://github.com/JamesHeinrich/getID3/security/advisories/GHSA-f3rf-5wmq-2q9p",
+        "name": "GitHub Security Advisory (GHSA-f3rf-5wmq-2q9p)"
+      },
+      {
+        "url": "https://github.com/JamesHeinrich/getID3/commit/aab6d721addf4f1f067a0e1e89fe45f953adf91d",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/JamesHeinrich/getID3/blob/v1.9.28/getid3/module.audio-video.asf.php#L353-L358",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/JamesHeinrich/getID3/blob/v1.9.28/getid3/module.audio-video.asf.php#L1276-L1284",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/JamesHeinrich/getID3/blob/v1.9.28/getid3/module.audio-video.flv.php#L715-L721",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/getid3-before-1.9.29-memory-exhaustion-via-asf-and-flv-parsers",
+        "name": "VulnCheck Advisory: getID3 before 1.9.29 Memory Exhaustion via ASF and FLV Parsers"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "php",
+      "开源"
+    ],
+    "title": "getID3 ASF/FLV 解析器条目计数无上限内存耗尽漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-161361",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-770",
+    "description": "getID3 是一个开源 PHP 媒体元数据解析库，用于读取 MP3、ASF/WMV、FLV 等音视频文件的格式信息与元数据标签，以 Composer 包 james-heinrich/getid3 发布，并被 WordPress、Drupal、Joomla 等应用捆绑或集成，用于处理上传媒体的元数据。\n受影响版本中，ASF 解析器 getid3/module.audio-video.asf.php 的 Analyze() 方法与 FLV 解析器 getid3/module.audio-video.flv.php 的 AMFReader::readArray() 方法把直接从文件数据读取的条目数量用作循环上限：ASF Codec List Object 的 codec_entries_count、Marker Object 的 markers_count、Simple Index Object 的 index_entries_count、Index Object 的 index_entry_count 与 AMF strict array 的元素个数均无上限校验。文件数据耗尽后 substr() 返回空字符串、计数读取返回 0，解析流程不会中断，循环按声明的数量持续为每个条目分配 PHP 数组元素，Simple Index Object 与 Index Object 还会按声明数量发起大长度 fread() 读取。能够向调用 getID3::analyze() 的 PHP 应用提交文件的远程攻击者，提交一个不足 100 字节、声明超大条目计数的构造 ASF 或 FLV 文件，便能耗尽 PHP memory_limit 并触发 allowed memory size exhausted 致命错误，解析进程在 analyze() 返回前被终止；厂商在 PHP 8.3.37 与 PHP 8.5.13、默认 memory_limit 128M 环境下对五条触发路径分别完成 10 次与 3 次冷复现且全部命中，重复提交可持续占用并触发回收 PHP-FPM 或 Apache 工作进程，造成拒绝服务。\n修复版本中通过提交 aab6d72 为上述五处循环逐一增加按对象剩余字节数与每类条目最小尺寸计算的容量上限，超限时截断条目数、回写对象计数字段并记录警告，AMFReader 新增 warnings 属性把截断告警并入分析结果；正向对照中 1000 条合法 Simple Index 条目与 500 条合法 AMF 数组元素在修复后仍全部正常解析，v1.9.29 更新日志亦列明该修复。2.0 分支截至 2026-12-29 尚未合入该修复，使用 2.0.0 beta 版本的部署暂无对应升级，可通过限制解析入口、降低 memory_limit 缓解。",
+    "effects": [
+      {
+        "comp_name": "james-heinrich/getid3",
+        "ecosystem": "composer",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.9.29)",
+            "min_fixed_version": "1.9.29",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "不加限制或调节的资源分配",
+    "kind_en": "Allocation of Resources Without Limits or Throttling",
+    "last_modified_time": "2026-12-29",
+    "level": "High",
+    "mps_id": "MPS-oqgv-p4y3",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-29",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-oqgv-p4y3",
+        "name": "https://www.oscs1024.com/hd/MPS-oqgv-p4y3"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161361",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-161361"
+      },
+      {
+        "url": "https://github.com/JamesHeinrich/getID3/security/advisories/GHSA-f3rf-5wmq-2q9p",
+        "name": "GitHub Security Advisory (GHSA-f3rf-5wmq-2q9p)"
+      },
+      {
+        "url": "https://github.com/JamesHeinrich/getID3/commit/aab6d721addf4f1f067a0e1e89fe45f953adf91d",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/JamesHeinrich/getID3/blob/v1.9.28/getid3/module.audio-video.asf.php#L353-L358",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/JamesHeinrich/getID3/blob/v1.9.28/getid3/module.audio-video.asf.php#L1276-L1284",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/JamesHeinrich/getID3/blob/v1.9.28/getid3/module.audio-video.flv.php#L715-L721",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/getid3-before-1.9.29-memory-exhaustion-via-asf-and-flv-parsers",
+        "name": "VulnCheck Advisory: getID3 before 1.9.29 Memory Exhaustion via ASF and FLV Parsers"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "php",
+      "开源"
+    ],
+    "title": "getID3 ASF/FLV 解析器条目计数无上限内存耗尽漏洞"
+  },
+  "first_saved_at": "2026-12-29T03:24:04+00:00"
+}
