@@ -1,0 +1,219 @@
+{
+  "saved_at": "2026-12-30T19:07:17+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-adul-rghm",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-162661",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:L/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+    "cwe": "CWE-319",
+    "description": "mouse-mcp（uMouse MCP）是 SonicloudTech 在 GitHub 开源的 Model Context Protocol（MCP）服务器，面向 Windows x64 平台，通过 MCP 工具向 AI 智能体提供真实 uMouse 硬件鼠标控制能力，并附带可选的语音听写功能，经 GitHub Releases 以 ZIP 与 MCPB 安装包发布，未发布到 npm 仓库。\n受影响版本中，sinicloud 云端流式语音识别 provider（旧版 ZIP 与源码构建在 Windows 上的默认 provider）在 mcp/src/sinicloud-asr.ts 中由 createSinicloudStreamFactory 建立会话，内部 openSocket() 将流地址取自凭据配置 creds.streamUrl，缺省回退为明文 ws://openapi.sinicloud.com/talentStreamAsr，且仅用正则 /^wss?:\\/\\// 校验协议前缀，接受任意 ws:// 明文地址；连接 URL 以查询参数携带访问令牌 X-SC-Authorization（md5 签名换发，有效期 2 小时）后，麦克风音频（16k/16bit/mono PCM）与识别文本经同一条未加密、无客户端认证的连接传输。处于用户与 Sinicloud 平台之间网络路径上的未授权攻击者（例如接入同一开放 Wi-Fi）可窃听口述语音、读取访问令牌并在最长两小时内冒用识别额度，或篡改返回的识别文本；被篡改文本会作为听写结果返回 MCP 客户端，或在光标听写模式下被打进当前焦点窗口。\n修复版本中通过新增 resolveStreamUrl() 流地址准入消除风险：默认流地址改为 wss://openapi.sinicloud.com/talentStreamAsr（平台端点支持 TLS），ws:// 仅允许回环主机用于本机联调，v0.1.0 写入既有 sinicloud_asr.json 的旧明文平台地址自动升级为 wss，其余非回环 ws:// 地址在请求访问令牌之前以 sinicloud_stream_url_invalid 拒绝，换令牌重连路径执行同样检查；mcp/src/env.ts 的缺省 streamUrl 同步改为 TLS 地址，升级到 v0.1.2 后无需改动配置即可完成切换。",
+    "effects": [
+      {
+        "comp_name": "mouse-mcp",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(0.1.0,0.1.2)",
+            "min_fixed_version": "0.1.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[0.1.0,0.1.2)",
+            "min_fixed_version": "0.1.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须处于用户与 Sinicloud 平台之间的网络路径，例如接入同一开放 Wi-Fi 或上游链路。；常见配置：目标安装启用 sinicloud 流式 provider 并配置平台凭据，v0.1.0 旧版 ZIP 随包试用凭据即满足该条件。；利用窗口限于用户正在进行 sinicloud 流式听写的会话期间。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "敏感数据的明文传输",
+    "kind_en": "敏感信息的明文传输",
+    "last_modified_time": "2026-12-31",
+    "level": "High",
+    "mps_id": "MPS-adul-rghm",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-31",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-adul-rghm",
+        "name": "https://www.oscs1024.com/hd/MPS-adul-rghm"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162661",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-162661"
+      },
+      {
+        "url": "https://github.com/SonicloudTech/mouse-mcp/blob/v0.1.2/SECURITY.md",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/SonicloudTech/mouse-mcp/commit/a7ded93ecc08ab377c7ff72d64c7debcee48460a",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2",
+        "name": "mouse-mcp v0.1.2 Release Notes"
+      },
+      {
+        "url": "https://github.com/SonicloudTech/mouse-mcp/blob/v0.1.1/mcp/src/sinicloud-asr.ts#L279-L280",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/SonicloudTech/mouse-mcp/blob/v0.1.1/mcp/src/env.ts#L230",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/mouse-mcp-0.1.0-before-0.1.2-cleartext-transmission-via-sinicloud-websocket-stream",
+        "name": "VulnCheck Advisory: mouse-mcp 0.1.0 before 0.1.2 Cleartext Transmission via sinicloud WebSocket Stream"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "AI"
+    ],
+    "title": "mouse-mcp Sinicloud流式识别明文传输敏感信息泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-162661",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:L/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 8.3
+        }
+      ]
+    },
+    "cvss_score": 8.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+    "cwe": "CWE-319",
+    "description": "mouse-mcp（uMouse MCP）是 SonicloudTech 在 GitHub 开源的 Model Context Protocol（MCP）服务器，面向 Windows x64 平台，通过 MCP 工具向 AI 智能体提供真实 uMouse 硬件鼠标控制能力，并附带可选的语音听写功能，经 GitHub Releases 以 ZIP 与 MCPB 安装包发布，未发布到 npm 仓库。\n受影响版本中，sinicloud 云端流式语音识别 provider（旧版 ZIP 与源码构建在 Windows 上的默认 provider）在 mcp/src/sinicloud-asr.ts 中由 createSinicloudStreamFactory 建立会话，内部 openSocket() 将流地址取自凭据配置 creds.streamUrl，缺省回退为明文 ws://openapi.sinicloud.com/talentStreamAsr，且仅用正则 /^wss?:\\/\\// 校验协议前缀，接受任意 ws:// 明文地址；连接 URL 以查询参数携带访问令牌 X-SC-Authorization（md5 签名换发，有效期 2 小时）后，麦克风音频（16k/16bit/mono PCM）与识别文本经同一条未加密、无客户端认证的连接传输。处于用户与 Sinicloud 平台之间网络路径上的未授权攻击者（例如接入同一开放 Wi-Fi）可窃听口述语音、读取访问令牌并在最长两小时内冒用识别额度，或篡改返回的识别文本；被篡改文本会作为听写结果返回 MCP 客户端，或在光标听写模式下被打进当前焦点窗口。\n修复版本中通过新增 resolveStreamUrl() 流地址准入消除风险：默认流地址改为 wss://openapi.sinicloud.com/talentStreamAsr（平台端点支持 TLS），ws:// 仅允许回环主机用于本机联调，v0.1.0 写入既有 sinicloud_asr.json 的旧明文平台地址自动升级为 wss，其余非回环 ws:// 地址在请求访问令牌之前以 sinicloud_stream_url_invalid 拒绝，换令牌重连路径执行同样检查；mcp/src/env.ts 的缺省 streamUrl 同步改为 TLS 地址，升级到 v0.1.2 后无需改动配置即可完成切换。",
+    "effects": [
+      {
+        "comp_name": "mouse-mcp",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(0.1.0,0.1.2)",
+            "min_fixed_version": "0.1.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[0.1.0,0.1.2)",
+            "min_fixed_version": "0.1.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须处于用户与 Sinicloud 平台之间的网络路径，例如接入同一开放 Wi-Fi 或上游链路。；常见配置：目标安装启用 sinicloud 流式 provider 并配置平台凭据，v0.1.0 旧版 ZIP 随包试用凭据即满足该条件。；利用窗口限于用户正在进行 sinicloud 流式听写的会话期间。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "敏感数据的明文传输",
+    "kind_en": "Cleartext Transmission of Sensitive Information",
+    "last_modified_time": "2026-12-31",
+    "level": "High",
+    "mps_id": "MPS-adul-rghm",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-31",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-adul-rghm",
+        "name": "https://www.oscs1024.com/hd/MPS-adul-rghm"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162661",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-162661"
+      },
+      {
+        "url": "https://github.com/SonicloudTech/mouse-mcp/blob/v0.1.2/SECURITY.md",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/SonicloudTech/mouse-mcp/commit/a7ded93ecc08ab377c7ff72d64c7debcee48460a",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/SonicloudTech/mouse-mcp/releases/tag/v0.1.2",
+        "name": "mouse-mcp v0.1.2 Release Notes"
+      },
+      {
+        "url": "https://github.com/SonicloudTech/mouse-mcp/blob/v0.1.1/mcp/src/sinicloud-asr.ts#L279-L280",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/SonicloudTech/mouse-mcp/blob/v0.1.1/mcp/src/env.ts#L230",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/mouse-mcp-0.1.0-before-0.1.2-cleartext-transmission-via-sinicloud-websocket-stream",
+        "name": "VulnCheck Advisory: mouse-mcp 0.1.0 before 0.1.2 Cleartext Transmission via sinicloud WebSocket Stream"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "AI"
+    ],
+    "title": "mouse-mcp Sinicloud流式识别明文传输敏感信息泄露漏洞"
+  },
+  "first_saved_at": "2026-12-30T19:07:17+00:00"
+}
