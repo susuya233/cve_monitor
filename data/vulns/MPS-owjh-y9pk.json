@@ -1,0 +1,155 @@
+{
+  "saved_at": "2026-12-30T01:06:06+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-owjh-y9pk",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-63468",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security-advisories@github.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ]
+    },
+    "cvss_score": 9.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H",
+    "cwe": "CWE-470",
+    "description": "OpenAM 是 Open Identity Platform 维护的开源身份与访问管理平台，提供单点登录、授权策略评估和 XACML 策略管理能力，通常作为企业身份认证与策略决策服务部署在网络上。\n受影响版本中，POST /xacml/policies 接口由 XacmlService.importXACML(Representation entity) 处理，调用者在通过 checkPermission(\"MODIFY\") 的目标 realm 委派权限校验后，可将请求体中的 XACML XML 交给 XACMLExportImport.importXacml() 解析。XACMLPrivilegeUtils.getEntitlementSubjectFromPolicy() 与 getEntitlementConditionFromPolicy() 从 AttributeValue 的 DataType 属性读取类名，再调用 XACMLPrivilegeUtils.createDefaultObject()；该方法直接执行 Class.forName(className.trim()) 和 cla.newInstance()，没有类名白名单，并且 instanceof 类型检查在实例化之后才执行，导致目标类的静态初始化器和无参构造方法先被运行。XACMLSchemaFactory.adviceExpressionToResourceAttribute() 还会把 AdviceExpression 中的内容交给 ResourceAttributeUtil.fromJSON()，该方法从 -z- 分隔符前取类名并调用 Class.forName()，随后由 Jackson mapper.readValue() 反序列化，同样未在加载前限制为 ResourceAttribute 子类。具备目标 realm 管理员权限或等效 MODIFY 委派权限的远程攻击者可在 OpenAM classpath 中选择带无参构造方法且具有可利用静态初始化器或构造方法的类，导致 OpenAM 主机上任意代码执行。\n修复版本中通过 XACMLPrivilegeUtils.createDefaultObject(String className, Class<?> expectedType) 增加类型约束，改用 Class.forName(trimmed, false, ...) 在不触发静态初始化的前提下加载类，并在调用 newInstance() 前以 expectedType.isAssignableFrom(cla) 校验类是否实现 EntitlementSubject 或 EntitlementCondition；ResourceAttributeUtil.getClass() 也改为以 initialize=false 加载类，先校验 ResourceAttribute.class.isAssignableFrom(cla) 并返回 asSubclass(ResourceAttribute.class)，随后才由 Jackson 反序列化。OpenAM 16.1.2 包含上述修复，可阻断攻击者通过 XACML 策略导入实例化非预期类。",
+    "effects": [
+      {
+        "comp_name": "org.openidentityplatform.openam:openam-entitlements",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[12.0.0,16.1.2)",
+            "min_fixed_version": "16.1.2",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "(-∞,16.1.2)",
+            "min_fixed_version": "16.1.2",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须具备目标 realm 的管理员权限或等效 MODIFY 委派权限，并可访问 POST /xacml/policies 接口。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "使用外部可控制的输入来选择类或代码（不安全的反射）",
+    "kind_en": "使用外部控制输入来选择类或代码（“不安全反射”）",
+    "last_modified_time": "2026-12-30",
+    "level": "Critical",
+    "mps_id": "MPS-owjh-y9pk",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-30",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/OpenIdentityPlatform/OpenAM/security/advisories/GHSA-f4gj-9m66-8rcx",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-f4gj-9m66-8rcx",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "OpenAM XACML策略导入不安全反射远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-63468",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security-advisories@github.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ]
+    },
+    "cvss_score": 9.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H",
+    "cwe": "CWE-470",
+    "description": "OpenAM 是 Open Identity Platform 维护的开源身份与访问管理平台，提供单点登录、授权策略评估和 XACML 策略管理能力，通常作为企业身份认证与策略决策服务部署在网络上。\n受影响版本中，POST /xacml/policies 接口由 XacmlService.importXACML(Representation entity) 处理，调用者在通过 checkPermission(\"MODIFY\") 的目标 realm 委派权限校验后，可将请求体中的 XACML XML 交给 XACMLExportImport.importXacml() 解析。XACMLPrivilegeUtils.getEntitlementSubjectFromPolicy() 与 getEntitlementConditionFromPolicy() 从 AttributeValue 的 DataType 属性读取类名，再调用 XACMLPrivilegeUtils.createDefaultObject()；该方法直接执行 Class.forName(className.trim()) 和 cla.newInstance()，没有类名白名单，并且 instanceof 类型检查在实例化之后才执行，导致目标类的静态初始化器和无参构造方法先被运行。XACMLSchemaFactory.adviceExpressionToResourceAttribute() 还会把 AdviceExpression 中的内容交给 ResourceAttributeUtil.fromJSON()，该方法从 -z- 分隔符前取类名并调用 Class.forName()，随后由 Jackson mapper.readValue() 反序列化，同样未在加载前限制为 ResourceAttribute 子类。具备目标 realm 管理员权限或等效 MODIFY 委派权限的远程攻击者可在 OpenAM classpath 中选择带无参构造方法且具有可利用静态初始化器或构造方法的类，导致 OpenAM 主机上任意代码执行。\n修复版本中通过 XACMLPrivilegeUtils.createDefaultObject(String className, Class<?> expectedType) 增加类型约束，改用 Class.forName(trimmed, false, ...) 在不触发静态初始化的前提下加载类，并在调用 newInstance() 前以 expectedType.isAssignableFrom(cla) 校验类是否实现 EntitlementSubject 或 EntitlementCondition；ResourceAttributeUtil.getClass() 也改为以 initialize=false 加载类，先校验 ResourceAttribute.class.isAssignableFrom(cla) 并返回 asSubclass(ResourceAttribute.class)，随后才由 Jackson 反序列化。OpenAM 16.1.2 包含上述修复，可阻断攻击者通过 XACML 策略导入实例化非预期类。",
+    "effects": [
+      {
+        "comp_name": "org.openidentityplatform.openam:openam-entitlements",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[12.0.0,16.1.2)",
+            "min_fixed_version": "16.1.2",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "(-∞,16.1.2)",
+            "min_fixed_version": "16.1.2",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须具备目标 realm 的管理员权限或等效 MODIFY 委派权限，并可访问 POST /xacml/policies 接口。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "使用外部可控制的输入来选择类或代码（不安全的反射）",
+    "kind_en": "Use of Externally-Controlled Input to Select Classes or Code ('Unsafe Reflection')",
+    "last_modified_time": "2026-12-30",
+    "level": "Critical",
+    "mps_id": "MPS-owjh-y9pk",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-30",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/OpenIdentityPlatform/OpenAM/security/advisories/GHSA-f4gj-9m66-8rcx",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-f4gj-9m66-8rcx",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "OpenAM XACML策略导入不安全反射远程代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-30T01:06:06+00:00"
+}

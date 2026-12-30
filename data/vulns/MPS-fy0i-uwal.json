@@ -1,0 +1,253 @@
+{
+  "saved_at": "2026-12-30T01:06:07+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-fy0i-uwal",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中的访问控制机制未正确实现，这种缺陷通常会导致未授权的用户或资源可以访问程序中的重要数据或资源，从而导致程序崩溃或出现其他错误。",
+        "title": "什么是授权检查错误"
+      },
+      {
+        "content": "- 特权提升攻击：攻击者可以通过利用此缺陷，绕过应用程序的访问控制机制，获取系统管理员权限，从而完全控制系统。\n- 数据泄露攻击：攻击者可以通过利用此缺陷，获取系统中敏感数据，如用户凭证、信用卡信息等。\n- 拒绝服务攻击：攻击者可以通过利用此缺陷，对系统进行拒绝服务攻击，从而使系统无法正常工作。\n- 恶意软件传播：攻击者可以通过利用此缺陷，将恶意软件传播到系统中，从而控制系统或窃取敏感数据。\n",
+        "title": "授权检查错误常见的攻击方式"
+      },
+      {
+        "content": "- 使用访问控制列表 (ACL):使用 ACL 可以限制用户对程序中的不同资源的访问权限。ACL 通常由用户名、权限和资源地址组成，可以确保只有授权用户才能访问程序中的重要数据或资源。\n- 使用访问令牌：使用访问令牌可以确保只有授权用户才能访问程序中的不同资源。令牌通常由用户 ID、权限和资源地址组成，可以确保只有授权用户才能更改令牌的权限。\n- 使用安全审计：在程序中记录安全审计日志，可以确保管理员可以追踪未授权用户的活动。同时，定期审查安全审计日志，可以及时发现未授权的活动并采取相应的措施。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查错误"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-161531",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "AV:N/AC:L/Au:N/C:C/I:C/A:C",
+          "severity": "high",
+          "base_score": 10
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H/E:P/RL:X/RC:C",
+          "severity": "critical",
+          "base_score": 10
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 10
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-863",
+    "description": "TRENDnet TEW-673GRU 是 TRENDnet 推出的双频千兆无线路由器，运行闭源固件，内置 httpd 服务对外提供 Web 管理界面和 HNAP（Home Network Administration Protocol）远程管理接口；厂商确认该产品自 2012 年起已停止支持（EOL）。\n受影响版本中，未授权远程攻击者向 httpd 的 /HNAP1/ 端点发送携带 SOAPAction 头的 HNAP 请求可绕过认证：请求处理函数 FUN_00406f80 检测到 SOAPAction 值包含 HNAP1 后将 URL 重写为 index.xml，而未登录会话的重定向逻辑仅覆盖包含 .cgi、.asp 结尾或等于 version.txt 的 URL，HTTP Basic 凭据分支仅在 SOAPAction 值包含 SetDeviceSettings 时进入，因此 SetWLanSettings24 等其余 HNAP 动作在无会话、无凭据的情况下直达 HNAP 入口 do_pure_action（0x00432e58），经 get_pure_content 解析 SOAP 信封并映射动作号后调用 Set* 动作处理函数，随后执行 nvram_flag_set 与 nvram_commit 将配置写入 NVRAM。实测未认证 POST /HNAP1/ 修改 SSID 返回 200 OK 且结果为 OK，设备无线 SSID 由 dlink 变为 zcode673，并可通过未认证 GetWLanSettings24 请求读回；静态分析表明 SetWanSettings、SetRouterLanSettings、SetWLanSecurity、AddPortMapping、DeletePortMapping 等动作位于同一未认证路径，动作 Reboot 经 send_pure_response 执行 rc restart 重启设备。\n修复版本中通过，可通过退役更换仍在线运行的 TEW-673GRU、将设备管理接口限制在可信内网并禁止 WAN 侧或互联网侧暴露 /HNAP1/ 进行缓解；厂商确认该产品自 2012 年起 EOL，无法验证漏洞存在且无补丁计划，剩余风险无法通过升级消除。",
+    "effects": [
+      {
+        "comp_name": "tew-673gru",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.00B40]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "默认可利用",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "授权检查错误",
+    "kind_en": "授权错误",
+    "last_modified_time": "2026-12-30",
+    "level": "Critical",
+    "mps_id": "MPS-fy0i-uwal",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-30",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-fy0i-uwal",
+        "name": "https://www.oscs1024.com/hd/MPS-fy0i-uwal"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161531",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-161531"
+      },
+      {
+        "url": "https://vuldb.com/vuln/466616",
+        "name": "VDB-466616 | TRENDnet TEW-673GRU httpd HNAP handler authorization"
+      },
+      {
+        "url": "https://vuldb.com/vuln/466616/cti",
+        "name": "VDB-466616 | CTI Indicators (IOB, IOC)"
+      },
+      {
+        "url": "https://vuldb.com/cve/CVE-2026-161531",
+        "name": "CVE-2026-161531 | CVE Analysis and Report"
+      },
+      {
+        "url": "https://vuldb.com/submit/1126291",
+        "name": "Submit #1126291 | TRENDnet TEW-673GRU 1.00B40 (TEW-673GRU_v1.00b40.zip) Authentication Bypass"
+      },
+      {
+        "url": "https://github.com/limou89/vul/blob/main/TRENDnet_TEW-673GRU_HNAP1_Authentication_Bypass.md",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "TRENDnet TEW-673GRU HNAP 授权缺失配置篡改漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "- 程序中的访问控制机制未正确实现，这种缺陷通常会导致未授权的用户或资源可以访问程序中的重要数据或资源，从而导致程序崩溃或出现其他错误。",
+        "title": "什么是授权检查错误"
+      },
+      {
+        "content": "- 特权提升攻击：攻击者可以通过利用此缺陷，绕过应用程序的访问控制机制，获取系统管理员权限，从而完全控制系统。\n- 数据泄露攻击：攻击者可以通过利用此缺陷，获取系统中敏感数据，如用户凭证、信用卡信息等。\n- 拒绝服务攻击：攻击者可以通过利用此缺陷，对系统进行拒绝服务攻击，从而使系统无法正常工作。\n- 恶意软件传播：攻击者可以通过利用此缺陷，将恶意软件传播到系统中，从而控制系统或窃取敏感数据。\n",
+        "title": "授权检查错误常见的攻击方式"
+      },
+      {
+        "content": "- 使用访问控制列表 (ACL):使用 ACL 可以限制用户对程序中的不同资源的访问权限。ACL 通常由用户名、权限和资源地址组成，可以确保只有授权用户才能访问程序中的重要数据或资源。\n- 使用访问令牌：使用访问令牌可以确保只有授权用户才能访问程序中的不同资源。令牌通常由用户 ID、权限和资源地址组成，可以确保只有授权用户才能更改令牌的权限。\n- 使用安全审计：在程序中记录安全审计日志，可以确保管理员可以追踪未授权用户的活动。同时，定期审查安全审计日志，可以及时发现未授权的活动并采取相应的措施。\n- 最小特权原则：程序应该限制用户输入的数据的权限，只允许授权用户进行特定的操作，以减少未授权用户对受保护资源或数据的访问。\n- 输入验证：程序应该对用户输入的数据进行适当的验证和过滤，以确保输入的数据符合预期的格式和类型。\n- 安全编码实践：程序应该遵循一些安全编码实践，如使用安全的算法和加密机制、避免使用未认证的库和框架、避免使用默认设置等，以减少漏洞的出现。\n",
+        "title": "如何预防授权检查错误"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-161531",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "AV:N/AC:L/Au:N/C:C/I:C/A:C",
+          "severity": "high",
+          "base_score": 10
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H/E:P/RL:X/RC:C",
+          "severity": "critical",
+          "base_score": 10
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 10
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-863",
+    "description": "TRENDnet TEW-673GRU 是 TRENDnet 推出的双频千兆无线路由器，运行闭源固件，内置 httpd 服务对外提供 Web 管理界面和 HNAP（Home Network Administration Protocol）远程管理接口；厂商确认该产品自 2012 年起已停止支持（EOL）。\n受影响版本中，未授权远程攻击者向 httpd 的 /HNAP1/ 端点发送携带 SOAPAction 头的 HNAP 请求可绕过认证：请求处理函数 FUN_00406f80 检测到 SOAPAction 值包含 HNAP1 后将 URL 重写为 index.xml，而未登录会话的重定向逻辑仅覆盖包含 .cgi、.asp 结尾或等于 version.txt 的 URL，HTTP Basic 凭据分支仅在 SOAPAction 值包含 SetDeviceSettings 时进入，因此 SetWLanSettings24 等其余 HNAP 动作在无会话、无凭据的情况下直达 HNAP 入口 do_pure_action（0x00432e58），经 get_pure_content 解析 SOAP 信封并映射动作号后调用 Set* 动作处理函数，随后执行 nvram_flag_set 与 nvram_commit 将配置写入 NVRAM。实测未认证 POST /HNAP1/ 修改 SSID 返回 200 OK 且结果为 OK，设备无线 SSID 由 dlink 变为 zcode673，并可通过未认证 GetWLanSettings24 请求读回；静态分析表明 SetWanSettings、SetRouterLanSettings、SetWLanSecurity、AddPortMapping、DeletePortMapping 等动作位于同一未认证路径，动作 Reboot 经 send_pure_response 执行 rc restart 重启设备。\n修复版本中通过，可通过退役更换仍在线运行的 TEW-673GRU、将设备管理接口限制在可信内网并禁止 WAN 侧或互联网侧暴露 /HNAP1/ 进行缓解；厂商确认该产品自 2012 年起 EOL，无法验证漏洞存在且无补丁计划，剩余风险无法通过升级消除。",
+    "effects": [
+      {
+        "comp_name": "tew-673gru",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.00B40]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "默认可利用",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "授权检查错误",
+    "kind_en": "Incorrect Authorization",
+    "last_modified_time": "2026-12-30",
+    "level": "Critical",
+    "mps_id": "MPS-fy0i-uwal",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-30",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-fy0i-uwal",
+        "name": "https://www.oscs1024.com/hd/MPS-fy0i-uwal"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161531",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-161531"
+      },
+      {
+        "url": "https://vuldb.com/vuln/466616",
+        "name": "VDB-466616 | TRENDnet TEW-673GRU httpd HNAP handler authorization"
+      },
+      {
+        "url": "https://vuldb.com/vuln/466616/cti",
+        "name": "VDB-466616 | CTI Indicators (IOB, IOC)"
+      },
+      {
+        "url": "https://vuldb.com/cve/CVE-2026-161531",
+        "name": "CVE-2026-161531 | CVE Analysis and Report"
+      },
+      {
+        "url": "https://vuldb.com/submit/1126291",
+        "name": "Submit #1126291 | TRENDnet TEW-673GRU 1.00B40 (TEW-673GRU_v1.00b40.zip) Authentication Bypass"
+      },
+      {
+        "url": "https://github.com/limou89/vul/blob/main/TRENDnet_TEW-673GRU_HNAP1_Authentication_Bypass.md",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "TRENDnet TEW-673GRU HNAP 授权缺失配置篡改漏洞"
+  },
+  "first_saved_at": "2026-12-30T01:06:07+00:00"
+}

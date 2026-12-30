@@ -1,0 +1,181 @@
+{
+  "saved_at": "2026-12-30T01:06:10+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-k96q-7ulz",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-162294",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security-advisories@github.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ]
+    },
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-1321",
+    "description": "serialize-javascript 是 Yahoo 开源的 JavaScript npm 序列化库，用于把任意 JavaScript 值序列化为可包含正则表达式与函数的 JSON 超集字符串，被 webpack 生态与 Next.js 等服务端渲染框架广泛作为依赖使用，npm 周下载量超过 5100 万次。\n受影响版本中，导出函数 serialize()（位于 index.js）以普通属性访问读取 options.unsafe、options.space、options.isJSON、options.ignoreFunction 四个选项，属性查找沿原型链回退到 Object.prototype，且不校验属性是否为自身属性。未授权远程攻击者需先借助同进程内另一个原型污染漏洞，把 Object.prototype.unsafe 污染为 true，使 v7.1.4 源码第 230 行与第 294 行的 options.unsafe !== true 转义开关判断失效，序列化输出跳过 HTML 转义，嵌入 script 元素时形成跨站脚本；把 Object.prototype.space 污染为攻击者选定语法时，JSON.stringify 把该字符串当作缩进参数原样插入序列化输出，按 README 约定以 eval 或 new Function 求值输出的服务进程会执行注入语法，导致代码执行。该漏洞属于二阶利用，无需用户交互与目标权限，利用前提是同进程存在可用的原型污染原语，对应 CVSS 3.1 中较高的攻击复杂度评级。\n修复版本中通过 v7.1.5 引入的修复 commit 9b36e8af 新增 ownOptions() 函数：以 Object.prototype.hasOwnProperty.call(options, name) 仅把 space、isJSON、unsafe、ignoreFunction 中属于 options 自身的属性复制到以 Object.create(null) 创建的替身对象，serialize() 在第 154 行以 options = ownOptions(options) 替换原始选项对象，继承自 Object.prototype 的污染值不再参与任何读取，随附测试在污染四个选项后断言输出与未污染时完全一致；修复随 v7.1.5 于 2026-12-04 发布，完整公告见 GHSA-pvwm-frj8-54gg。",
+    "effects": [
+      {
+        "comp_name": "serialize-javascript",
+        "ecosystem": "npm",
+        "versions": [
+          {
+            "affected_version": "[1.3.0,7.1.5)",
+            "min_fixed_version": "7.1.5",
+            "repository": "npm",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "特殊配置：同进程需存在另一个可利用的原型污染漏洞，攻击者可借其污染 Object.prototype。；特殊配置：序列化输出需按 README 方式经 eval 或 new Function 求值（代码执行场景），或嵌入 HTML 的 script 元素（XSS 场景）。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "原型污染",
+    "kind_en": "对象原型属性的控制不当的修改（“原型污染”）",
+    "last_modified_time": "2026-12-30",
+    "level": "High",
+    "mps_id": "MPS-k96q-7ulz",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-30",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-k96q-7ulz",
+        "name": "https://www.oscs1024.com/hd/MPS-k96q-7ulz"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162294",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-162294"
+      },
+      {
+        "url": "https://github.com/yahoo/serialize-javascript/security/advisories/GHSA-pvwm-frj8-54gg",
+        "name": "https://github.com/yahoo/serialize-javascript/security/advisories/GHSA-pvwm-frj8-54gg"
+      },
+      {
+        "url": "https://github.com/yahoo/serialize-javascript/issues/230",
+        "name": "https://github.com/yahoo/serialize-javascript/issues/230"
+      },
+      {
+        "url": "https://github.com/yahoo/serialize-javascript/pull/239",
+        "name": "https://github.com/yahoo/serialize-javascript/pull/239"
+      },
+      {
+        "url": "https://github.com/yahoo/serialize-javascript/commit/9b36e8afbaa4bced0d0baa8343fc6f91a56f0c4f",
+        "name": "https://github.com/yahoo/serialize-javascript/commit/9b36e8afbaa4bced0d0baa8343fc6f91a56f0c4f"
+      },
+      {
+        "url": "https://github.com/yahoo/serialize-javascript/releases/tag/v7.1.5",
+        "name": "https://github.com/yahoo/serialize-javascript/releases/tag/v7.1.5"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "npm",
+      "开源"
+    ],
+    "title": "serialize-javascript 原型链选项继承代码注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-162294",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "security-advisories@github.com",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ]
+    },
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-1321",
+    "description": "serialize-javascript 是 Yahoo 开源的 JavaScript npm 序列化库，用于把任意 JavaScript 值序列化为可包含正则表达式与函数的 JSON 超集字符串，被 webpack 生态与 Next.js 等服务端渲染框架广泛作为依赖使用，npm 周下载量超过 5100 万次。\n受影响版本中，导出函数 serialize()（位于 index.js）以普通属性访问读取 options.unsafe、options.space、options.isJSON、options.ignoreFunction 四个选项，属性查找沿原型链回退到 Object.prototype，且不校验属性是否为自身属性。未授权远程攻击者需先借助同进程内另一个原型污染漏洞，把 Object.prototype.unsafe 污染为 true，使 v7.1.4 源码第 230 行与第 294 行的 options.unsafe !== true 转义开关判断失效，序列化输出跳过 HTML 转义，嵌入 script 元素时形成跨站脚本；把 Object.prototype.space 污染为攻击者选定语法时，JSON.stringify 把该字符串当作缩进参数原样插入序列化输出，按 README 约定以 eval 或 new Function 求值输出的服务进程会执行注入语法，导致代码执行。该漏洞属于二阶利用，无需用户交互与目标权限，利用前提是同进程存在可用的原型污染原语，对应 CVSS 3.1 中较高的攻击复杂度评级。\n修复版本中通过 v7.1.5 引入的修复 commit 9b36e8af 新增 ownOptions() 函数：以 Object.prototype.hasOwnProperty.call(options, name) 仅把 space、isJSON、unsafe、ignoreFunction 中属于 options 自身的属性复制到以 Object.create(null) 创建的替身对象，serialize() 在第 154 行以 options = ownOptions(options) 替换原始选项对象，继承自 Object.prototype 的污染值不再参与任何读取，随附测试在污染四个选项后断言输出与未污染时完全一致；修复随 v7.1.5 于 2026-12-04 发布，完整公告见 GHSA-pvwm-frj8-54gg。",
+    "effects": [
+      {
+        "comp_name": "serialize-javascript",
+        "ecosystem": "npm",
+        "versions": [
+          {
+            "affected_version": "[1.3.0,7.1.5)",
+            "min_fixed_version": "7.1.5",
+            "repository": "npm",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "特殊配置：同进程需存在另一个可利用的原型污染漏洞，攻击者可借其污染 Object.prototype。；特殊配置：序列化输出需按 README 方式经 eval 或 new Function 求值（代码执行场景），或嵌入 HTML 的 script 元素（XSS 场景）。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "原型污染",
+    "kind_en": "Improperly Controlled Modification of Object Prototype Attributes ('Prototype Pollution')",
+    "last_modified_time": "2026-12-30",
+    "level": "High",
+    "mps_id": "MPS-k96q-7ulz",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-30",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-k96q-7ulz",
+        "name": "https://www.oscs1024.com/hd/MPS-k96q-7ulz"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162294",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-162294"
+      },
+      {
+        "url": "https://github.com/yahoo/serialize-javascript/security/advisories/GHSA-pvwm-frj8-54gg",
+        "name": "https://github.com/yahoo/serialize-javascript/security/advisories/GHSA-pvwm-frj8-54gg"
+      },
+      {
+        "url": "https://github.com/yahoo/serialize-javascript/issues/230",
+        "name": "https://github.com/yahoo/serialize-javascript/issues/230"
+      },
+      {
+        "url": "https://github.com/yahoo/serialize-javascript/pull/239",
+        "name": "https://github.com/yahoo/serialize-javascript/pull/239"
+      },
+      {
+        "url": "https://github.com/yahoo/serialize-javascript/commit/9b36e8afbaa4bced0d0baa8343fc6f91a56f0c4f",
+        "name": "https://github.com/yahoo/serialize-javascript/commit/9b36e8afbaa4bced0d0baa8343fc6f91a56f0c4f"
+      },
+      {
+        "url": "https://github.com/yahoo/serialize-javascript/releases/tag/v7.1.5",
+        "name": "https://github.com/yahoo/serialize-javascript/releases/tag/v7.1.5"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "npm",
+      "开源"
+    ],
+    "title": "serialize-javascript 原型链选项继承代码注入漏洞"
+  },
+  "first_saved_at": "2026-12-30T01:06:10+00:00"
+}

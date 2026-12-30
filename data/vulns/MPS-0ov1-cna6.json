@@ -1,0 +1,181 @@
+{
+  "saved_at": "2026-12-30T01:06:09+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-0ov1-cna6",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-162291",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-639",
+    "description": "Krayin CRM 是 Webkul 开源的自托管 Laravel CRM（PHP 编写，MIT 许可证），提供商机、联系人、报价、邮件等销售管理能力，通过 Composer 安装，GitHub 星标约 2.4 万。\n受影响版本中，拥有后台普通账号且数据范围受限（角色 view_permission 非 global）的远程攻击者，可在报价相关入口传入他人的 lead_id。packages/Webkul/Admin/src/Http/Controllers/Quote/QuoteController.php 的 create() 按请求参数 lead_id 加载任意商机，把商机的联系人、负责人、账单地址、预期成交日期和产品定价（getLeadProductsForQuote()）填入新建报价表单，并通过 getLookUpEntity('leads', $leadId) 返回商机完整记录；store() 与 update() 还会把新建或编辑后的报价挂载到该参数指定的商机上。上述路径均未调用其他入口普遍使用的 preventUnauthorizedAccess() 权限校验，而报价资源会完整返回关联商机与联系人，攻击者可借此读取他人私有商机的成交定价、联系方式与账单信息，并可在无权访问的商机下挂载越权报价。\n修复版本中通过在 create() 对请求指定的商机调用 preventUnauthorizedAccess()，为 store() 和 update() 新增 requestedLead() 辅助方法（先 findOrFail 加载 lead_id 再校验商机 user_id，报价已关联的商机豁免），并新增 preventUnauthorizedQuotePerson() 校验请求中的 person_id；edit() 对 old('lead_id') 闪存输入增加 isLeadInScope() 判断，商机查询结果收敛为仅返回 id 和 name。上述修复包含在 commit 3cfa2f763563723469dd1cb7ab53e51b269139bc 中并随 v2.2.8 发布，越权加载与越权挂载请求会被拒绝并返回 401。",
+    "effects": [
+      {
+        "comp_name": "krayin/laravel-crm",
+        "ecosystem": "composer",
+        "versions": [
+          {
+            "affected_version": "[1.0.0,2.2.8)",
+            "min_fixed_version": "2.2.8",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须持有 Krayin CRM 后台普通账号，且其角色 view_permission 配置为 individual 或 group 等受限数据范围。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "通过用户控制密钥绕过授权机制",
+    "kind_en": "通过用户控制的密钥绕过授权",
+    "last_modified_time": "2026-12-30",
+    "level": "High",
+    "mps_id": "MPS-0ov1-cna6",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-30",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-0ov1-cna6",
+        "name": "https://www.oscs1024.com/hd/MPS-0ov1-cna6"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162291",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-162291"
+      },
+      {
+        "url": "https://github.com/krayin/laravel-crm/releases/tag/v2.2.8",
+        "name": "Vendor Patch"
+      },
+      {
+        "url": "https://github.com/krayin/laravel-crm/commit/3cfa2f763563723469dd1cb7ab53e51b269139bc",
+        "name": "Patch Commit"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/krayin-crm-before-2.2.8-authorization-bypass-via-quotecontroller-lead-id",
+        "name": "VulnCheck Advisory: Krayin CRM before 2.2.8 Authorization Bypass via QuoteController lead_id"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "php",
+      "开源"
+    ],
+    "title": "Krayin CRM 报价模块对象级授权缺失敏感信息泄露漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-162291",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-639",
+    "description": "Krayin CRM 是 Webkul 开源的自托管 Laravel CRM（PHP 编写，MIT 许可证），提供商机、联系人、报价、邮件等销售管理能力，通过 Composer 安装，GitHub 星标约 2.4 万。\n受影响版本中，拥有后台普通账号且数据范围受限（角色 view_permission 非 global）的远程攻击者，可在报价相关入口传入他人的 lead_id。packages/Webkul/Admin/src/Http/Controllers/Quote/QuoteController.php 的 create() 按请求参数 lead_id 加载任意商机，把商机的联系人、负责人、账单地址、预期成交日期和产品定价（getLeadProductsForQuote()）填入新建报价表单，并通过 getLookUpEntity('leads', $leadId) 返回商机完整记录；store() 与 update() 还会把新建或编辑后的报价挂载到该参数指定的商机上。上述路径均未调用其他入口普遍使用的 preventUnauthorizedAccess() 权限校验，而报价资源会完整返回关联商机与联系人，攻击者可借此读取他人私有商机的成交定价、联系方式与账单信息，并可在无权访问的商机下挂载越权报价。\n修复版本中通过在 create() 对请求指定的商机调用 preventUnauthorizedAccess()，为 store() 和 update() 新增 requestedLead() 辅助方法（先 findOrFail 加载 lead_id 再校验商机 user_id，报价已关联的商机豁免），并新增 preventUnauthorizedQuotePerson() 校验请求中的 person_id；edit() 对 old('lead_id') 闪存输入增加 isLeadInScope() 判断，商机查询结果收敛为仅返回 id 和 name。上述修复包含在 commit 3cfa2f763563723469dd1cb7ab53e51b269139bc 中并随 v2.2.8 发布，越权加载与越权挂载请求会被拒绝并返回 401。",
+    "effects": [
+      {
+        "comp_name": "krayin/laravel-crm",
+        "ecosystem": "composer",
+        "versions": [
+          {
+            "affected_version": "[1.0.0,2.2.8)",
+            "min_fixed_version": "2.2.8",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须持有 Krayin CRM 后台普通账号，且其角色 view_permission 配置为 individual 或 group 等受限数据范围。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "通过用户控制密钥绕过授权机制",
+    "kind_en": "Authorization Bypass Through User-Controlled Key",
+    "last_modified_time": "2026-12-30",
+    "level": "High",
+    "mps_id": "MPS-0ov1-cna6",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-30",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-0ov1-cna6",
+        "name": "https://www.oscs1024.com/hd/MPS-0ov1-cna6"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162291",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-162291"
+      },
+      {
+        "url": "https://github.com/krayin/laravel-crm/releases/tag/v2.2.8",
+        "name": "Vendor Patch"
+      },
+      {
+        "url": "https://github.com/krayin/laravel-crm/commit/3cfa2f763563723469dd1cb7ab53e51b269139bc",
+        "name": "Patch Commit"
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/krayin-crm-before-2.2.8-authorization-bypass-via-quotecontroller-lead-id",
+        "name": "VulnCheck Advisory: Krayin CRM before 2.2.8 Authorization Bypass via QuoteController lead_id"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "php",
+      "开源"
+    ],
+    "title": "Krayin CRM 报价模块对象级授权缺失敏感信息泄露漏洞"
+  },
+  "first_saved_at": "2026-12-30T01:06:09+00:00"
+}
