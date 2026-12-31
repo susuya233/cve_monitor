@@ -2878,5 +2878,7 @@
   "0a9bac6edb7c109be1430d1ffb19cf9264534a09": "Faveo Helpdesk 是一个开源票务系统。在版本 2.0.4.B.1 之前，代理 `TicketController` 中的 `close` 处理程序 (`POST /ticket/close/{id}`) 不应用 `delete` 和 `thread` 等同级处理程序强制执行的部门和分配检查 (`authorizeTicketAccess`)。经过身份验证的代理可以关闭属于其他部门且未分配给他们的工单；该操作还记录内部线程条目并向票证所有者发送状态更改通知。此问题已在版本 2.0.4.B.1 中修复。",
   "2fd3d0f54627839e1f67a7071be326e7b55ae9dc": "Puma：在文件描述符耗尽时接受循环重试而不暂停，从而淹没日志",
   "10c9ff33ee8c895756ecac0a5925018004b7eb51": "Puma 是一个专为并行性而构建的 Ruby/Rack Web 服务器。在 7.2.2 和 8.0.3 之前，Puma 在 EMFILE 在侦听积压中留下连接后立即重试接受，导致仍然可读的侦听器进入记录每个失败的紧密循环。可以直接连接的未经身份验证的客户端可以持有足够的空闲连接来耗尽进程文件描述符，以 Puma 写入的速度生成日志数据，可能会填满磁盘，并导致日志记录错误以终止接受新连接的线程；限制直接连接的代理或负载平衡器会阻止触发。此问题在版本 7.2.2 和 8.0.3 中已修复。",
-  "fad0b12a78ca028bc36b920b04aa33bbbf769a4a": "记录过多数据"
+  "fad0b12a78ca028bc36b920b04aa33bbbf769a4a": "记录过多数据",
+  "6102f52f8dffd18f7cfb351ae445eefdd70b8d6d": "CVE-2026-162908 漏洞",
+  "1d2e1a91fb69b81bab5e0ae12e48874be6fd3ade": "Weaviate before 1.39.3 does not validate the apiEndpoint setting of the text2vec-google, multi2vec-google, and generative-google modules. The value is used directly as the host of outbound Vertex AI / Gemini requests, and the operator's Google credential is attached unconditionally as a bearer token. A user with schema-write access can set apiEndpoint in a class's moduleConfig, and a user with only query access can supply it as an inline parameter in a generative-google GraphQL request, causing the server to send the Google API key, or, when USE_GOOGLE_AUTH is enabled, a cloud-platform-scoped GCP OAuth2 access token, to an attacker-controlled host (SSRF). The existing baseURL validation added for other providers did not cover this field."
 }

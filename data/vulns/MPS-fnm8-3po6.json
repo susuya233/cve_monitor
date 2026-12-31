@@ -1,0 +1,211 @@
+{
+  "saved_at": "2026-12-31T03:20:01+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-fnm8-3po6",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2022-51038",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+    "cwe": "CWE-321",
+    "description": "Virto Commerce Platform 是开源 .NET 电子商务平台，提供商品、订单、客户与后台管理 API，并使用 JWT 承载登录用户的身份和角色声明。\n受影响版本中，默认配置 appsettings.json 将 JWT 校验公钥指向随发布包分发的 certificates/virtocommerce.crt，将签名私钥指向同目录的 certificates/virtocommerce.pfx，并给出默认口令 virto。Startup.ConfigureServices() 使用这两个文件配置 JwtBearer 认证和 OpenIddict 令牌签发，PermissionAuthorizationHandlerBase.HandleRequirementAsync() 通过 ClaimsPrincipalExtensions.HasGlobalPermission() 检查角色，只要 JWT 带有 __administrator 角色便授予全部平台权限。未授权远程攻击者可提取随包私钥并自行签发带有 __administrator 角色的 JWT，随后调用 api/platform/security/users/search 和 api/platform/security/users/create 枚举账户并创建管理员账户，实现认证绕过和后台接管。\n修复版本中通过从源码和发布包中移除 virtocommerce.crt、virtocommerce.pfx 及项目中的嵌入资源声明，改由 ServerCertificateService.CreateSelfSigned() 在部署启动时生成 4096 位 RSA 自签名证书，将私钥经加密后保存到数据库，并由 Startup.ConfigureServices() 从配置或数据库加载证书用于 JWT 签发和校验，从而使固定随包私钥无法继续用于伪造管理员令牌。",
+    "effects": [
+      {
+        "comp_name": "virtocommerce-platform",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[3.0.0,3.216.0)",
+            "min_fixed_version": "3.216.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "默认可利用",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "使用硬编码的密码学密钥",
+    "kind_en": "使用硬编码密钥",
+    "last_modified_time": "2026-12-31",
+    "level": "Critical",
+    "mps_id": "MPS-fnm8-3po6",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-31",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-fnm8-3po6",
+        "name": "https://www.oscs1024.com/hd/MPS-fnm8-3po6"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-51038",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2022-51038"
+      },
+      {
+        "url": "https://github.com/VirtoCommerce/vc-platform/pull/2501",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/VirtoCommerce/vc-platform/commit/a2d3ff71b747fae42de86c3e7a9ebd37facaf79e",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/VirtoCommerce/vc-platform/releases/tag/3.216.0",
+        "name": "vc-platform 3.216.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/VirtoCommerce/vc-platform/blob/3.215.0/src/VirtoCommerce.Platform.Web/appsettings.json#L61-L69",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/VirtoCommerce/vc-platform/blob/3.215.0/src/VirtoCommerce.Platform.Web/Startup.cs#L219-L245",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/VirtoCommerce/vc-platform/blob/3.215.0/src/VirtoCommerce.Platform.Web/Startup.cs#L353-L366",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/virto-commerce-platform-3.0.0-before-3.216.0-authentication-bypass-via-hard-coded-jwt-key",
+        "name": "VulnCheck Advisory: Virto Commerce Platform 3.0.0 before 3.216.0 Authentication Bypass via Hard-coded JWT Key"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Virto Commerce硬编码JWT密钥认证绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2022-51038",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+    "cwe": "CWE-321",
+    "description": "Virto Commerce Platform 是开源 .NET 电子商务平台，提供商品、订单、客户与后台管理 API，并使用 JWT 承载登录用户的身份和角色声明。\n受影响版本中，默认配置 appsettings.json 将 JWT 校验公钥指向随发布包分发的 certificates/virtocommerce.crt，将签名私钥指向同目录的 certificates/virtocommerce.pfx，并给出默认口令 virto。Startup.ConfigureServices() 使用这两个文件配置 JwtBearer 认证和 OpenIddict 令牌签发，PermissionAuthorizationHandlerBase.HandleRequirementAsync() 通过 ClaimsPrincipalExtensions.HasGlobalPermission() 检查角色，只要 JWT 带有 __administrator 角色便授予全部平台权限。未授权远程攻击者可提取随包私钥并自行签发带有 __administrator 角色的 JWT，随后调用 api/platform/security/users/search 和 api/platform/security/users/create 枚举账户并创建管理员账户，实现认证绕过和后台接管。\n修复版本中通过从源码和发布包中移除 virtocommerce.crt、virtocommerce.pfx 及项目中的嵌入资源声明，改由 ServerCertificateService.CreateSelfSigned() 在部署启动时生成 4096 位 RSA 自签名证书，将私钥经加密后保存到数据库，并由 Startup.ConfigureServices() 从配置或数据库加载证书用于 JWT 签发和校验，从而使固定随包私钥无法继续用于伪造管理员令牌。",
+    "effects": [
+      {
+        "comp_name": "virtocommerce-platform",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[3.0.0,3.216.0)",
+            "min_fixed_version": "3.216.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "默认可利用",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "使用硬编码的密码学密钥",
+    "kind_en": "Use of Hard-coded Cryptographic Key",
+    "last_modified_time": "2026-12-31",
+    "level": "Critical",
+    "mps_id": "MPS-fnm8-3po6",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-31",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-fnm8-3po6",
+        "name": "https://www.oscs1024.com/hd/MPS-fnm8-3po6"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-51038",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2022-51038"
+      },
+      {
+        "url": "https://github.com/VirtoCommerce/vc-platform/pull/2501",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/VirtoCommerce/vc-platform/commit/a2d3ff71b747fae42de86c3e7a9ebd37facaf79e",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/VirtoCommerce/vc-platform/releases/tag/3.216.0",
+        "name": "vc-platform 3.216.0 Release Notes"
+      },
+      {
+        "url": "https://github.com/VirtoCommerce/vc-platform/blob/3.215.0/src/VirtoCommerce.Platform.Web/appsettings.json#L61-L69",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/VirtoCommerce/vc-platform/blob/3.215.0/src/VirtoCommerce.Platform.Web/Startup.cs#L219-L245",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/VirtoCommerce/vc-platform/blob/3.215.0/src/VirtoCommerce.Platform.Web/Startup.cs#L353-L366",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/virto-commerce-platform-3.0.0-before-3.216.0-authentication-bypass-via-hard-coded-jwt-key",
+        "name": "VulnCheck Advisory: Virto Commerce Platform 3.0.0 before 3.216.0 Authentication Bypass via Hard-coded JWT Key"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Virto Commerce硬编码JWT密钥认证绕过漏洞"
+  },
+  "first_saved_at": "2026-12-31T03:20:01+00:00"
+}

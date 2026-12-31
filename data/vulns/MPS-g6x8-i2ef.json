@@ -1,0 +1,197 @@
+{
+  "saved_at": "2026-12-31T03:20:03+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-g6x8-i2ef",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2025-71508",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N",
+    "cwe": "CWE-639",
+    "description": "Cal.com（开源仓库现名 cal.diy，GitHub 星标约 5.1 万）是一款开源的日程预约与会议调度平台，支持自托管与官方托管两种部署方式，提供事件类型预约、团队协作、Stripe 收款与无缺席费（no-show fee）扣款等能力，广泛用于个人与企业的预约管理场景。\n受影响版本中，拥有任意普通登录账号的远程攻击者可越权触发对他人预约的真实扣款：tRPC 变更接口 viewer.payments.chargeCard（无缺席费收费变更）经 authedProcedure 仅要求登录，chargeCardHandler 直接以请求中的 bookingId 调用 BookingRepository.getBookingForPaymentProcessing 加载预约，缺少 booking.userId 与当前登录用户 ctx.user.id 的归属比对，也未校验预约状态、支付选项与开始时间；处理链随后调用 handleNoShowFee 并进入 PaymentService.chargeCard，基于预约时保存的 Stripe SetupIntent 以 off_session 方式向参会者银行卡发起真实收费，bookingId 为顺序整数、可被遍历提交，攻击者可批量对其他用户预约的参会者扣取无缺席费。\n修复版本中通过 PR #30455（commit f54cedca20f59de526c432f06d26e26ecd71b9ee，2026-12-25 合入 main 分支）修复：chargeCardHandler 新增预约归属校验，booking.userId 不等于 ctx.user.id 时返回 FORBIDDEN、仅预约组织者可发起收费，并限制预约状态为 ACCEPTED、支付选项为 HOLD 且开始时间早于当前时间方可扣款，PaymentService.chargeCard 同步引入 Stripe 幂等键与历史 PaymentIntent 复用检查以防止重复扣款；该修复截至 2026-12-31 尚未进入任何正式发布版本，最新正式版 v6.2.0（2026-03-01）仍受影响，自托管用户可跟进 main 分支或应用该补丁重新构建，并在官方修复版本可用前限制不受信任用户的注册与访问。",
+    "effects": [
+      {
+        "comp_name": "cal.com",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.7.9,6.2.0]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "需要目标实例上任意已认证的普通用户账号，攻击者与目标预约无需任何归属关系。；目标预约需已保存支付卡（Stripe SetupIntent，paymentOption 为 HOLD）且尚未成功扣款，方可被扣取无缺席费。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "通过用户控制密钥绕过授权机制",
+    "kind_en": "通过用户控制的密钥绕过授权",
+    "last_modified_time": "2026-12-31",
+    "level": "High",
+    "mps_id": "MPS-g6x8-i2ef",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-31",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-g6x8-i2ef",
+        "name": "https://www.oscs1024.com/hd/MPS-g6x8-i2ef"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-71508",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2025-71508"
+      },
+      {
+        "url": "https://github.com/calcom/cal.diy/pull/26287",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/calcom/cal.diy/commit/f54cedca20f59de526c432f06d26e26ecd71b9ee",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/calcom/cal.diy/blob/v6.2.0/packages/trpc/server/routers/viewer/payments/chargeCard.handler.ts#L16-L40",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/calcom/cal.diy/blob/v6.2.0/packages/trpc/server/routers/viewer/payments/_router.ts#L11-L12",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/cal-com-through-6.2.0-missing-authorization-via-viewer-payments-chargecard-bookingid",
+        "name": "VulnCheck Advisory: Cal.com through 6.2.0 Missing Authorization via viewer.payments.chargeCard bookingId"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Cal.com chargeCard 缺少授权校验越权扣款漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2025-71508",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N",
+    "cwe": "CWE-639",
+    "description": "Cal.com（开源仓库现名 cal.diy，GitHub 星标约 5.1 万）是一款开源的日程预约与会议调度平台，支持自托管与官方托管两种部署方式，提供事件类型预约、团队协作、Stripe 收款与无缺席费（no-show fee）扣款等能力，广泛用于个人与企业的预约管理场景。\n受影响版本中，拥有任意普通登录账号的远程攻击者可越权触发对他人预约的真实扣款：tRPC 变更接口 viewer.payments.chargeCard（无缺席费收费变更）经 authedProcedure 仅要求登录，chargeCardHandler 直接以请求中的 bookingId 调用 BookingRepository.getBookingForPaymentProcessing 加载预约，缺少 booking.userId 与当前登录用户 ctx.user.id 的归属比对，也未校验预约状态、支付选项与开始时间；处理链随后调用 handleNoShowFee 并进入 PaymentService.chargeCard，基于预约时保存的 Stripe SetupIntent 以 off_session 方式向参会者银行卡发起真实收费，bookingId 为顺序整数、可被遍历提交，攻击者可批量对其他用户预约的参会者扣取无缺席费。\n修复版本中通过 PR #30455（commit f54cedca20f59de526c432f06d26e26ecd71b9ee，2026-12-25 合入 main 分支）修复：chargeCardHandler 新增预约归属校验，booking.userId 不等于 ctx.user.id 时返回 FORBIDDEN、仅预约组织者可发起收费，并限制预约状态为 ACCEPTED、支付选项为 HOLD 且开始时间早于当前时间方可扣款，PaymentService.chargeCard 同步引入 Stripe 幂等键与历史 PaymentIntent 复用检查以防止重复扣款；该修复截至 2026-12-31 尚未进入任何正式发布版本，最新正式版 v6.2.0（2026-03-01）仍受影响，自托管用户可跟进 main 分支或应用该补丁重新构建，并在官方修复版本可用前限制不受信任用户的注册与访问。",
+    "effects": [
+      {
+        "comp_name": "cal.com",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.7.9,6.2.0]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "需要目标实例上任意已认证的普通用户账号，攻击者与目标预约无需任何归属关系。；目标预约需已保存支付卡（Stripe SetupIntent，paymentOption 为 HOLD）且尚未成功扣款，方可被扣取无缺席费。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "通过用户控制密钥绕过授权机制",
+    "kind_en": "Authorization Bypass Through User-Controlled Key",
+    "last_modified_time": "2026-12-31",
+    "level": "High",
+    "mps_id": "MPS-g6x8-i2ef",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-31",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-g6x8-i2ef",
+        "name": "https://www.oscs1024.com/hd/MPS-g6x8-i2ef"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-71508",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2025-71508"
+      },
+      {
+        "url": "https://github.com/calcom/cal.diy/pull/26287",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/calcom/cal.diy/commit/f54cedca20f59de526c432f06d26e26ecd71b9ee",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/calcom/cal.diy/blob/v6.2.0/packages/trpc/server/routers/viewer/payments/chargeCard.handler.ts#L16-L40",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/calcom/cal.diy/blob/v6.2.0/packages/trpc/server/routers/viewer/payments/_router.ts#L11-L12",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/cal-com-through-6.2.0-missing-authorization-via-viewer-payments-chargecard-bookingid",
+        "name": "VulnCheck Advisory: Cal.com through 6.2.0 Missing Authorization via viewer.payments.chargeCard bookingId"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Cal.com chargeCard 缺少授权校验越权扣款漏洞"
+  },
+  "first_saved_at": "2026-12-31T03:20:03+00:00"
+}

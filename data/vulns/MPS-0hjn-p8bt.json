@@ -1,0 +1,231 @@
+{
+  "saved_at": "2026-12-31T03:20:04+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-0hjn-p8bt",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-162879",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+    "cwe": "CWE-22",
+    "description": "Magic 是 AINIRO 团队在 GitHub 开源（MIT 许可）的低代码自动化与 API 生成平台，基于 .NET 与 Hyperlambda 构建，可通过可视化界面快速生成 CRUD 服务并集成 OpenAI 能力搭建聊天机器人等应用，后端通常以官方 Docker 镜像或源码自托管部署。\n受影响版本中，backend/files/system/openai/ 目录下的 download-txt.get.hl 与 download-pdf.get.hl 两个 HTTP GET 端点未声明任何认证要求，且经由不带 [Authorize] 的 EndpointController 通配路由对外可达；两个端点对 file 参数仅调用 validators.mandatory 检查其存在，随后 strings.concat 将其原样拼接在固定前缀 /etc/system/openai/pdf/ 之后并交给 io.stream.open-file 打开。路径解析由 magic.library 插件的 RootResolver.AbsolutePath() 完成，该方法在 2026 年 4 月的加固后仅以 Path.GetFullPath 规范化并校验最终路径仍位于应用 files/ 根目录前缀之内，不限制到端点预期的 /etc/system/openai/pdf/ 子目录，实际读取由 magic.node.extensions 的 StreamService.OpenFileAsync 直接调用 File.OpenRead 执行。未授权远程攻击者因此可用 ../ 序列读取 files/ 根目录内任意文件：读取 files/config/appsettings.json 获得 magic:auth:secret（HS256 JWT 签名密钥）后，由于 Initializer.cs 以 ValidateIssuer=false、ValidateAudience=false 校验令牌，攻击者可离线伪造 role:root 的 JWT，再调用仅 root 可用的 /magic/system/evaluator/evaluate 端点执行任意 Hyperlambda，其中 system.execute 槽经 System.Diagnostics.Process 启动操作系统进程，最终以后端服务账户身份执行任意命令；同一遍历还可读取 files/data/magic.db，获得全部用户账号与 bcrypt 口令哈希。\n修复版本中通过在 download-pdf.get.hl 与 download-txt.get.hl 的 file 参数上增加 validators.regex 白名单校验（正则 ^(?!.*\\.\\.)[^/\\\\]+$，仅接受不含 ..、/ 或 \\ 的纯文件名），使携带路径分隔符或父目录引用的输入在拼接前即被拒绝，从入口处消除路径遍历；同一提交还对 include-chatbot.js.get.hl、include-javascript.js.get.hl、include-style-search.get.hl 三个端点加入相同校验。该修复随 v23.5.19（2026-09-09）发布，并已并入 v24.5.0 及之后的 24.x 维护线，自托管用户应升级至 v23.5.19 或更高、或 v24.5.0 及以上版本。",
+    "effects": [
+      {
+        "comp_name": "magic",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[15.7.0,23.5.19)",
+            "min_fixed_version": "23.5.19",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "默认可利用",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "路径遍历",
+    "kind_en": "对受限制目录的路径名的不正确限制（“路径遍历”）",
+    "last_modified_time": "2026-12-31",
+    "level": "Critical",
+    "mps_id": "MPS-0hjn-p8bt",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-31",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-0hjn-p8bt",
+        "name": "https://www.oscs1024.com/hd/MPS-0hjn-p8bt"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162879",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-162879"
+      },
+      {
+        "url": "https://github.com/polterguy/magic/security/advisories/GHSA-8vp3-87h4-27jc",
+        "name": "GitHub Security Advisory (GHSA-8vp3-87h4-27jc)"
+      },
+      {
+        "url": "https://github.com/polterguy/magic/commit/a2e07fae642229cc8582c0cd41f66ff4d03fb455",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/polterguy/magic/releases/tag/v23.5.19",
+        "name": "magic v23.5.19 Release Notes"
+      },
+      {
+        "url": "https://github.com/polterguy/magic/blob/v23.5.18/backend/files/system/openai/download-pdf.get.hl#L12-L28",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/polterguy/magic/blob/v23.5.18/backend/files/system/openai/download-txt.get.hl#L12-L28",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/magic-before-23.5.19-unauthenticated-path-traversal-via-download-pdf-and-download-txt",
+        "name": "VulnCheck Advisory: Magic before 23.5.19 Unauthenticated Path Traversal via download-pdf and download-txt"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Magic文件下载端点路径遍历致远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-162879",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+    "cwe": "CWE-22",
+    "description": "Magic 是 AINIRO 团队在 GitHub 开源（MIT 许可）的低代码自动化与 API 生成平台，基于 .NET 与 Hyperlambda 构建，可通过可视化界面快速生成 CRUD 服务并集成 OpenAI 能力搭建聊天机器人等应用，后端通常以官方 Docker 镜像或源码自托管部署。\n受影响版本中，backend/files/system/openai/ 目录下的 download-txt.get.hl 与 download-pdf.get.hl 两个 HTTP GET 端点未声明任何认证要求，且经由不带 [Authorize] 的 EndpointController 通配路由对外可达；两个端点对 file 参数仅调用 validators.mandatory 检查其存在，随后 strings.concat 将其原样拼接在固定前缀 /etc/system/openai/pdf/ 之后并交给 io.stream.open-file 打开。路径解析由 magic.library 插件的 RootResolver.AbsolutePath() 完成，该方法在 2026 年 4 月的加固后仅以 Path.GetFullPath 规范化并校验最终路径仍位于应用 files/ 根目录前缀之内，不限制到端点预期的 /etc/system/openai/pdf/ 子目录，实际读取由 magic.node.extensions 的 StreamService.OpenFileAsync 直接调用 File.OpenRead 执行。未授权远程攻击者因此可用 ../ 序列读取 files/ 根目录内任意文件：读取 files/config/appsettings.json 获得 magic:auth:secret（HS256 JWT 签名密钥）后，由于 Initializer.cs 以 ValidateIssuer=false、ValidateAudience=false 校验令牌，攻击者可离线伪造 role:root 的 JWT，再调用仅 root 可用的 /magic/system/evaluator/evaluate 端点执行任意 Hyperlambda，其中 system.execute 槽经 System.Diagnostics.Process 启动操作系统进程，最终以后端服务账户身份执行任意命令；同一遍历还可读取 files/data/magic.db，获得全部用户账号与 bcrypt 口令哈希。\n修复版本中通过在 download-pdf.get.hl 与 download-txt.get.hl 的 file 参数上增加 validators.regex 白名单校验（正则 ^(?!.*\\.\\.)[^/\\\\]+$，仅接受不含 ..、/ 或 \\ 的纯文件名），使携带路径分隔符或父目录引用的输入在拼接前即被拒绝，从入口处消除路径遍历；同一提交还对 include-chatbot.js.get.hl、include-javascript.js.get.hl、include-style-search.get.hl 三个端点加入相同校验。该修复随 v23.5.19（2026-09-09）发布，并已并入 v24.5.0 及之后的 24.x 维护线，自托管用户应升级至 v23.5.19 或更高、或 v24.5.0 及以上版本。",
+    "effects": [
+      {
+        "comp_name": "magic",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[15.7.0,23.5.19)",
+            "min_fixed_version": "23.5.19",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "默认可利用",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "路径遍历",
+    "kind_en": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+    "last_modified_time": "2026-12-31",
+    "level": "Critical",
+    "mps_id": "MPS-0hjn-p8bt",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2026-12-31",
+    "reference_url_list": [
+      {
+        "url": "https://www.oscs1024.com/hd/MPS-0hjn-p8bt",
+        "name": "https://www.oscs1024.com/hd/MPS-0hjn-p8bt"
+      },
+      {
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162879",
+        "name": "https://nvd.nist.gov/vuln/detail/CVE-2026-162879"
+      },
+      {
+        "url": "https://github.com/polterguy/magic/security/advisories/GHSA-8vp3-87h4-27jc",
+        "name": "GitHub Security Advisory (GHSA-8vp3-87h4-27jc)"
+      },
+      {
+        "url": "https://github.com/polterguy/magic/commit/a2e07fae642229cc8582c0cd41f66ff4d03fb455",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/polterguy/magic/releases/tag/v23.5.19",
+        "name": "magic v23.5.19 Release Notes"
+      },
+      {
+        "url": "https://github.com/polterguy/magic/blob/v23.5.18/backend/files/system/openai/download-pdf.get.hl#L12-L28",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/polterguy/magic/blob/v23.5.18/backend/files/system/openai/download-txt.get.hl#L12-L28",
+        "name": ""
+      },
+      {
+        "url": "https://www.vulncheck.com/advisories/magic-before-23.5.19-unauthenticated-path-traversal-via-download-pdf-and-download-txt",
+        "name": "VulnCheck Advisory: Magic before 23.5.19 Unauthenticated Path Traversal via download-pdf and download-txt"
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "终端软件"
+    ],
+    "title": "Magic文件下载端点路径遍历致远程代码执行漏洞"
+  },
+  "first_saved_at": "2026-12-31T03:20:04+00:00"
+}
