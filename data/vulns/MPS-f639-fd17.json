@@ -1,0 +1,123 @@
+{
+  "saved_at": "2027-01-01T23:08:20+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-f639-fd17",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-102617",
+    "cvss": {},
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-470",
+    "description": "Apache Kyuubi 是 Apache 软件基金会的开源分布式 SQL 网关，为数据湖和大数据平台提供多租户的 Spark、Flink 等引擎 Thrift JDBC 查询接入；kyuubi-hive-jdbc 是随 Kyuubi 发布并上传 Maven 中央仓库的 Hive JDBC 兼容客户端驱动，Java 应用通过该驱动连接 Kyuubi 或其他 Hive 兼容服务端执行查询。\n受影响版本中，客户端驱动在建立连接和执行请求时按服务端返回的 TStatus 状态对象构造异常：KyuubiConnection.openSession() 通过 Utils.verifySuccess() 对非成功状态构造 KyuubiSQLException(TStatus)，该构造器把服务端可控的 infoMessages 消息列表交给 KyuubiSQLException.toCause() 解析；toCause() 按首行 '*异常类名:消息:栈帧数:偏移' 格式提取服务端提供的类名并调用 newInstance()，newInstance() 经 DynConstructors.impl(className, String.class) 加载该类名，其内部 Class.forName(className, true, loader) 在未做 Throwable 类型校验前加载并初始化该类，静态初始化块随连接错误处理在客户端 JVM 中执行。处于服务端位置的未授权远程攻击者（恶意或已被入侵的 Kyuubi 兼容服务端，或对未加密会话的中间人）可让客户端加载并初始化其 classpath 上的任意类；当 classpath 中存在静态初始化块可被利用的类时，可导致客户端 JVM 任意代码执行，无合适 gadget 类时仍可触发任意类初始化副作用，并以 ExceptionInInitializerError 干扰客户端异常处理流程。\n修复版本中通过新增的 DynClasses.loadSubclass() 反转加载与校验顺序：先以 Class.forName(className, false, loader) 不初始化地加载类，再经 asSubclass(Throwable.class) 校验类型，校验通过后才用 DynConstructors 构造异常实例；KyuubiSQLException.newInstance() 改用该方法，类名不可用或类型不符时回退为 RuntimeException 并补充捕获 NoClassDefFoundError，服务端可控类名不再触发任意类加载与初始化。该修复随 Apache Kyuubi 1.12.1 发布，用户应升级至 1.12.1 或更高版本。",
+    "effects": [
+      {
+        "comp_name": "org.apache.kyuubi:kyuubi-hive-jdbc",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[1.6.0,1.12.1)",
+            "min_fixed_version": "1.12.1",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "客户端应用需使用受影响版本的 kyuubi-hive-jdbc 驱动连接攻击者可控或已被入侵的 Kyuubi 兼容服务端，或连接未加密、可被中间人劫持的会话。；特殊配置：客户端 JVM classpath 中需存在静态初始化块或字符串构造器可被利用的 gadget 类，否则仅能触发任意类加载初始化副作用。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "使用外部可控制的输入来选择类或代码（不安全的反射）",
+    "kind_en": "使用外部控制输入来选择类或代码（“不安全反射”）",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-f639-fd17",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2027/01/01/5",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/kyuubi/commit/f76bb9e5f19ee88bfb963974a43aa1f601ef2de7",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "Kyuubi Hive JDBC 驱动任意类初始化客户端远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-102617",
+    "cvss": {},
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-470",
+    "description": "Apache Kyuubi 是 Apache 软件基金会的开源分布式 SQL 网关，为数据湖和大数据平台提供多租户的 Spark、Flink 等引擎 Thrift JDBC 查询接入；kyuubi-hive-jdbc 是随 Kyuubi 发布并上传 Maven 中央仓库的 Hive JDBC 兼容客户端驱动，Java 应用通过该驱动连接 Kyuubi 或其他 Hive 兼容服务端执行查询。\n受影响版本中，客户端驱动在建立连接和执行请求时按服务端返回的 TStatus 状态对象构造异常：KyuubiConnection.openSession() 通过 Utils.verifySuccess() 对非成功状态构造 KyuubiSQLException(TStatus)，该构造器把服务端可控的 infoMessages 消息列表交给 KyuubiSQLException.toCause() 解析；toCause() 按首行 '*异常类名:消息:栈帧数:偏移' 格式提取服务端提供的类名并调用 newInstance()，newInstance() 经 DynConstructors.impl(className, String.class) 加载该类名，其内部 Class.forName(className, true, loader) 在未做 Throwable 类型校验前加载并初始化该类，静态初始化块随连接错误处理在客户端 JVM 中执行。处于服务端位置的未授权远程攻击者（恶意或已被入侵的 Kyuubi 兼容服务端，或对未加密会话的中间人）可让客户端加载并初始化其 classpath 上的任意类；当 classpath 中存在静态初始化块可被利用的类时，可导致客户端 JVM 任意代码执行，无合适 gadget 类时仍可触发任意类初始化副作用，并以 ExceptionInInitializerError 干扰客户端异常处理流程。\n修复版本中通过新增的 DynClasses.loadSubclass() 反转加载与校验顺序：先以 Class.forName(className, false, loader) 不初始化地加载类，再经 asSubclass(Throwable.class) 校验类型，校验通过后才用 DynConstructors 构造异常实例；KyuubiSQLException.newInstance() 改用该方法，类名不可用或类型不符时回退为 RuntimeException 并补充捕获 NoClassDefFoundError，服务端可控类名不再触发任意类加载与初始化。该修复随 Apache Kyuubi 1.12.1 发布，用户应升级至 1.12.1 或更高版本。",
+    "effects": [
+      {
+        "comp_name": "org.apache.kyuubi:kyuubi-hive-jdbc",
+        "ecosystem": "maven",
+        "versions": [
+          {
+            "affected_version": "[1.6.0,1.12.1)",
+            "min_fixed_version": "1.12.1",
+            "repository": "maven",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "客户端应用需使用受影响版本的 kyuubi-hive-jdbc 驱动连接攻击者可控或已被入侵的 Kyuubi 兼容服务端，或连接未加密、可被中间人劫持的会话。；特殊配置：客户端 JVM classpath 中需存在静态初始化块或字符串构造器可被利用的 gadget 类，否则仅能触发任意类加载初始化副作用。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "使用外部可控制的输入来选择类或代码（不安全的反射）",
+    "kind_en": "Use of Externally-Controlled Input to Select Classes or Code ('Unsafe Reflection')",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-f639-fd17",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://www.openwall.com/lists/oss-security/2027/01/01/5",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/apache/kyuubi/commit/f76bb9e5f19ee88bfb963974a43aa1f601ef2de7",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "java",
+      "开源"
+    ],
+    "title": "Kyuubi Hive JDBC 驱动任意类初始化客户端远程代码执行漏洞"
+  },
+  "first_saved_at": "2027-01-01T23:08:20+00:00"
+}

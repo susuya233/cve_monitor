@@ -1,0 +1,237 @@
+{
+  "saved_at": "2027-01-01T23:08:19+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-tbfs-lc2o",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163799",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "AV:N/AC:L/Au:S/C:C/I:C/A:C",
+          "severity": "high",
+          "base_score": 9
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H/E:P/RL:X/RC:C",
+          "severity": "critical",
+          "base_score": 9.9
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.9
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-78",
+    "description": "DAP-1360 是 D-Link（友讯）面向家庭与 SOHO 场景的无线 N300 接入点设备，固件闭源，6.15E.UB01 为最终版本，产品已停止维护。设备 Web 管理服务由 /cgi-bin/webupg 等 CGI 程序实现，负责固件升级、配置读取等管理功能。\n受影响版本中，固件在 /cgi-bin/webupg 内保留一个未公开的功能入口：POST 请求第一个变量为 name=shell 时，请求在会话校验函数 UPGCGI_CheckAuth 通过后进入处理函数 UPGCGI_WebShell。该函数读取 POST 变量 key 与 cmd，把 key 与硬编码口令 twmode 比对，匹配后将 cmd 拼接为“cmd 2>&1”写入 256 字节缓冲区，再调用 popen() 以 root 权限执行（CGI 进程以 root 运行），并把命令输出写回 HTTP 响应体。持有任意有效管理会话的攻击者发送一条 POST 请求可获得交互式 root 命令执行能力，导致设备完全失陷、配置篡改与向所连内网的横向移动。出厂页面 /factory_mode.html 无需登录即可读取，其隐藏界面（在 MAC 输入框按 Ctrl+X 唤出 shell 面板）提交的正是同一请求，向未认证访问者泄露该后门的存在。6.08b01 的会话 ID 由时间种子伪随机数生成、可以预测，攻击者可伪造会话 Cookie，构成无需凭据的远程 root 命令执行链条；6.15E.UB01 把会话种子改为读取 /dev/urandom，但保留了该 WebShell 接口。\n修复版本中通过，无可用补丁：产品已停止维护，最终版本 6.15E.UB01 相对 6.08b01 的更新仅在 UPGCGI_WebShell 内把 sprintf 替换为 snprintf，popen 执行与硬编码口令 twmode 均被保留，两个受影响版本均可被利用。建议将存量 DAP-1360 设备退役并更换为仍在支持周期的产品；过渡期将 Web 管理界面限制在可信管理网段、禁止暴露公网，并在边界设备上拦截携带 name=shell 与 key=twmode 的 /cgi-bin/webupg 请求。上述措施只能缩小攻击面，无法消除固件内置的后门。",
+    "effects": [
+      {
+        "comp_name": "dap-1360",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[6.08b01,6.08b01]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [
+              {
+                "description": "厂商已停止维护且无可用补丁，无法通过固件更新消除该后门。建议将存量 DAP-1360 退役并更换为仍在支持周期的设备；过渡期把 Web 管理界面限定在可信管理网段、禁止暴露公网，并在边界设备拦截携带 name=shell、key=twmode 的 /cgi-bin/webupg 请求。",
+                "type": "缓解措施"
+              }
+            ],
+            "upstream": true
+          },
+          {
+            "affected_version": "[6.15E.UB01,6.15E.UB01]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须持有目标设备 Web 管理界面的有效登录会话（sessionid Cookie），随后向 /cgi-bin/webupg 发送 name=shell 与 key=twmode 的 POST 请求。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "OS命令注入",
+    "kind_en": "操作系统命令中使用的特殊元素的不正确中和（“操作系统命令注入”）",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-tbfs-lc2o",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://vuldb.com/vuln/468420",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ruanyi101/router-firmware-security-advisories/tree/main/d-link/dap-1360/6.15e.ub01__latest_firmware__eol__also_verified_on_6.08b01/DAP1360-F1",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "D-Link DAP-1360 webupg 隐藏 WebShell 命令注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163799",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "AV:N/AC:L/Au:S/C:C/I:C/A:C",
+          "severity": "high",
+          "base_score": 9
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H/E:P/RL:X/RC:C",
+          "severity": "critical",
+          "base_score": 9.9
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.9
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "cna@vuldb.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.6
+        }
+      ]
+    },
+    "cvss_score": 8.6,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-78",
+    "description": "DAP-1360 是 D-Link（友讯）面向家庭与 SOHO 场景的无线 N300 接入点设备，固件闭源，6.15E.UB01 为最终版本，产品已停止维护。设备 Web 管理服务由 /cgi-bin/webupg 等 CGI 程序实现，负责固件升级、配置读取等管理功能。\n受影响版本中，固件在 /cgi-bin/webupg 内保留一个未公开的功能入口：POST 请求第一个变量为 name=shell 时，请求在会话校验函数 UPGCGI_CheckAuth 通过后进入处理函数 UPGCGI_WebShell。该函数读取 POST 变量 key 与 cmd，把 key 与硬编码口令 twmode 比对，匹配后将 cmd 拼接为“cmd 2>&1”写入 256 字节缓冲区，再调用 popen() 以 root 权限执行（CGI 进程以 root 运行），并把命令输出写回 HTTP 响应体。持有任意有效管理会话的攻击者发送一条 POST 请求可获得交互式 root 命令执行能力，导致设备完全失陷、配置篡改与向所连内网的横向移动。出厂页面 /factory_mode.html 无需登录即可读取，其隐藏界面（在 MAC 输入框按 Ctrl+X 唤出 shell 面板）提交的正是同一请求，向未认证访问者泄露该后门的存在。6.08b01 的会话 ID 由时间种子伪随机数生成、可以预测，攻击者可伪造会话 Cookie，构成无需凭据的远程 root 命令执行链条；6.15E.UB01 把会话种子改为读取 /dev/urandom，但保留了该 WebShell 接口。\n修复版本中通过，无可用补丁：产品已停止维护，最终版本 6.15E.UB01 相对 6.08b01 的更新仅在 UPGCGI_WebShell 内把 sprintf 替换为 snprintf，popen 执行与硬编码口令 twmode 均被保留，两个受影响版本均可被利用。建议将存量 DAP-1360 设备退役并更换为仍在支持周期的产品；过渡期将 Web 管理界面限制在可信管理网段、禁止暴露公网，并在边界设备上拦截携带 name=shell 与 key=twmode 的 /cgi-bin/webupg 请求。上述措施只能缩小攻击面，无法消除固件内置的后门。",
+    "effects": [
+      {
+        "comp_name": "dap-1360",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[6.08b01,6.08b01]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [
+              {
+                "description": "厂商已停止维护且无可用补丁，无法通过固件更新消除该后门。建议将存量 DAP-1360 退役并更换为仍在支持周期的设备；过渡期把 Web 管理界面限定在可信管理网段、禁止暴露公网，并在边界设备拦截携带 name=shell、key=twmode 的 /cgi-bin/webupg 请求。",
+                "type": "缓解措施"
+              }
+            ],
+            "upstream": true
+          },
+          {
+            "affected_version": "[6.15E.UB01,6.15E.UB01]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须持有目标设备 Web 管理界面的有效登录会话（sessionid Cookie），随后向 /cgi-bin/webupg 发送 name=shell 与 key=twmode 的 POST 请求。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "OS命令注入",
+    "kind_en": "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-tbfs-lc2o",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://vuldb.com/vuln/468420",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ruanyi101/router-firmware-security-advisories/tree/main/d-link/dap-1360/6.15e.ub01__latest_firmware__eol__also_verified_on_6.08b01/DAP1360-F1",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "D-Link DAP-1360 webupg 隐藏 WebShell 命令注入漏洞"
+  },
+  "first_saved_at": "2027-01-01T23:08:19+00:00"
+}
