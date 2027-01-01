@@ -1,0 +1,165 @@
+{
+  "saved_at": "2027-01-01T01:06:31+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-cp5d-wj48",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用已释放的内存区域。当一个对象被释放后，程序可能继续引用该内存地址，导致使用了无效的内存。攻击者可以利用这个漏洞，通过修改已释放的内存内容来执行恶意代码或者获取敏感信息。",
+        "title": "什么是UAF"
+      },
+      {
+        "content": "- 悬空指针攻击：攻击者利用程序中的已释放指针，重新分配内存并故意将指针指向已释放的内存区域。然后，当程序继续使用该指针时，攻击者可以执行恶意代码或者篡改内存数据。\r\n- 虚函数表劫持：针对面向对象的程序，攻击者可以通过修改已释放对象的虚函数表（VTable）指针，来改变程序的行为。攻击者可以控制程序执行任意代码或者调用任意函数。\r\n- 堆喷射：攻击者通过大量分配和释放特定大小的内存块，以创建特定的内存布局。然后，攻击者可以利用UAF漏洞来操作特定的内存块，例如修改函数指针，从而实现代码执行。",
+        "title": "UAF常见的攻击方式"
+      },
+      {
+        "content": "- 释放后置空指针：在释放内存后，立即将指针置为空，防止后续误用。\r\n- 使用析构函数：在对象被释放时，使用析构函数来清理相关资源，避免UAF漏洞的发生。\r\n- 使用引用计数或垃圾回收机制：引入引用计数或垃圾回收机制可以自动处理内存释放，减少UAF的发生。\r\n- 使用现代化的编程语言和框架：现代编程语言和框架通常具有内存管理机制，如自动内存回收和强类型检查，可以有效减少UAF漏洞的发生。\r\n- 定期更新和修复：及时更新和修复软件，包括操作系统、应用程序和库文件，以防止已知的UAF漏洞被攻击利用。",
+        "title": "如何预防UAF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163731",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ]
+    },
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-416",
+    "description": "uFTP 是一个以 C 语言实现的开源轻量级 FTP/FTPS 服务器（GitHub 仓库 kingk85/uFTP），面向嵌入式设备与简单部署场景，支持 TLS 加密、多客户端并发连接与 IPv6。\n受影响版本中，已认证的 FTP 用户发起 LIST、NLST 或 STAT 目录列表时，控制线程在 parseCommandList()（ftpCommandElaborate.c）中经 cleanDynamicStringDataType() 释放并重新分配客户端共享的动态字符串 listPath，而先前启动的列表工作线程已在 writeListDataInfoToSocket()（ftpData.c）中取得 listPath.text 的原始指针并调用 FILE_GetDirectoryInodeList()（library/fileManagement.c）逐条解引用 DirectoryInodeName 遍历目录；控制线程处理新命令时未停止正在运行的列表工作线程，也未与其同步，目录越大遍历窗口越长。拥有有效 FTP 账号的远程攻击者在前一次大型目录列表仍在进行时再发送一条 LIST、NLST 或 STAT，可令工作线程在已释放并重新分配的内存上继续操作，形成堆释放后重用，导致守护进程崩溃或读取被重新分配的堆内容。\n修复版本中通过 uFTP 4.2.0 重构目录列表处理消除该缺陷：新增 replyIfDataChannelNotUsable() 在数据通道已被列表占用时直接以 425 拒绝新的 LIST/NLST；parseCommandStat() 改用本地 statPath 与 statCommand 副本，不再读写共享的 listPath 与 workerData.ftpCommand；writeListDataInfoToSocket() 改为显式接收 thePath 与 theOptions 参数，不再读取共享客户端字段；handleThreadReuse() 在复用前置位 stopRequested 并等待旧线程退出，startDataWorker() 在 pthread_create 前于控制线程置位线程状态标志。上述改动使控制线程与列表工作线程无法再并发操作同一份路径内存。",
+    "effects": [
+      {
+        "comp_name": "uftp",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,4.2.0)",
+            "min_fixed_version": "4.2.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "拥有目标服务器的有效 FTP 用户账号。；前一次 LIST 或 NLST 目录列表仍在进行时发送第二条 LIST、NLST 或 STAT 命令，目标目录条目越多竞态窗口越长。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "UAF",
+    "kind_en": "免费后使用",
+    "last_modified_time": "2027-01-01",
+    "level": "High",
+    "mps_id": "MPS-cp5d-wj48",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-01",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/kingk85/uFTP/security/advisories/GHSA-47h5-7ffq-cc8q",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/kingk85/uFTP/commit/3cceb67fe6f7aaad6ca6b90bf092b51ab220c766",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "uFTP 共享列表路径竞态堆释放后重用漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序使用已释放的内存区域。当一个对象被释放后，程序可能继续引用该内存地址，导致使用了无效的内存。攻击者可以利用这个漏洞，通过修改已释放的内存内容来执行恶意代码或者获取敏感信息。",
+        "title": "什么是UAF"
+      },
+      {
+        "content": "- 悬空指针攻击：攻击者利用程序中的已释放指针，重新分配内存并故意将指针指向已释放的内存区域。然后，当程序继续使用该指针时，攻击者可以执行恶意代码或者篡改内存数据。\r\n- 虚函数表劫持：针对面向对象的程序，攻击者可以通过修改已释放对象的虚函数表（VTable）指针，来改变程序的行为。攻击者可以控制程序执行任意代码或者调用任意函数。\r\n- 堆喷射：攻击者通过大量分配和释放特定大小的内存块，以创建特定的内存布局。然后，攻击者可以利用UAF漏洞来操作特定的内存块，例如修改函数指针，从而实现代码执行。",
+        "title": "UAF常见的攻击方式"
+      },
+      {
+        "content": "- 释放后置空指针：在释放内存后，立即将指针置为空，防止后续误用。\r\n- 使用析构函数：在对象被释放时，使用析构函数来清理相关资源，避免UAF漏洞的发生。\r\n- 使用引用计数或垃圾回收机制：引入引用计数或垃圾回收机制可以自动处理内存释放，减少UAF的发生。\r\n- 使用现代化的编程语言和框架：现代编程语言和框架通常具有内存管理机制，如自动内存回收和强类型检查，可以有效减少UAF漏洞的发生。\r\n- 定期更新和修复：及时更新和修复软件，包括操作系统、应用程序和库文件，以防止已知的UAF漏洞被攻击利用。",
+        "title": "如何预防UAF"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163731",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 7.5
+        }
+      ]
+    },
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-416",
+    "description": "uFTP 是一个以 C 语言实现的开源轻量级 FTP/FTPS 服务器（GitHub 仓库 kingk85/uFTP），面向嵌入式设备与简单部署场景，支持 TLS 加密、多客户端并发连接与 IPv6。\n受影响版本中，已认证的 FTP 用户发起 LIST、NLST 或 STAT 目录列表时，控制线程在 parseCommandList()（ftpCommandElaborate.c）中经 cleanDynamicStringDataType() 释放并重新分配客户端共享的动态字符串 listPath，而先前启动的列表工作线程已在 writeListDataInfoToSocket()（ftpData.c）中取得 listPath.text 的原始指针并调用 FILE_GetDirectoryInodeList()（library/fileManagement.c）逐条解引用 DirectoryInodeName 遍历目录；控制线程处理新命令时未停止正在运行的列表工作线程，也未与其同步，目录越大遍历窗口越长。拥有有效 FTP 账号的远程攻击者在前一次大型目录列表仍在进行时再发送一条 LIST、NLST 或 STAT，可令工作线程在已释放并重新分配的内存上继续操作，形成堆释放后重用，导致守护进程崩溃或读取被重新分配的堆内容。\n修复版本中通过 uFTP 4.2.0 重构目录列表处理消除该缺陷：新增 replyIfDataChannelNotUsable() 在数据通道已被列表占用时直接以 425 拒绝新的 LIST/NLST；parseCommandStat() 改用本地 statPath 与 statCommand 副本，不再读写共享的 listPath 与 workerData.ftpCommand；writeListDataInfoToSocket() 改为显式接收 thePath 与 theOptions 参数，不再读取共享客户端字段；handleThreadReuse() 在复用前置位 stopRequested 并等待旧线程退出，startDataWorker() 在 pthread_create 前于控制线程置位线程状态标志。上述改动使控制线程与列表工作线程无法再并发操作同一份路径内存。",
+    "effects": [
+      {
+        "comp_name": "uftp",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,4.2.0)",
+            "min_fixed_version": "4.2.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "拥有目标服务器的有效 FTP 用户账号。；前一次 LIST 或 NLST 目录列表仍在进行时发送第二条 LIST、NLST 或 STAT 命令，目标目录条目越多竞态窗口越长。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "UAF",
+    "kind_en": "Use After Free",
+    "last_modified_time": "2027-01-01",
+    "level": "High",
+    "mps_id": "MPS-cp5d-wj48",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-01",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/kingk85/uFTP/security/advisories/GHSA-47h5-7ffq-cc8q",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/kingk85/uFTP/commit/3cceb67fe6f7aaad6ca6b90bf092b51ab220c766",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "uFTP 共享列表路径竞态堆释放后重用漏洞"
+  },
+  "first_saved_at": "2027-01-01T01:06:31+00:00"
+}

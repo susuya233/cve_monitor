@@ -1,0 +1,151 @@
+{
+  "saved_at": "2027-01-01T01:06:29+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-kqhv-gl34",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163734",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ]
+    },
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N",
+    "cwe": "CWE-88",
+    "description": "webbrowser 是 Rust 生态中用于调用系统浏览器打开链接的开源 crate，源码托管在 GitHub 仓库 amodm/webbrowser-rs，采用 Apache-2.0 许可，常被桌面应用、命令行工具和后台服务用于打开登录授权、文档等外部链接，截至 2026-12-31 在 crates.io 累计下载约 7569 万次。\n受影响版本中，Unix 平台 src/unix.rs 的 try_with_browser_env() 负责处理 BROWSER 环境变量模板：该函数先用 replace(\"%s\", url) 把调用方传入的 URL 替换进模板字符串，再用 split_ascii_whitespace() 对替换后的整段字符串切分出浏览器命令行参数；src/lib.rs 的 TargetType::try_from 会把能被 url::Url::parse 解析的字符串识别为 URL，而部分非 HTTP(S) 协议的 URL 解析后仍保留空格。未授权远程攻击者只需让目标应用打开一条含空格的非 HTTP(S) 链接，URL 中的空格在切分时成为新的参数边界，攻击者由此可向启动的浏览器注入任意命令行选项。漏洞报告者已在 Chromium 上复现：注入 --remote-debugging-port 后本机暴露 DevTools 调试端点，注入 --proxy-server 后浏览器流量被重定向到攻击者控制的代理；实际可注入的参数与后果取决于应用启动的浏览器。利用前提是运行环境设置了含 %s 的 BROWSER 模板（例如 BROWSER=chromium %s）。\n修复版本中通过新增的 browser_env_cmd_arr() 调整了处理顺序：先对 BROWSER 模板按空白切分出各参数，再在每个参数内部执行 %s、%c、%% 替换，URL 始终保持为单个参数，无法再制造新的参数边界，修复随 1.2.2 版本发布并补充了对应回归测试；仅需要打开 HTTP(S) 链接的应用还可启用 crate 的 hardened feature 作为纵深防御。",
+    "effects": [
+      {
+        "comp_name": "webbrowser",
+        "ecosystem": "cargo",
+        "versions": [
+          {
+            "affected_version": "[0.2.2,1.2.2)",
+            "min_fixed_version": "1.2.2",
+            "repository": "cargo",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "常见配置：运行环境设置了含 %s 占位符的 BROWSER 环境变量模板（如 BROWSER=chromium %s），该变量在 Unix 系统上默认未设置。；目标应用以攻击者可控的 URL 调用 webbrowser::open() 等公开接口，且该 URL 为解析后仍保留空格的非 HTTP(S) 协议（如自定义 scheme）。；受害者需触发应用打开该 URL，例如点击攻击者提供的链接。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "参数注入或修改",
+    "kind_en": "命令中参数分隔符的不正确中和（“参数注入”）",
+    "last_modified_time": "2027-01-01",
+    "level": "High",
+    "mps_id": "MPS-kqhv-gl34",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-01",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/amodm/webbrowser-rs/security/advisories/GHSA-2ph8-5cr8-hr33",
+        "name": ""
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2026-0257.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/amodm/webbrowser-rs/commit/31d1b924885551c0e553909d27c738ca6958a0f3",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "rust",
+      "开源",
+      "终端软件"
+    ],
+    "title": "webbrowser crate Unix BROWSER 处理浏览器参数注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163734",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N",
+          "severity": "high",
+          "base_score": 8.1
+        }
+      ]
+    },
+    "cvss_score": 8.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N",
+    "cwe": "CWE-88",
+    "description": "webbrowser 是 Rust 生态中用于调用系统浏览器打开链接的开源 crate，源码托管在 GitHub 仓库 amodm/webbrowser-rs，采用 Apache-2.0 许可，常被桌面应用、命令行工具和后台服务用于打开登录授权、文档等外部链接，截至 2026-12-31 在 crates.io 累计下载约 7569 万次。\n受影响版本中，Unix 平台 src/unix.rs 的 try_with_browser_env() 负责处理 BROWSER 环境变量模板：该函数先用 replace(\"%s\", url) 把调用方传入的 URL 替换进模板字符串，再用 split_ascii_whitespace() 对替换后的整段字符串切分出浏览器命令行参数；src/lib.rs 的 TargetType::try_from 会把能被 url::Url::parse 解析的字符串识别为 URL，而部分非 HTTP(S) 协议的 URL 解析后仍保留空格。未授权远程攻击者只需让目标应用打开一条含空格的非 HTTP(S) 链接，URL 中的空格在切分时成为新的参数边界，攻击者由此可向启动的浏览器注入任意命令行选项。漏洞报告者已在 Chromium 上复现：注入 --remote-debugging-port 后本机暴露 DevTools 调试端点，注入 --proxy-server 后浏览器流量被重定向到攻击者控制的代理；实际可注入的参数与后果取决于应用启动的浏览器。利用前提是运行环境设置了含 %s 的 BROWSER 模板（例如 BROWSER=chromium %s）。\n修复版本中通过新增的 browser_env_cmd_arr() 调整了处理顺序：先对 BROWSER 模板按空白切分出各参数，再在每个参数内部执行 %s、%c、%% 替换，URL 始终保持为单个参数，无法再制造新的参数边界，修复随 1.2.2 版本发布并补充了对应回归测试；仅需要打开 HTTP(S) 链接的应用还可启用 crate 的 hardened feature 作为纵深防御。",
+    "effects": [
+      {
+        "comp_name": "webbrowser",
+        "ecosystem": "cargo",
+        "versions": [
+          {
+            "affected_version": "[0.2.2,1.2.2)",
+            "min_fixed_version": "1.2.2",
+            "repository": "cargo",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "常见配置：运行环境设置了含 %s 占位符的 BROWSER 环境变量模板（如 BROWSER=chromium %s），该变量在 Unix 系统上默认未设置。；目标应用以攻击者可控的 URL 调用 webbrowser::open() 等公开接口，且该 URL 为解析后仍保留空格的非 HTTP(S) 协议（如自定义 scheme）。；受害者需触发应用打开该 URL，例如点击攻击者提供的链接。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "参数注入或修改",
+    "kind_en": "Improper Neutralization of Argument Delimiters in a Command ('Argument Injection')",
+    "last_modified_time": "2027-01-01",
+    "level": "High",
+    "mps_id": "MPS-kqhv-gl34",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-01",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/amodm/webbrowser-rs/security/advisories/GHSA-2ph8-5cr8-hr33",
+        "name": ""
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2026-0257.html",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/amodm/webbrowser-rs/commit/31d1b924885551c0e553909d27c738ca6958a0f3",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "rust",
+      "开源",
+      "终端软件"
+    ],
+    "title": "webbrowser crate Unix BROWSER 处理浏览器参数注入漏洞"
+  },
+  "first_saved_at": "2027-01-01T01:06:29+00:00"
+}

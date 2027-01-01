@@ -1,0 +1,139 @@
+{
+  "saved_at": "2027-01-01T01:06:32+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-gak3-1ftz",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163730",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:L",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:L",
+    "cwe": "CWE-488",
+    "description": "uFTP 是一款使用 C 语言开发的开源轻量级 FTP 服务器，面向服务器和嵌入式 ARM 设备，支持标准 FTP 控制命令以及主动、被动模式数据传输。\n受影响版本中，ftpData.c 的 resetWorkerData() 将 workerData.socketConnection 和 workerData.passiveListeningSocket 初始化为 0，而不是表示未打开的 -1；dataChannel/dataChannel.c 的 workerCleanup() 在数据通道工作线程退出时无条件对这两个字段调用 shutdown() 和 close()。具备普通 FTP 账号的远程攻击者发送 PORT 命令并触发主动模式数据连接失败后，工作线程清理会把仍为 0 的 passiveListeningSocket 当作有效描述符关闭，释放进程的描述符 0；随后接受的下一个受害用户控制连接会获得描述符 0。攻击者再次触发失败的数据通道清理时，close(0) 会关闭受害用户正在使用的控制连接，而受害用户槽位仍保持 socketIsConnected = 1 和已认证登录状态。攻击者随后建立一条被分配到描述符 0 的新连接，控制循环按槽位顺序遍历客户端，低索引的受害用户槽位会先读取描述符 0 上的数据，并以受害用户的身份和主目录执行攻击者发送的 FTP 命令。\n修复版本中通过将 resetWorkerData() 中 workerData.socketConnection 和 workerData.passiveListeningSocket 的初始值改为 -1，并在 workerCleanup() 中仅当描述符大于等于 0 时执行 shutdown() 和 close()，避免工作线程清理时误关闭描述符 0，从而阻断控制连接描述符与客户端槽位错配及跨用户会话混淆。",
+    "effects": [
+      {
+        "comp_name": "uftp",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,4.2.0)",
+            "min_fixed_version": "4.2.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须拥有可登录的普通 FTP 账号。；须有另一名用户已登录并保持 FTP 控制连接。；攻击者须先后触发两次失败的 PORT 主动模式数据连接以造成描述符 0 复用。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "对错误会话暴露数据元素",
+    "kind_en": "数据元素暴露于错误会话",
+    "last_modified_time": "2027-01-01",
+    "level": "High",
+    "mps_id": "MPS-gak3-1ftz",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-01",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/kingk85/uFTP/security/advisories/GHSA-fcw5-jr4h-4wg2",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/kingk85/uFTP/commit/3cceb67fe6f7aaad6ca6b90bf092b51ab220c766",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "uFTP 数据通道描述符误关闭会话混淆漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163730",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:L",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:L",
+    "cwe": "CWE-488",
+    "description": "uFTP 是一款使用 C 语言开发的开源轻量级 FTP 服务器，面向服务器和嵌入式 ARM 设备，支持标准 FTP 控制命令以及主动、被动模式数据传输。\n受影响版本中，ftpData.c 的 resetWorkerData() 将 workerData.socketConnection 和 workerData.passiveListeningSocket 初始化为 0，而不是表示未打开的 -1；dataChannel/dataChannel.c 的 workerCleanup() 在数据通道工作线程退出时无条件对这两个字段调用 shutdown() 和 close()。具备普通 FTP 账号的远程攻击者发送 PORT 命令并触发主动模式数据连接失败后，工作线程清理会把仍为 0 的 passiveListeningSocket 当作有效描述符关闭，释放进程的描述符 0；随后接受的下一个受害用户控制连接会获得描述符 0。攻击者再次触发失败的数据通道清理时，close(0) 会关闭受害用户正在使用的控制连接，而受害用户槽位仍保持 socketIsConnected = 1 和已认证登录状态。攻击者随后建立一条被分配到描述符 0 的新连接，控制循环按槽位顺序遍历客户端，低索引的受害用户槽位会先读取描述符 0 上的数据，并以受害用户的身份和主目录执行攻击者发送的 FTP 命令。\n修复版本中通过将 resetWorkerData() 中 workerData.socketConnection 和 workerData.passiveListeningSocket 的初始值改为 -1，并在 workerCleanup() 中仅当描述符大于等于 0 时执行 shutdown() 和 close()，避免工作线程清理时误关闭描述符 0，从而阻断控制连接描述符与客户端槽位错配及跨用户会话混淆。",
+    "effects": [
+      {
+        "comp_name": "uftp",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,4.2.0)",
+            "min_fixed_version": "4.2.0",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须拥有可登录的普通 FTP 账号。；须有另一名用户已登录并保持 FTP 控制连接。；攻击者须先后触发两次失败的 PORT 主动模式数据连接以造成描述符 0 复用。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "对错误会话暴露数据元素",
+    "kind_en": "Exposure of Data Element to Wrong Session",
+    "last_modified_time": "2027-01-01",
+    "level": "High",
+    "mps_id": "MPS-gak3-1ftz",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-01",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/kingk85/uFTP/security/advisories/GHSA-fcw5-jr4h-4wg2",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/kingk85/uFTP/commit/3cceb67fe6f7aaad6ca6b90bf092b51ab220c766",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "uFTP 数据通道描述符误关闭会话混淆漏洞"
+  },
+  "first_saved_at": "2027-01-01T01:06:32+00:00"
+}

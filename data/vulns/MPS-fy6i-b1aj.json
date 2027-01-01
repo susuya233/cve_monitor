@@ -1,0 +1,161 @@
+{
+  "saved_at": "2027-01-01T01:06:30+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-fy6i-b1aj",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163733",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-787",
+    "description": "Burn 是 tracel-ai 维护的开源 Rust 深度学习框架，用于训练和运行神经网络模型；burn-ndarray 是其基于 ndarray crate 的 CPU 后端（0.22 版本起被弃用），TensorData 是框架内承载张量字节载荷、形状与数据类型的核心数据结构，NamedMpkFileRecorder、PrettyJsonFileRecorder、BinFileRecorder 等文件记录器在保存与加载模型权重时均以该结构为载体。\n受影响版本中，TensorData 声明的字节长度不变式 bytes.len() == numel(shape) * dtype.size() 只由 new 与 quantized 构造函数经 check_data_len 校验，文件记录器共用的反序列化入口 burn_core::record::tensor::deserialize_data 直接调用派生的 serde Deserialize 实现，公开构造函数 from_bytes 与 from_bytes_vec 同样不做该校验；burn-ndarray 后端的 NdArrayTensor::from_data_owned 依据源码注释中「TensorData 创建时已校验形状」的假设，使用 unsafe 的 ArrayD::from_shape_vec_unchecked(shape, vec) 按 shape 直接构建数组，不再检查向量长度是否匹配。攻击者无需任何权限，构造一个 shape 字段被放大而 bytes 载荷不变的权重记录文件，受害者应用经 Recorder::load 加载后，反序列化得到声称元素数远超实际缓冲区的张量，随后任意张量运算（如 add 运算的 binary_simd_same SIMD 内核）按 shape 声明的规模对原堆缓冲区执行越界读与越界写，越界范围完全由文件中的 shape 字段控制；公开 issue 5353 的 Valgrind 输出显示，4 字节载荷声明 1000 个 f32 元素时 add 运算触发 8 次 32 字节越界读与 8 次 8 字节越界写，NamedMpkFileRecorder、PrettyJsonFileRecorder、BinFileRecorder 三种格式的端到端加载均复现。\n修复版本中通过在 TensorData 的反序列化路径引入未校验的中间结构 TensorDataDe 并以 TryFrom 转换收口：转换时用 checked_mul 累乘 shape 各维再乘以 dtype.size()，结果与 bytes.len() 不一致即拒绝反序列化（存储宽度不同的 QFloat 除外），shape 乘积溢出 usize 的情况一并拒绝；burn-ndarray 的 from_data_owned 同步改用受检的 ArrayD::from_shape_vec，覆盖 burnpack、safetensors 等不经 serde 的 from_bytes 调用方，消除未校验构建路径。修复最早随 v0.22.0-pre.3（2026-08-25）发布，v0.22.0 正式版同样包含。",
+    "effects": [
+      {
+        "comp_name": "burn-ndarray",
+        "ecosystem": "cargo",
+        "versions": [
+          {
+            "affected_version": "[0.17.0,0.22.0-pre.3)",
+            "min_fixed_version": "0.22.0-pre.3",
+            "repository": "cargo",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "受害者应用需加载攻击者提供的模型权重记录文件，对应 NamedMpkFileRecorder、PrettyJsonFileRecorder、BinFileRecorder 的 .mpk、.json、.bin 格式。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "越界写入",
+    "kind_en": "越界写入",
+    "last_modified_time": "2027-01-01",
+    "level": "High",
+    "mps_id": "MPS-fy6i-b1aj",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-01",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/tracel-ai/burn/commit/4b5e356ca592c8662cd4b96427fded62177e562d",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "rust",
+      "开源"
+    ],
+    "title": "Burn TensorData 反序列化长度校验缺失堆越界读写漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163733",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-787",
+    "description": "Burn 是 tracel-ai 维护的开源 Rust 深度学习框架，用于训练和运行神经网络模型；burn-ndarray 是其基于 ndarray crate 的 CPU 后端（0.22 版本起被弃用），TensorData 是框架内承载张量字节载荷、形状与数据类型的核心数据结构，NamedMpkFileRecorder、PrettyJsonFileRecorder、BinFileRecorder 等文件记录器在保存与加载模型权重时均以该结构为载体。\n受影响版本中，TensorData 声明的字节长度不变式 bytes.len() == numel(shape) * dtype.size() 只由 new 与 quantized 构造函数经 check_data_len 校验，文件记录器共用的反序列化入口 burn_core::record::tensor::deserialize_data 直接调用派生的 serde Deserialize 实现，公开构造函数 from_bytes 与 from_bytes_vec 同样不做该校验；burn-ndarray 后端的 NdArrayTensor::from_data_owned 依据源码注释中「TensorData 创建时已校验形状」的假设，使用 unsafe 的 ArrayD::from_shape_vec_unchecked(shape, vec) 按 shape 直接构建数组，不再检查向量长度是否匹配。攻击者无需任何权限，构造一个 shape 字段被放大而 bytes 载荷不变的权重记录文件，受害者应用经 Recorder::load 加载后，反序列化得到声称元素数远超实际缓冲区的张量，随后任意张量运算（如 add 运算的 binary_simd_same SIMD 内核）按 shape 声明的规模对原堆缓冲区执行越界读与越界写，越界范围完全由文件中的 shape 字段控制；公开 issue 5353 的 Valgrind 输出显示，4 字节载荷声明 1000 个 f32 元素时 add 运算触发 8 次 32 字节越界读与 8 次 8 字节越界写，NamedMpkFileRecorder、PrettyJsonFileRecorder、BinFileRecorder 三种格式的端到端加载均复现。\n修复版本中通过在 TensorData 的反序列化路径引入未校验的中间结构 TensorDataDe 并以 TryFrom 转换收口：转换时用 checked_mul 累乘 shape 各维再乘以 dtype.size()，结果与 bytes.len() 不一致即拒绝反序列化（存储宽度不同的 QFloat 除外），shape 乘积溢出 usize 的情况一并拒绝；burn-ndarray 的 from_data_owned 同步改用受检的 ArrayD::from_shape_vec，覆盖 burnpack、safetensors 等不经 serde 的 from_bytes 调用方，消除未校验构建路径。修复最早随 v0.22.0-pre.3（2026-08-25）发布，v0.22.0 正式版同样包含。",
+    "effects": [
+      {
+        "comp_name": "burn-ndarray",
+        "ecosystem": "cargo",
+        "versions": [
+          {
+            "affected_version": "[0.17.0,0.22.0-pre.3)",
+            "min_fixed_version": "0.22.0-pre.3",
+            "repository": "cargo",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "受害者应用需加载攻击者提供的模型权重记录文件，对应 NamedMpkFileRecorder、PrettyJsonFileRecorder、BinFileRecorder 的 .mpk、.json、.bin 格式。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "越界写入",
+    "kind_en": "Out-of-bounds Write",
+    "last_modified_time": "2027-01-01",
+    "level": "High",
+    "mps_id": "MPS-fy6i-b1aj",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-01",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/tracel-ai/burn/commit/4b5e356ca592c8662cd4b96427fded62177e562d",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "AI",
+      "rust",
+      "开源"
+    ],
+    "title": "Burn TensorData 反序列化长度校验缺失堆越界读写漏洞"
+  },
+  "first_saved_at": "2027-01-01T01:06:30+00:00"
+}
