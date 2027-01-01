@@ -1,0 +1,171 @@
+{
+  "saved_at": "2027-01-01T09:09:56+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-yx1e-ql6i",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-156884",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ]
+    },
+    "cvss_score": 9.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-787",
+    "description": "Pexip Infinity 是挪威 Pexip 公司开发的商业闭源软件定义视频会议平台，支持 WebRTC、SIP、H.323 等多种终端接入，常用于企业自建统一通信、内外部会议互通与多方会议场景。\n受影响版本中，未授权远程攻击者可向 Pexip Infinity Conferencing Node（会议节点）的对外网络服务提交畸形输入。CVE.org 记录将该缺陷归类为 CWE-787 越界写入：相关输入在校验不完整的情况下被处理，会触发受影响进程主动中止，造成该节点会议服务中断的拒绝服务，并存在以节点上非特权用户身份远程执行代码的可能。Pexip 官方公告确认该缺陷在默认部署下可被触发，且未提供可用的缓解措施。\n修复版本中通过厂商对相关输入校验逻辑的修正消除上述越界写入风险。Pexip 官方安全公告确认修复版本为 v41.3 与 v42.2，厂商未公开补丁代码与具体修改点，修复范围以官方公告为准，受影响部署应尽快升级至任一修复版本。",
+    "effects": [
+      {
+        "comp_name": "infinity",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[42.0,42.2)",
+            "min_fixed_version": "42.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "(-∞,41.3)",
+            "min_fixed_version": "41.3",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "默认可利用",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "越界写入",
+    "kind_en": "越界写入",
+    "last_modified_time": "2027-01-01",
+    "level": "Critical",
+    "mps_id": "MPS-yx1e-ql6i",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-01",
+    "reference_url_list": [
+      {
+        "url": "https://docs.pexip.com/admin/security_bulletins.htm",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Pexip Infinity 输入校验缺陷致远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-156884",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "cve@mitre.org",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.8
+        }
+      ]
+    },
+    "cvss_score": 9.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe": "CWE-787",
+    "description": "Pexip Infinity 是挪威 Pexip 公司开发的商业闭源软件定义视频会议平台，支持 WebRTC、SIP、H.323 等多种终端接入，常用于企业自建统一通信、内外部会议互通与多方会议场景。\n受影响版本中，未授权远程攻击者可向 Pexip Infinity Conferencing Node（会议节点）的对外网络服务提交畸形输入。CVE.org 记录将该缺陷归类为 CWE-787 越界写入：相关输入在校验不完整的情况下被处理，会触发受影响进程主动中止，造成该节点会议服务中断的拒绝服务，并存在以节点上非特权用户身份远程执行代码的可能。Pexip 官方公告确认该缺陷在默认部署下可被触发，且未提供可用的缓解措施。\n修复版本中通过厂商对相关输入校验逻辑的修正消除上述越界写入风险。Pexip 官方安全公告确认修复版本为 v41.3 与 v42.2，厂商未公开补丁代码与具体修改点，修复范围以官方公告为准，受影响部署应尽快升级至任一修复版本。",
+    "effects": [
+      {
+        "comp_name": "infinity",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[42.0,42.2)",
+            "min_fixed_version": "42.2",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "(-∞,41.3)",
+            "min_fixed_version": "41.3",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "默认可利用",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "越界写入",
+    "kind_en": "Out-of-bounds Write",
+    "last_modified_time": "2027-01-01",
+    "level": "Critical",
+    "mps_id": "MPS-yx1e-ql6i",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-01",
+    "reference_url_list": [
+      {
+        "url": "https://docs.pexip.com/admin/security_bulletins.htm",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Pexip Infinity 输入校验缺陷致远程代码执行漏洞"
+  },
+  "first_saved_at": "2027-01-01T09:09:56+00:00"
+}
