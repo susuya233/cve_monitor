@@ -1,0 +1,155 @@
+{
+  "saved_at": "2027-01-01T17:52:45+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-jrxw-s6vo",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163923",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-915",
+    "description": "jmal-cloud-server（JmalCloud）是一款基于 Java 与 Spring Boot 的开源（MIT 许可证）自托管个人云盘系统，提供文件上传下载、在线编辑、分享链接、图片与视频预览等网盘功能，支持 MongoDB 或关系型数据库存储，常被个人用户与中小团队自行部署用于私有文件管理。\n受影响版本中，UserController 的 PUT /api/user/update 接口仅要求 @Permission(\"sys:user:update\") 权限，该权限默认授予内置 general 角色，普通注册用户默认持有。UserServiceImpl.update() 接收整个 ConsumerDTO，对请求中的 roles、groups 字段不做管理员身份校验，也不比较目标账号与登录用户的归属，原样写入 MyUpdate 后经 userDAO.upsert() 持久化。持有普通用户账号的认证攻击者在请求中提交目标用户 id 与 Administrators 角色对应的角色 id，update() 把该角色集合写入目标用户记录并刷新权限缓存，攻击者由此获得 Administrators 角色并完成权限提升，可控制全部用户数据与文件。同一接口族中的 PUT /api/user/update-pass 与 PUT /api/user/reset-pass 同样只校验 sys:user:update：updatePass() 不验证旧密码也不检查目标归属，可对任意用户 id 设置新密码；resetPass() 将目标密码重置为固定值 jmalcloud，攻击者可借此接管管理员账号。\n修复版本中通过 commit 657533d5 收紧整条链路：UserController 以 @InitBinder 的 allowedFields 白名单限制资料更新可绑定的字段；UserServiceImpl.update() 先经 requireMutationActor() 取得当前登录用户，再用 RoleService.isAdministrator() 判定身份，非管理员仅能修改本人资料，roles、groups、quota 仅管理员分支写入；DAO 层新增 updateExisting() 仅更新已存在记录，并支持以期望密码哈希做原子条件匹配，消除原 upsert() 在目标不存在时插入新记录的行为；updatePass() 增加旧密码验证与 OldPasswordAttemptLimiter 限流，跨用户改密与 resetPass() 收敛为管理员操作且必须显式提交新密码。",
+    "effects": [
+      {
+        "comp_name": "jmal-cloud-server",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.0,2.16.11)",
+            "min_fixed_version": "2.16.11",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须持有目标实例的普通注册用户账号，默认 general 角色自带 sys:user:update 权限。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "动态确定对象属性修改的控制不恰当",
+    "kind_en": "动态确定的对象属性的受控修改不当",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-jrxw-s6vo",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/security/advisories/GHSA-ccmq-hq9w-fwf7",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/commit/657533d589b96eefaa3a824f940e1615595c26ec",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "jmal-cloud-server 用户更新接口批量赋值权限提升漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163923",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-915",
+    "description": "jmal-cloud-server（JmalCloud）是一款基于 Java 与 Spring Boot 的开源（MIT 许可证）自托管个人云盘系统，提供文件上传下载、在线编辑、分享链接、图片与视频预览等网盘功能，支持 MongoDB 或关系型数据库存储，常被个人用户与中小团队自行部署用于私有文件管理。\n受影响版本中，UserController 的 PUT /api/user/update 接口仅要求 @Permission(\"sys:user:update\") 权限，该权限默认授予内置 general 角色，普通注册用户默认持有。UserServiceImpl.update() 接收整个 ConsumerDTO，对请求中的 roles、groups 字段不做管理员身份校验，也不比较目标账号与登录用户的归属，原样写入 MyUpdate 后经 userDAO.upsert() 持久化。持有普通用户账号的认证攻击者在请求中提交目标用户 id 与 Administrators 角色对应的角色 id，update() 把该角色集合写入目标用户记录并刷新权限缓存，攻击者由此获得 Administrators 角色并完成权限提升，可控制全部用户数据与文件。同一接口族中的 PUT /api/user/update-pass 与 PUT /api/user/reset-pass 同样只校验 sys:user:update：updatePass() 不验证旧密码也不检查目标归属，可对任意用户 id 设置新密码；resetPass() 将目标密码重置为固定值 jmalcloud，攻击者可借此接管管理员账号。\n修复版本中通过 commit 657533d5 收紧整条链路：UserController 以 @InitBinder 的 allowedFields 白名单限制资料更新可绑定的字段；UserServiceImpl.update() 先经 requireMutationActor() 取得当前登录用户，再用 RoleService.isAdministrator() 判定身份，非管理员仅能修改本人资料，roles、groups、quota 仅管理员分支写入；DAO 层新增 updateExisting() 仅更新已存在记录，并支持以期望密码哈希做原子条件匹配，消除原 upsert() 在目标不存在时插入新记录的行为；updatePass() 增加旧密码验证与 OldPasswordAttemptLimiter 限流，跨用户改密与 resetPass() 收敛为管理员操作且必须显式提交新密码。",
+    "effects": [
+      {
+        "comp_name": "jmal-cloud-server",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.0,2.16.11)",
+            "min_fixed_version": "2.16.11",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须持有目标实例的普通注册用户账号，默认 general 角色自带 sys:user:update 权限。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "动态确定对象属性修改的控制不恰当",
+    "kind_en": "Improperly Controlled Modification of Dynamically-Determined Object Attributes",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-jrxw-s6vo",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/security/advisories/GHSA-ccmq-hq9w-fwf7",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/commit/657533d589b96eefaa3a824f940e1615595c26ec",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "jmal-cloud-server 用户更新接口批量赋值权限提升漏洞"
+  },
+  "first_saved_at": "2027-01-01T17:52:45+00:00"
+}

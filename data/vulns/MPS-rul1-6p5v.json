@@ -1,0 +1,189 @@
+{
+  "saved_at": "2027-01-01T17:52:42+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-rul1-6p5v",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163919",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-22",
+    "description": "jmal-cloud-server 是一款基于 Java 的开源自建私有云盘与文件管理系统，采用 MIT 许可证，提供文件存储、文件夹分享和分片上传等功能。\n受影响版本中，公开接口 POST /api/public/upload 与 POST /api/public/merge 由 ShareUploadFileController 的 uploadPost() 和 merge() 处理。控制器只校验请求头中的分享标识和分享令牌，并据此改写用户名、用户标识与当前目录，未校验上传参数 identifier。MultipartUpload.uploadChunkFile() 将 identifier 直接拼入分片路径 Paths.get(root, chunkDir, username, identifier, chunkNumber)，具有目录穿越能力的 identifier 可使分片数据写入分片存储目录之外；MultipartUpload.mergeFile() 又使用 Paths.get(root, chunkDir, username, identifier) 构造 chunkDir 并调用 PathUtil.del(chunkDir) 递归删除，随后才尝试移动分片文件。FileServiceImpl.merge() 在合并路径上未调用 checkPermissionUsername()，拥有文件夹分享链接及有效分享令牌的未登录远程攻击者可构造含 ../ 的 identifier，在合并请求中递归删除服务进程可访问的任意目录（包括其他用户的存储目录），并在上传请求中把分片内容写到分片存储目录之外。\n修复版本中通过 MultipartUpload.identifier() 强制将 identifier 限制为单一安全路径段，并在 UploadPaths.segment() 中拒绝 .、..、斜杠、反斜杠、冒号和空字节，且要求其匹配 [A-Za-z0-9_.-]+；分片会话目录改为基于目标路径与 identifier 的 SHA-256 摘要生成，并由 UploadPaths.local()、UploadPaths.under() 校验所有路径组件位于存储根目录内且不经过符号链接。mergeLocal() 与 cleanSession() 不再递归删除整个分片目录，只在文件发布和登记成功后删除已识别的分片与元数据文件；ShareUploadFileController 同时要求分享具备 UPLOAD 权限且目标文件夹位于分享根目录内，FileServiceImpl 为合并与检查接口补充上传授权。后续提交 a4d5b0b65578 在登记完成后清理分片前重新校验会话和每个已知条目，拒绝符号链接替换。上述改动阻断目录穿越写入、越界递归删除与未授权分享上传。",
+    "effects": [
+      {
+        "comp_name": "jmal-cloud-server",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.16.1,2.16.11)",
+            "min_fixed_version": "2.16.11",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "常见配置：目标实例已启用文件夹分享链接且分享权限包含上传，攻击者持有该分享链接及有效令牌。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "路径遍历",
+    "kind_en": "对受限制目录的路径名的不正确限制（“路径遍历”）",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-rul1-6p5v",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/security/advisories/GHSA-hwr8-3fwr-jqfj",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/commit/8128156241b4ff90b2d30366a61797a1394fd035",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/commit/a4d5b0b6557817d8afe4e454d07d5d73bb0b5c35",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "jmal-cloud-server 分片上传路径遍历任意目录删除漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "攻击者可以通过构造特定的输入来绕过应用程序对文件路径的验证，进而访问应用程序之外的文件或目录。这种漏洞通常出现在应用程序根据用户提供的输入来确定文件路径的场景中，如文件下载、文件读取或包含其他文件的操作。",
+        "title": "什么是路径遍历"
+      },
+      {
+        "content": "- 字符串拼接：攻击者提供包含特殊字符的文件路径，以获取目标文件系统中的敏感文件。例如，攻击者可以使用\"../\"表示向上导航到上层目录，然后获取目标目录中的文件。\n- NULL字节攻击：攻击者通过插入空字节（\\0）来截断文件路径，绕过应用程序的路径检查。这种攻击通常针对使用C/C++编程语言的应用程序，因为C字符串是以NULL字节结尾的。\n- 编码绕过攻击：攻击者可以尝试使用特殊编码（如URL编码、Unicode编码）绕过输入验证，使应用程序无法正确解析文件路径，从而实现路径遍历。",
+        "title": "路径遍历常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：应该对所有从用户输入或不可信来源获取的文件路径进行验证和过滤。确保输入只包含允许的字符，并且没有包含特殊字符或路径导航符号。\n- 白名单验证：使用白名单机制来限制文件路径的选择范围。只允许用户访问应用程序所需的特定目录或文件，拒绝访问其他目录或文件。\n- 完整的路径解析：在构造文件路径时，使用完整的路径解析方法，以确保路径的正确性和合法性。避免使用相对路径或不完整的路径。\n- 限制访问权限：确保应用程序和服务器的文件系统设置正确，限制应用程序只能访问必要的文件和目录。使用操作系统级别的文件系统权限控制来限制访问权限。\n- 安全编码实践：开发人员应遵循安全的编码实践，如使用安全的API和框架、避免拼接用户输入和文件路径、不信任用户输入等。",
+        "title": "如何预防路径遍历"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163919",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:H",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ]
+    },
+    "cvss_score": 8.8,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-22",
+    "description": "jmal-cloud-server 是一款基于 Java 的开源自建私有云盘与文件管理系统，采用 MIT 许可证，提供文件存储、文件夹分享和分片上传等功能。\n受影响版本中，公开接口 POST /api/public/upload 与 POST /api/public/merge 由 ShareUploadFileController 的 uploadPost() 和 merge() 处理。控制器只校验请求头中的分享标识和分享令牌，并据此改写用户名、用户标识与当前目录，未校验上传参数 identifier。MultipartUpload.uploadChunkFile() 将 identifier 直接拼入分片路径 Paths.get(root, chunkDir, username, identifier, chunkNumber)，具有目录穿越能力的 identifier 可使分片数据写入分片存储目录之外；MultipartUpload.mergeFile() 又使用 Paths.get(root, chunkDir, username, identifier) 构造 chunkDir 并调用 PathUtil.del(chunkDir) 递归删除，随后才尝试移动分片文件。FileServiceImpl.merge() 在合并路径上未调用 checkPermissionUsername()，拥有文件夹分享链接及有效分享令牌的未登录远程攻击者可构造含 ../ 的 identifier，在合并请求中递归删除服务进程可访问的任意目录（包括其他用户的存储目录），并在上传请求中把分片内容写到分片存储目录之外。\n修复版本中通过 MultipartUpload.identifier() 强制将 identifier 限制为单一安全路径段，并在 UploadPaths.segment() 中拒绝 .、..、斜杠、反斜杠、冒号和空字节，且要求其匹配 [A-Za-z0-9_.-]+；分片会话目录改为基于目标路径与 identifier 的 SHA-256 摘要生成，并由 UploadPaths.local()、UploadPaths.under() 校验所有路径组件位于存储根目录内且不经过符号链接。mergeLocal() 与 cleanSession() 不再递归删除整个分片目录，只在文件发布和登记成功后删除已识别的分片与元数据文件；ShareUploadFileController 同时要求分享具备 UPLOAD 权限且目标文件夹位于分享根目录内，FileServiceImpl 为合并与检查接口补充上传授权。后续提交 a4d5b0b65578 在登记完成后清理分片前重新校验会话和每个已知条目，拒绝符号链接替换。上述改动阻断目录穿越写入、越界递归删除与未授权分享上传。",
+    "effects": [
+      {
+        "comp_name": "jmal-cloud-server",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.16.1,2.16.11)",
+            "min_fixed_version": "2.16.11",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "常见配置：目标实例已启用文件夹分享链接且分享权限包含上传，攻击者持有该分享链接及有效令牌。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "路径遍历",
+    "kind_en": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-rul1-6p5v",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/security/advisories/GHSA-hwr8-3fwr-jqfj",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/commit/8128156241b4ff90b2d30366a61797a1394fd035",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/commit/a4d5b0b6557817d8afe4e454d07d5d73bb0b5c35",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "jmal-cloud-server 分片上传路径遍历任意目录删除漏洞"
+  },
+  "first_saved_at": "2027-01-01T17:52:42+00:00"
+}

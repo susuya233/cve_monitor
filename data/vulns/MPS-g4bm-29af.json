@@ -1,0 +1,171 @@
+{
+  "saved_at": "2027-01-01T17:52:41+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-g4bm-29af",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2027-1983",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "7004884b-51e2-48e8-b4a2-5ca29e80453e",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "7004884b-51e2-48e8-b4a2-5ca29e80453e",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-915",
+    "description": "Craft CMS 是 Pixel & Tonic 开源的 PHP 内容管理系统（composer 包 craftcms/cms），通过控制面板集中管理网站内容、用户与资产（Assets）等元素，常见于企业官网与数字体验平台。\n受影响版本中，经 /actions/elements/save 保存资产时，ElementsController::actionSave() 把请求参数交给 _applyParamsToElement() 处理，最终由 craft\\elements\\Asset::setAttributesFromRequest() 直接执行 setAttributes()，而 filename 在 Asset::rules() 中属于 safe 属性，拥有资产编辑权限的用户提交 filename=x.php 之类的参数即可把资产的存储文件名改成带禁止扩展名的名字；该路径绕过了 newFilename 重命名流程附带的扩展名校验，文件本身仍留在磁盘原位置。随后攻击者请求 /actions/assets/replace-file，AssetsController::actionReplaceFile() 在同时收到 assetId 与 sourceAssetId 时调用 craft\\services\\Assets::replaceAssetFile()，把源资产的文件内容复制写入目标资产的存储文件名，该方法对这一文件名不做扩展名校验，攻击者预先以合法扩展名上传、内容包含服务端代码的文件内容会被写成卷（Volume）中的 x.php，Web 服务器执行该文件时其中的代码随之运行。利用前提是攻击者持有具备目标卷 viewAssets、saveAssets 和 replaceFiles 权限的账号（操作他人上传的资产还需相应同级权限），并且该卷的文件系统位于 Web 服务器会执行脚本的路径，例如 Web 根目录内启用 PHP 的本地卷。满足前提后，攻击者可以 Web 服务器用户身份执行任意代码，完全控制该 Craft 安装；远程存储卷或 Web 服务器不执行脚本的本地卷只会被写入禁止扩展名的文件，不会被执行。\n修复版本中通过：Craft CMS 5.12.5 与 6.0.0-beta.3 起在保存资产时忽略请求提交的 filename 参数，文件重命名改为经由会校验扩展名的 newFilename 或 newLocation 流程处理；craft\\services\\Assets::replaceAssetFile() 增加扩展名检查，文件名扩展名不在 allowedFileExtensions 配置允许范围内时抛出 AssetDisallowedExtensionException 异常，阻止向禁止扩展名文件写入内容。无法立即升级的站点可移除不可信用户的 Replace files 权限，确保 Web 服务器不执行资产卷目录中的脚本，并按官方建议排查 assets 表中扩展名不在 allowedFileExtensions 内的文件名记录。",
+    "effects": [
+      {
+        "comp_name": "craftcms/cms",
+        "ecosystem": "composer",
+        "versions": [
+          {
+            "affected_version": "[6.0.0-beta.1,6.0.0-beta.3)",
+            "min_fixed_version": "6.0.0-beta.3",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[5.0.0-beta.1,5.12.5)",
+            "min_fixed_version": "5.12.5",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "账号须具备目标资产卷的 viewAssets、saveAssets 和 replaceFiles 权限，操作他人上传的资产还需相应同级权限。；常见配置：目标卷的文件系统须位于 Web 服务器会执行脚本的路径，例如 Web 根目录内启用 PHP 的本地卷。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "动态确定对象属性修改的控制不恰当",
+    "kind_en": "动态确定的对象属性的受控修改不当",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-g4bm-29af",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/craftcms/cms/security/advisories/GHSA-9p3q-pccj-957r",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/craftcms/cms/commit/614c797a1951febad88bfcbe444103de38cd12dc",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "php",
+      "开源"
+    ],
+    "title": "Craft CMS 资产扩展名校验绕过远程代码执行漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2027-1983",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "7004884b-51e2-48e8-b4a2-5ca29e80453e",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "7004884b-51e2-48e8-b4a2-5ca29e80453e",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-915",
+    "description": "Craft CMS 是 Pixel & Tonic 开源的 PHP 内容管理系统（composer 包 craftcms/cms），通过控制面板集中管理网站内容、用户与资产（Assets）等元素，常见于企业官网与数字体验平台。\n受影响版本中，经 /actions/elements/save 保存资产时，ElementsController::actionSave() 把请求参数交给 _applyParamsToElement() 处理，最终由 craft\\elements\\Asset::setAttributesFromRequest() 直接执行 setAttributes()，而 filename 在 Asset::rules() 中属于 safe 属性，拥有资产编辑权限的用户提交 filename=x.php 之类的参数即可把资产的存储文件名改成带禁止扩展名的名字；该路径绕过了 newFilename 重命名流程附带的扩展名校验，文件本身仍留在磁盘原位置。随后攻击者请求 /actions/assets/replace-file，AssetsController::actionReplaceFile() 在同时收到 assetId 与 sourceAssetId 时调用 craft\\services\\Assets::replaceAssetFile()，把源资产的文件内容复制写入目标资产的存储文件名，该方法对这一文件名不做扩展名校验，攻击者预先以合法扩展名上传、内容包含服务端代码的文件内容会被写成卷（Volume）中的 x.php，Web 服务器执行该文件时其中的代码随之运行。利用前提是攻击者持有具备目标卷 viewAssets、saveAssets 和 replaceFiles 权限的账号（操作他人上传的资产还需相应同级权限），并且该卷的文件系统位于 Web 服务器会执行脚本的路径，例如 Web 根目录内启用 PHP 的本地卷。满足前提后，攻击者可以 Web 服务器用户身份执行任意代码，完全控制该 Craft 安装；远程存储卷或 Web 服务器不执行脚本的本地卷只会被写入禁止扩展名的文件，不会被执行。\n修复版本中通过：Craft CMS 5.12.5 与 6.0.0-beta.3 起在保存资产时忽略请求提交的 filename 参数，文件重命名改为经由会校验扩展名的 newFilename 或 newLocation 流程处理；craft\\services\\Assets::replaceAssetFile() 增加扩展名检查，文件名扩展名不在 allowedFileExtensions 配置允许范围内时抛出 AssetDisallowedExtensionException 异常，阻止向禁止扩展名文件写入内容。无法立即升级的站点可移除不可信用户的 Replace files 权限，确保 Web 服务器不执行资产卷目录中的脚本，并按官方建议排查 assets 表中扩展名不在 allowedFileExtensions 内的文件名记录。",
+    "effects": [
+      {
+        "comp_name": "craftcms/cms",
+        "ecosystem": "composer",
+        "versions": [
+          {
+            "affected_version": "[6.0.0-beta.1,6.0.0-beta.3)",
+            "min_fixed_version": "6.0.0-beta.3",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          },
+          {
+            "affected_version": "[5.0.0-beta.1,5.12.5)",
+            "min_fixed_version": "5.12.5",
+            "repository": "composer",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "账号须具备目标资产卷的 viewAssets、saveAssets 和 replaceFiles 权限，操作他人上传的资产还需相应同级权限。；常见配置：目标卷的文件系统须位于 Web 服务器会执行脚本的路径，例如 Web 根目录内启用 PHP 的本地卷。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "动态确定对象属性修改的控制不恰当",
+    "kind_en": "Improperly Controlled Modification of Dynamically-Determined Object Attributes",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-g4bm-29af",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/craftcms/cms/security/advisories/GHSA-9p3q-pccj-957r",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/craftcms/cms/commit/614c797a1951febad88bfcbe444103de38cd12dc",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "php",
+      "开源"
+    ],
+    "title": "Craft CMS 资产扩展名校验绕过远程代码执行漏洞"
+  },
+  "first_saved_at": "2027-01-01T17:52:41+00:00"
+}

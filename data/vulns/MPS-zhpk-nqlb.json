@@ -1,0 +1,163 @@
+{
+  "saved_at": "2027-01-01T17:52:44+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-zhpk-nqlb",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163922",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-639",
+    "description": "jmal-cloud-server 是一款基于 Java 的开源私有云盘服务端，采用 MIT 许可证，提供文件存储、用户管理和 Web 访问接口。\n受影响版本中，`PUT /api/user/update-pass` 与 `PUT /api/user/reset-pass` 仅要求 `sys:user:update` 权限，而系统初始化的 `general` 角色默认持有该权限。`UserController.updatePass(ConsumerDO consumer)` 与 `UserController.resetPass(ConsumerDO consumer)` 直接绑定客户端提交的 `id` 和 `password`；`UserServiceImpl.updatePass` 使用该 `id` 调用 `userDAO.findById` 定位任意目标账户并交给 `updatePwd` 写入新密码，既未校验当前会话用户是否为账号所有者或管理员，也未要求验证旧密码。`UserServiceImpl.resetPass` 同样信任客户端 `id`，将任意目标账户密码重置为固定值 `jmalcloud`。具备普通用户权限的远程攻击者登录任一默认账户后，可修改创建者或管理员的密码并登录接管实例，也可重置其他用户密码。\n修复版本中通过为密码变更增加服务端身份与权限校验消除该问题。`UserServiceImpl.updatePass` 通过 `requireMutationActor` 获取当前登录用户，目标 `id` 与当前用户不一致时转入 `changeAnotherPassword`，由 `roleService.isAdministrator(actor)` 确认管理员身份；本人修改密码时必须提交 `oldPassword`，经 `PasswordHash.validatePassword` 校验并使用 `OldPasswordAttemptLimiter` 限制失败次数。`resetPass` 禁止重置本人密码并复用管理员校验，同时要求显式提交符合长度要求的新密码，不再使用固定值 `jmalcloud`。`userDAO.updateExisting` 在写入时按用户 `id` 匹配且可附加原密码哈希条件，保证只更新已存在账户并避免密码竞态覆盖。",
+    "effects": [
+      {
+        "comp_name": "jmal-cloud-server",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.0,2.16.11)",
+            "min_fixed_version": "2.16.11",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须拥有目标实例的一个普通用户账号。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "通过用户控制密钥绕过授权机制",
+    "kind_en": "通过用户控制的密钥绕过授权",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-zhpk-nqlb",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://www.vulncheck.com/advisories/CVE-2026-163922",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/security/advisories/GHSA-ccmq-hq9w-fwf7",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/commit/657533d589b96eefaa3a824f940e1615595c26ec",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "jmal-cloud-server 密码接口授权绕过账户接管漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163922",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "severity": "high",
+          "base_score": 8.8
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "disclosure@vulncheck.com",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "cwe": "CWE-639",
+    "description": "jmal-cloud-server 是一款基于 Java 的开源私有云盘服务端，采用 MIT 许可证，提供文件存储、用户管理和 Web 访问接口。\n受影响版本中，`PUT /api/user/update-pass` 与 `PUT /api/user/reset-pass` 仅要求 `sys:user:update` 权限，而系统初始化的 `general` 角色默认持有该权限。`UserController.updatePass(ConsumerDO consumer)` 与 `UserController.resetPass(ConsumerDO consumer)` 直接绑定客户端提交的 `id` 和 `password`；`UserServiceImpl.updatePass` 使用该 `id` 调用 `userDAO.findById` 定位任意目标账户并交给 `updatePwd` 写入新密码，既未校验当前会话用户是否为账号所有者或管理员，也未要求验证旧密码。`UserServiceImpl.resetPass` 同样信任客户端 `id`，将任意目标账户密码重置为固定值 `jmalcloud`。具备普通用户权限的远程攻击者登录任一默认账户后，可修改创建者或管理员的密码并登录接管实例，也可重置其他用户密码。\n修复版本中通过为密码变更增加服务端身份与权限校验消除该问题。`UserServiceImpl.updatePass` 通过 `requireMutationActor` 获取当前登录用户，目标 `id` 与当前用户不一致时转入 `changeAnotherPassword`，由 `roleService.isAdministrator(actor)` 确认管理员身份；本人修改密码时必须提交 `oldPassword`，经 `PasswordHash.validatePassword` 校验并使用 `OldPasswordAttemptLimiter` 限制失败次数。`resetPass` 禁止重置本人密码并复用管理员校验，同时要求显式提交符合长度要求的新密码，不再使用固定值 `jmalcloud`。`userDAO.updateExisting` 在写入时按用户 `id` 匹配且可附加原密码哈希条件，保证只更新已存在账户并避免密码竞态覆盖。",
+    "effects": [
+      {
+        "comp_name": "jmal-cloud-server",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[1.0,2.16.11)",
+            "min_fixed_version": "2.16.11",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须拥有目标实例的一个普通用户账号。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "通过用户控制密钥绕过授权机制",
+    "kind_en": "Authorization Bypass Through User-Controlled Key",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-zhpk-nqlb",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://www.vulncheck.com/advisories/CVE-2026-163922",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/security/advisories/GHSA-ccmq-hq9w-fwf7",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/jamebal/jmal-cloud-server/commit/657533d589b96eefaa3a824f940e1615595c26ec",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "jmal-cloud-server 密码接口授权绕过账户接管漏洞"
+  },
+  "first_saved_at": "2027-01-01T17:52:44+00:00"
+}
