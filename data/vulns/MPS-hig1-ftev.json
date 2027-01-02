@@ -1,0 +1,283 @@
+{
+  "saved_at": "2027-01-02T17:48:02+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-hig1-ftev",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163842",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "VulDB",
+          "vector": "AV:N/AC:L/Au:M/C:C/I:C/A:C/E:POC/RL:ND/RC:C",
+          "severity": "",
+          "base_score": 8.3
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H/E:P/RL:X/RC:C",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H/E:P/RL:X/RC:C",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P",
+          "severity": "critical",
+          "base_score": 9.4
+        }
+      ]
+    },
+    "cvss_score": 9.4,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P",
+    "cwe": "CWE-78",
+    "description": "Linksys LN1400、MBE7000 和 MX6200 是 Linksys 推出的闭源商业无线 Mesh 路由器固件，属于 Velop Pro Cognitive Mesh 系列产品，提供家庭及小型办公网络路由、Mesh 组网和基于 HTTP/JSON 的 JNAP 管理接口。\n受影响版本中，JNAP 管理接口的蓝牙自断开动作 BTSelfDisconnect（认证标志为 0x4，要求管理员权限）会将请求中的 duration 参数转发给 usr/local/lib/lua/5.1/bluetooth.lua 文件内的 btSelfDisconnect 函数。该函数负责设置蓝牙配对重启超时，它读取 input.duration 后仅判断该值是否为空，未对其进行数值类型转换、范围校验或命令行参数转义，便直接套用命令模板 _M.SYSEVENT_BT_SETUP_RESTART（sysevent set btsetup-restart-with-duration %s > /dev/null 2>&1）格式化拼接字符串，并传入系统命令执行函数 os.execute。拥有设备管理员权限（持有管理员 JNAP 凭据或有效管理会话）的攻击者可向 /JNAP/ 接口发送包含 shell 元字符（如分号）的 duration 参数，在 JNAP CGI 进程的 root 上下文中注入并执行任意操作系统命令；该接口在默认局域网管理及开启远程管理或云账号访问的场景下均可触达。公开固件分析还指出，同模块关联动作 GetDeviceID（macAddress 参数）、BTRequestGetSlaveSetupStatus（deviceID 参数）及 BTRequestConnect/BTRequestConnect2（macAddress 参数）同样存在未校验即拼接进系统命令的类似缺陷。\n修复版本中通过，可通过收紧路由器管理面访问控制来降低利用风险：保持关闭 WAN 侧远程 Web 管理，将 /JNAP/ 接口访问限制在可信局域网内，配置高强度独立管理员密码并妥善保护 Linksys 云账号与会话令牌，同时对局域网内不可信设备隔离管理端口访问权限；待 Linksys 官方发布经核实的修复固件后，应核对固件版本并及时更新，但上述网络隔离与凭据防护措施无法消除固件内部的命令拼接缺陷，不能替代官方补丁。",
+    "effects": [
+      {
+        "comp_name": "ln1400",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.0.14.216698]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [
+              {
+                "description": "截至 2027-01-03，Linksys 官方尚未发布针对 CVE-2026-163842 的安全公告或修复固件。建议保持关闭 WAN 侧远程 Web 管理与不必要的远程访问入口，将 /JNAP/ 管理接口限制在可信局域网内访问；立即更换高强度唯一管理员密码并妥善保护 Linksys 云账号与已授权会话凭据；对局域网内不可信终端隔离管理端口访问，并持续关注 Linksys 官方支持页面，待官方发布经核实的新版本固件后及时核对并更新。",
+                "type": "缓解措施"
+              }
+            ],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "mbe7000",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.0.14.216607]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "mx6200",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.0.14.216738]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须持有目标路由器的管理员 JNAP 凭据或有效管理会话，且具备访问目标设备 /JNAP/ 接口的网络路径（局域网直连或已开启远程管理/云访问）。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "OS命令注入",
+    "kind_en": "操作系统命令中使用的特殊元素的不正确中和（“操作系统命令注入”）",
+    "last_modified_time": "2027-01-03",
+    "level": "Critical",
+    "mps_id": "MPS-hig1-ftev",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-163842",
+        "name": ""
+      },
+      {
+        "url": "https://vuldb.com/vuln/468472",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/vuln-1/vuln/blob/a716371d7f078579fa99d5720c3e8aea08eaa28e/Linksys/MBE7000_LN1400_V1.0.14/report-1.md",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Linksys Mesh路由器JNAP参数校验缺失命令注入漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "应用程序未能正确验证和过滤用户输入，将用户提供的数据直接用作操作系统命令的一部分。攻击者可以利用这个漏洞，通过注入恶意的操作系统命令来执行任意系统命令、获取敏感信息或者对系统进行未授权的操作。",
+        "title": "什么是OS命令注入"
+      },
+      {
+        "content": "- 命令拼接：应用程序将用户输入直接拼接到操作系统命令中，而不进行合适的过滤和验证。攻击者可以通过在输入中注入特殊字符、命令分隔符等，来执行额外的命令或修改原始命令的行为。\r\n- 命令注释：攻击者通过在输入中注入特殊字符或命令注释符号，如\"#\"或\"//\"，来注释掉原始命令中的一部分，然后执行自己的恶意命令。\r\n- 命令管道：攻击者通过在输入中注入管道符号\"|\"，将多个命令连接起来执行。这使得攻击者可以在单个注入点上执行多个命令，进一步扩大攻击的范围。",
+        "title": "OS命令注入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证与过滤：应用程序应该对用户输入进行严格的验证和过滤，确保只接受预期的有效输入。可以使用白名单验证，限制用户输入的字符集和格式，防止特殊字符和命令注释符的注入。\r\n- 使用参数化命令或预编译语句：应该使用参数化命令或预编译语句，而不是将用户输入直接拼接到命令中。这样可以将输入数据视为参数，而不是命令的一部分，从而避免命令注入漏洞。\r\n- 最小特权原则：应用程序在执行操作系统命令时，应该使用最小特权原则，即使用具有最低权限的用户或服务来执行操作。这样即使发生命令注入漏洞，攻击者的权限也会受到限制。\r\n- 安全编码实践：开发人员应避免使用不受信任的用户输入来拼接命令，并使用安全的编码实践，如输入验证、输出编码和参数化查询等。\r\n- 使用Web应用程序防火墙（WAF）：部署Web应用程序防火墙可以帮助检测和阻止命令注入攻击。",
+        "title": "如何预防OS命令注入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163842",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "VulDB",
+          "vector": "AV:N/AC:L/Au:M/C:C/I:C/A:C/E:POC/RL:ND/RC:C",
+          "severity": "",
+          "base_score": 8.3
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H/E:P/RL:X/RC:C",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H/E:P/RL:X/RC:C",
+          "severity": "critical",
+          "base_score": 9.1
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P",
+          "severity": "critical",
+          "base_score": 9.4
+        }
+      ]
+    },
+    "cvss_score": 9.4,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P",
+    "cwe": "CWE-78",
+    "description": "Linksys LN1400、MBE7000 和 MX6200 是 Linksys 推出的闭源商业无线 Mesh 路由器固件，属于 Velop Pro Cognitive Mesh 系列产品，提供家庭及小型办公网络路由、Mesh 组网和基于 HTTP/JSON 的 JNAP 管理接口。\n受影响版本中，JNAP 管理接口的蓝牙自断开动作 BTSelfDisconnect（认证标志为 0x4，要求管理员权限）会将请求中的 duration 参数转发给 usr/local/lib/lua/5.1/bluetooth.lua 文件内的 btSelfDisconnect 函数。该函数负责设置蓝牙配对重启超时，它读取 input.duration 后仅判断该值是否为空，未对其进行数值类型转换、范围校验或命令行参数转义，便直接套用命令模板 _M.SYSEVENT_BT_SETUP_RESTART（sysevent set btsetup-restart-with-duration %s > /dev/null 2>&1）格式化拼接字符串，并传入系统命令执行函数 os.execute。拥有设备管理员权限（持有管理员 JNAP 凭据或有效管理会话）的攻击者可向 /JNAP/ 接口发送包含 shell 元字符（如分号）的 duration 参数，在 JNAP CGI 进程的 root 上下文中注入并执行任意操作系统命令；该接口在默认局域网管理及开启远程管理或云账号访问的场景下均可触达。公开固件分析还指出，同模块关联动作 GetDeviceID（macAddress 参数）、BTRequestGetSlaveSetupStatus（deviceID 参数）及 BTRequestConnect/BTRequestConnect2（macAddress 参数）同样存在未校验即拼接进系统命令的类似缺陷。\n修复版本中通过，可通过收紧路由器管理面访问控制来降低利用风险：保持关闭 WAN 侧远程 Web 管理，将 /JNAP/ 接口访问限制在可信局域网内，配置高强度独立管理员密码并妥善保护 Linksys 云账号与会话令牌，同时对局域网内不可信设备隔离管理端口访问权限；待 Linksys 官方发布经核实的修复固件后，应核对固件版本并及时更新，但上述网络隔离与凭据防护措施无法消除固件内部的命令拼接缺陷，不能替代官方补丁。",
+    "effects": [
+      {
+        "comp_name": "ln1400",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.0.14.216698]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [
+              {
+                "description": "截至 2027-01-03，Linksys 官方尚未发布针对 CVE-2026-163842 的安全公告或修复固件。建议保持关闭 WAN 侧远程 Web 管理与不必要的远程访问入口，将 /JNAP/ 管理接口限制在可信局域网内访问；立即更换高强度唯一管理员密码并妥善保护 Linksys 云账号与已授权会话凭据；对局域网内不可信终端隔离管理端口访问，并持续关注 Linksys 官方支持页面，待官方发布经核实的新版本固件后及时核对并更新。",
+                "type": "缓解措施"
+              }
+            ],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "mbe7000",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.0.14.216607]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      },
+      {
+        "comp_name": "mx6200",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "(-∞,1.0.14.216738]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "攻击者须持有目标路由器的管理员 JNAP 凭据或有效管理会话，且具备访问目标设备 /JNAP/ 接口的网络路径（局域网直连或已开启远程管理/云访问）。",
+    "exploit_requirement_cost": "中",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "OS命令注入",
+    "kind_en": "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+    "last_modified_time": "2027-01-03",
+    "level": "Critical",
+    "mps_id": "MPS-hig1-ftev",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-163842",
+        "name": ""
+      },
+      {
+        "url": "https://vuldb.com/vuln/468472",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/vuln-1/vuln/blob/a716371d7f078579fa99d5720c3e8aea08eaa28e/Linksys/MBE7000_LN1400_V1.0.14/report-1.md",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件"
+    ],
+    "title": "Linksys Mesh路由器JNAP参数校验缺失命令注入漏洞"
+  },
+  "first_saved_at": "2027-01-02T17:48:02+00:00"
+}

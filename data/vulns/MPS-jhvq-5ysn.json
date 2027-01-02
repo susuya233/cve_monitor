@@ -1,0 +1,233 @@
+{
+  "saved_at": "2027-01-02T17:48:01+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-jhvq-5ysn",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163843",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "VulDB",
+          "vector": "AV:L/AC:L/Au:M/C:C/I:C/A:C/E:POC/RL:OF/RC:C",
+          "severity": "",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:L/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H/E:P/RL:O/RC:C",
+          "severity": "high",
+          "base_score": 8.2
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H/E:P/RL:O/RC:C",
+          "severity": "high",
+          "base_score": 8.2
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P",
+    "cwe": "CWE-787",
+    "description": "Open5GS 是采用 C 语言编写的开源 5G 独立组网（SA）与 4G LTE 核心网套件（AGPL-3.0 协议），提供 SMF、UPF、SGW-C、SGW-U 等核心网元守护进程，并通过 lib/pfcp 模块的 PFCP 配置解析器在进程启动阶段加载各网元的 YAML 配置文件。\n受影响版本中，PFCP 配置解析函数 ogs_pfcp_context_parse_config()（位于 lib/pfcp/context.c，由 open5gs-smfd、open5gs-upfd、open5gs-sgwcd 和 open5gs-sgwud 在启动初始化阶段分别经 smf_initialize()、upf_initialize()、sgwc_initialize() 和 sgwu_initialize() 调用）存在栈越界写漏洞。该函数为 pfcp.server.advertise 列表声明了长度为 OGS_MAX_NUM_OF_HOSTNAME（在 lib/proto/types.h 中定义为 16）的栈指针数组 advertise，并分别用变量 num 统计 pfcp.server.address 条目数、用变量 num_of_advertise 统计 advertise 条目数。在遍历 advertise 列表时，循环内的运行时断言 ogs_assert(num < OGS_MAX_NUM_OF_HOSTNAME) 错误地检查了 num 而非 num_of_advertise；由于该分支不会递增 num，只要同一 server 块中的 pfcp.server.address 少于 16 项，该断言便始终成立，随后循环执行 advertise[num_of_advertise++] = ogs_yaml_iter_value(&hostname_iter)，在配置超过 16 项 advertise 地址时持续向栈帧相邻内存写入 YAML 字符串指针，覆盖局部变量 addr 及后续栈帧数据。拥有本地管理员权限或能修改守护进程 YAML 配置文件并控制启动参数的本地攻击者，可在同一 server 块下配置少于 16 项 pfcp.server.address（如 1 项）和超过 16 项 pfcp.server.advertise（如 64 项），并在启动或重启 open5gs-smfd、open5gs-upfd、open5gs-sgwcd 或 open5gs-sgwud 时触发越界写。在 meson.build 默认启用 -fstack-protector 与 -fstack-protector-strong 栈保护的构建中，大量越界写会破坏栈金丝雀并触发 SIGABRT 进程中止，导致核心网元无法启动；在未启用栈保护的构建或较小越界场景下，该缺陷会破坏相邻栈变量并在后续循环遍历 advertise[i] 调用 ogs_addaddrinfo() 时造成越界读取与内存破坏，在特定编译与运行条件下存在进一步控制流劫持风险。\n修复版本中通过提交 c2dce7de877e8083c7bc74252414df7d6e1b86c9 在 ogs_pfcp_context_parse_config() 中修复该缺陷，将 pfcp.server.advertise 循环前的边界检查更正为判断 num_of_advertise >= OGS_ARRAY_SIZE(advertise)，超限时输出错误日志并返回 OGS_ERROR 使进程安全中止启动，同时将配置解析中的其他 ogs_assert 断言替换为显式错误处理。但截至 2027-01-03，官方尚未发布包含该提交的正式版本（最新正式版 v2.8.0 仍受影响）。在官方发布包含修复的新版本前，应严格限制 /etc/open5gs/*.yaml 等配置文件写权限及守护进程启动参数控制权，禁止在 pfcp.server.advertise 中配置超过 16 项条目，或自行基于 main 分支包含提交 c2dce7de877e8083c7bc74252414df7d6e1b86c9 的源码构建部署；未采取上述措施或仍使用未打补丁版本时，本地可改写启动配置的攻击者仍可触发栈越界写与服务崩溃风险。",
+    "effects": [
+      {
+        "comp_name": "open5gs",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.6.1,2.8.0]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [
+              {
+                "description": "截至 2027-01-03，上游仅在 main 分支通过提交 c2dce7de877e8083c7bc74252414df7d6e1b86c9 完成源码修复，尚未发布包含该提交的正式版本（最新正式版 v2.8.0 仍受影响）。在官方发布包含修复的新版本前，请严格限制 /etc/open5gs/*.yaml 等配置文件写权限及守护进程启动参数控制权，禁止在 pfcp.server.advertise 中配置超过 16 项条目；如需自行从源码构建，可合入上游提交 c2dce7de877e8083c7bc74252414df7d6e1b86c9。",
+                "type": "缓解措施"
+              }
+            ],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "具备管理员权限的本地攻击者需能修改目标守护进程的 YAML 配置文件或控制其 -c 启动参数。；特殊配置：配置中的 pfcp.server.advertise 须超过 16 项，且 pfcp.server.address 少于 16 项。；目标守护进程（open5gs-smfd/upfd/sgwcd/sgwud）须启动或重启以加载该配置。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "越界写入",
+    "kind_en": "越界写入",
+    "last_modified_time": "2027-01-03",
+    "level": "Critical",
+    "mps_id": "MPS-jhvq-5ysn",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-03",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/open5gs/open5gs/issues/5314",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/open5gs/open5gs/commit/c2dce7de877e8083c7bc74252414df7d6e1b86c9",
+        "name": ""
+      },
+      {
+        "url": "https://vuldb.com/vuln/468473",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "Open5GS PFCP 配置解析器 advertise 栈越界写漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [
+      {
+        "content": "在程序没有正确验证和限制内存写操作的情况下，攻击者通过向应用程序提供恶意输入，成功地将数据写入超出其预期范围的内存位置。这可能导致程序的内存损坏，使攻击者能够执行任意代码或破坏应用程序的正常运行。",
+        "title": "什么是越界写入"
+      },
+      {
+        "content": "- 缓冲区溢出：攻击者向应用程序的输入缓冲区中输入超出其容量的数据，导致数据溢出到相邻的内存区域，从而修改重要的数据结构或执行恶意代码。\n- 栈溢出：攻击者通过向函数调用栈中注入超出其容量的数据，覆盖返回地址或重要的控制信息，控制程序的执行流程。\n- 格式化字符串漏洞：攻击者利用格式化字符串函数的漏洞，通过提供恶意格式字符串来修改内存内容，进而执行任意代码。",
+        "title": "越界写入常见的攻击方式"
+      },
+      {
+        "content": "- 输入验证和过滤：对于所有用户输入的数据，进行严格的验证和过滤，确保只接受合法的输入数据。\n- 使用安全的内存操作函数：使用安全的内存操作函数，如安全的字符串拷贝函数（如strcpy_s、strncpy_s）和安全的格式化函数（如snprintf、sprintf_s），确保内存操作的安全性。\n- 边界检查：在进行内存写操作时，确保操作不会超出内存的边界，可以使用边界检查函数或标准库提供的安全函数来实现。\n- 内存保护机制：启用操作系统或编译器提供的内存保护机制，如地址空间布局随机化（ASLR）、数据执行保护（DEP）等，以增加攻击的难度。\n- 定期更新和修复：及时应用厂商发布的安全补丁和更新，修复已知的跨界内存写漏洞。",
+        "title": "如何预防越界写入"
+      }
+    ],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163843",
+    "cvss": {
+      "cvssv2": [
+        {
+          "source": "VulDB",
+          "vector": "AV:L/AC:L/Au:M/C:C/I:C/A:C/E:POC/RL:OF/RC:C",
+          "severity": "",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv3": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.0/AV:L/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H/E:P/RL:O/RC:C",
+          "severity": "high",
+          "base_score": 8.2
+        }
+      ],
+      "cvssv31": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H/E:P/RL:O/RC:C",
+          "severity": "high",
+          "base_score": 8.2
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulDB",
+          "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P",
+          "severity": "critical",
+          "base_score": 9.3
+        }
+      ]
+    },
+    "cvss_score": 9.3,
+    "cvss_vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P",
+    "cwe": "CWE-787",
+    "description": "Open5GS 是采用 C 语言编写的开源 5G 独立组网（SA）与 4G LTE 核心网套件（AGPL-3.0 协议），提供 SMF、UPF、SGW-C、SGW-U 等核心网元守护进程，并通过 lib/pfcp 模块的 PFCP 配置解析器在进程启动阶段加载各网元的 YAML 配置文件。\n受影响版本中，PFCP 配置解析函数 ogs_pfcp_context_parse_config()（位于 lib/pfcp/context.c，由 open5gs-smfd、open5gs-upfd、open5gs-sgwcd 和 open5gs-sgwud 在启动初始化阶段分别经 smf_initialize()、upf_initialize()、sgwc_initialize() 和 sgwu_initialize() 调用）存在栈越界写漏洞。该函数为 pfcp.server.advertise 列表声明了长度为 OGS_MAX_NUM_OF_HOSTNAME（在 lib/proto/types.h 中定义为 16）的栈指针数组 advertise，并分别用变量 num 统计 pfcp.server.address 条目数、用变量 num_of_advertise 统计 advertise 条目数。在遍历 advertise 列表时，循环内的运行时断言 ogs_assert(num < OGS_MAX_NUM_OF_HOSTNAME) 错误地检查了 num 而非 num_of_advertise；由于该分支不会递增 num，只要同一 server 块中的 pfcp.server.address 少于 16 项，该断言便始终成立，随后循环执行 advertise[num_of_advertise++] = ogs_yaml_iter_value(&hostname_iter)，在配置超过 16 项 advertise 地址时持续向栈帧相邻内存写入 YAML 字符串指针，覆盖局部变量 addr 及后续栈帧数据。拥有本地管理员权限或能修改守护进程 YAML 配置文件并控制启动参数的本地攻击者，可在同一 server 块下配置少于 16 项 pfcp.server.address（如 1 项）和超过 16 项 pfcp.server.advertise（如 64 项），并在启动或重启 open5gs-smfd、open5gs-upfd、open5gs-sgwcd 或 open5gs-sgwud 时触发越界写。在 meson.build 默认启用 -fstack-protector 与 -fstack-protector-strong 栈保护的构建中，大量越界写会破坏栈金丝雀并触发 SIGABRT 进程中止，导致核心网元无法启动；在未启用栈保护的构建或较小越界场景下，该缺陷会破坏相邻栈变量并在后续循环遍历 advertise[i] 调用 ogs_addaddrinfo() 时造成越界读取与内存破坏，在特定编译与运行条件下存在进一步控制流劫持风险。\n修复版本中通过提交 c2dce7de877e8083c7bc74252414df7d6e1b86c9 在 ogs_pfcp_context_parse_config() 中修复该缺陷，将 pfcp.server.advertise 循环前的边界检查更正为判断 num_of_advertise >= OGS_ARRAY_SIZE(advertise)，超限时输出错误日志并返回 OGS_ERROR 使进程安全中止启动，同时将配置解析中的其他 ogs_assert 断言替换为显式错误处理。但截至 2027-01-03，官方尚未发布包含该提交的正式版本（最新正式版 v2.8.0 仍受影响）。在官方发布包含修复的新版本前，应严格限制 /etc/open5gs/*.yaml 等配置文件写权限及守护进程启动参数控制权，禁止在 pfcp.server.advertise 中配置超过 16 项条目，或自行基于 main 分支包含提交 c2dce7de877e8083c7bc74252414df7d6e1b86c9 的源码构建部署；未采取上述措施或仍使用未打补丁版本时，本地可改写启动配置的攻击者仍可触发栈越界写与服务崩溃风险。",
+    "effects": [
+      {
+        "comp_name": "open5gs",
+        "ecosystem": "linux",
+        "versions": [
+          {
+            "affected_version": "[2.6.1,2.8.0]",
+            "min_fixed_version": "",
+            "repository": "unmanaged",
+            "solutions": [
+              {
+                "description": "截至 2027-01-03，上游仅在 main 分支通过提交 c2dce7de877e8083c7bc74252414df7d6e1b86c9 完成源码修复，尚未发布包含该提交的正式版本（最新正式版 v2.8.0 仍受影响）。在官方发布包含修复的新版本前，请严格限制 /etc/open5gs/*.yaml 等配置文件写权限及守护进程启动参数控制权，禁止在 pfcp.server.advertise 中配置超过 16 项条目；如需自行从源码构建，可合入上游提交 c2dce7de877e8083c7bc74252414df7d6e1b86c9。",
+                "type": "缓解措施"
+              }
+            ],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "具备管理员权限的本地攻击者需能修改目标守护进程的 YAML 配置文件或控制其 -c 启动参数。；特殊配置：配置中的 pfcp.server.advertise 须超过 16 项，且 pfcp.server.address 少于 16 项。；目标守护进程（open5gs-smfd/upfd/sgwcd/sgwud）须启动或重启以加载该配置。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "越界写入",
+    "kind_en": "Out-of-bounds Write",
+    "last_modified_time": "2027-01-03",
+    "level": "Critical",
+    "mps_id": "MPS-jhvq-5ysn",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-03",
+    "reference_url_list": [
+      {
+        "url": "https://github.com/open5gs/open5gs/issues/5314",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/open5gs/open5gs/commit/c2dce7de877e8083c7bc74252414df7d6e1b86c9",
+        "name": ""
+      },
+      {
+        "url": "https://vuldb.com/vuln/468473",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "应用软件",
+      "开源"
+    ],
+    "title": "Open5GS PFCP 配置解析器 advertise 栈越界写漏洞"
+  },
+  "first_saved_at": "2027-01-02T17:48:01+00:00"
+}

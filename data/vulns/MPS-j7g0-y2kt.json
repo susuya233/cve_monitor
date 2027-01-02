@@ -1,0 +1,141 @@
+{
+  "saved_at": "2027-01-02T17:48:00+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-j7g0-y2kt",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2027-26920",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "CIRCL",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+    "cwe": "CWE-918",
+    "description": "LacusCore 是 AIL-Project 维护的开源 Python 网页捕获核心模块（BSD-3-Clause 许可），基于 Redis 队列与 PlaywrightCapture 为 Lacus 和 Lookyloo 等安全分析平台提供 URL 与网页文档的异步排队和无头浏览器抓取能力。\n受影响版本中，LacusCore 初始化时默认开启公网地址校验开关 only_global_lookups。未授权远程攻击者可通过暴露的捕获接口向公开入口 LacusCore.enqueue() 提交包含待抓取 url 或 proxy 的任务；随后消费方法 LacusCore._capture() 调用 Python 标准库函数 urlsplit() 解析目标地址，并在未启用代理且协议非 data 或 file 时交由公网地址校验方法 LacusCore.check_public_url() 检查目标主机（1.28.10 起该方法也用于校验用户自定义代理地址 to_capture.proxy.server，更早版本则在 capture() 或 _capture() 中内联执行相同逻辑）。该方法未拦截网络位置字段 splitted_url.netloc 中的反斜杠字符，而是直接提取 splitted_url.hostname，经 socket.inet_pton()、socket.inet_aton() 或异步 DNS 解析方法 __get_ips() 获取目标 IP 后校验 ip.is_global。由于 Python 的 urlsplit() 遵循 RFC 3986 规范、不将反斜杠视作路径分隔符，而 WHATWG URL 规范下的浏览器等解析器在 http 与 https 等特殊协议中将反斜杠视作正斜杠，当攻击者在 netloc 中传入反斜杠与 @ 组合的 URL（例如内网 IP 或内部域名后接反斜杠与公网域名）时，urlsplit() 会将 @ 之后的公网域名作为 splitted_url.hostname 并通过 ip.is_global 校验，下游 WHATWG 解析器却会把反斜杠前的部分解析为目标主机并将后半段视作路径，从而绕过公网地址校验并将请求导向内网或非公网目标，造成服务端请求伪造（SSRF）风险；实际可触达的内部资源取决于部署环境的网络可达性与下游请求处理链路。\n修复版本中通过在 lacuscore/lacuscore.py 的 LacusCore.check_public_url() 入口处新增反斜杠校验，在执行主机名解析与 ip.is_global 判断前检查 splitted_url.netloc 是否包含反斜杠字符，命中时立即抛出 CaptureError 异常拒绝抓取或代理配置，从而阻断利用 URL 解析器差异绕过公网地址限制的攻击路径。",
+    "effects": [
+      {
+        "comp_name": "lacuscore",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.1.0,1.28.11)",
+            "min_fixed_version": "1.28.11",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "默认可利用",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "SSRF",
+    "kind_en": "服务器端请求伪造 (SSRF)",
+    "last_modified_time": "2027-01-03",
+    "level": "High",
+    "mps_id": "MPS-j7g0-y2kt",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-03",
+    "reference_url_list": [
+      {
+        "url": "https://vulnerability.circl.lu/vuln/GCVE-1-2027-20065",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ail-project/LacusCore/commit/42470caea3c68ac9bb0fcfb903fc3cbcc5d26dda",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "LacusCore URL反斜杠解析差异SSRF防护绕过漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2027-26920",
+    "cvss": {
+      "cvssv4": [
+        {
+          "source": "CIRCL",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 8.7
+        }
+      ]
+    },
+    "cvss_score": 8.7,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+    "cwe": "CWE-918",
+    "description": "LacusCore 是 AIL-Project 维护的开源 Python 网页捕获核心模块（BSD-3-Clause 许可），基于 Redis 队列与 PlaywrightCapture 为 Lacus 和 Lookyloo 等安全分析平台提供 URL 与网页文档的异步排队和无头浏览器抓取能力。\n受影响版本中，LacusCore 初始化时默认开启公网地址校验开关 only_global_lookups。未授权远程攻击者可通过暴露的捕获接口向公开入口 LacusCore.enqueue() 提交包含待抓取 url 或 proxy 的任务；随后消费方法 LacusCore._capture() 调用 Python 标准库函数 urlsplit() 解析目标地址，并在未启用代理且协议非 data 或 file 时交由公网地址校验方法 LacusCore.check_public_url() 检查目标主机（1.28.10 起该方法也用于校验用户自定义代理地址 to_capture.proxy.server，更早版本则在 capture() 或 _capture() 中内联执行相同逻辑）。该方法未拦截网络位置字段 splitted_url.netloc 中的反斜杠字符，而是直接提取 splitted_url.hostname，经 socket.inet_pton()、socket.inet_aton() 或异步 DNS 解析方法 __get_ips() 获取目标 IP 后校验 ip.is_global。由于 Python 的 urlsplit() 遵循 RFC 3986 规范、不将反斜杠视作路径分隔符，而 WHATWG URL 规范下的浏览器等解析器在 http 与 https 等特殊协议中将反斜杠视作正斜杠，当攻击者在 netloc 中传入反斜杠与 @ 组合的 URL（例如内网 IP 或内部域名后接反斜杠与公网域名）时，urlsplit() 会将 @ 之后的公网域名作为 splitted_url.hostname 并通过 ip.is_global 校验，下游 WHATWG 解析器却会把反斜杠前的部分解析为目标主机并将后半段视作路径，从而绕过公网地址校验并将请求导向内网或非公网目标，造成服务端请求伪造（SSRF）风险；实际可触达的内部资源取决于部署环境的网络可达性与下游请求处理链路。\n修复版本中通过在 lacuscore/lacuscore.py 的 LacusCore.check_public_url() 入口处新增反斜杠校验，在执行主机名解析与 ip.is_global 判断前检查 splitted_url.netloc 是否包含反斜杠字符，命中时立即抛出 CaptureError 异常拒绝抓取或代理配置，从而阻断利用 URL 解析器差异绕过公网地址限制的攻击路径。",
+    "effects": [
+      {
+        "comp_name": "lacuscore",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[0.1.0,1.28.11)",
+            "min_fixed_version": "1.28.11",
+            "repository": "pip",
+            "solutions": [],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "默认可利用",
+    "exploit_requirement_cost": "低",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "SSRF",
+    "kind_en": "Server-Side Request Forgery (SSRF)",
+    "last_modified_time": "2027-01-03",
+    "level": "High",
+    "mps_id": "MPS-j7g0-y2kt",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-03",
+    "reference_url_list": [
+      {
+        "url": "https://vulnerability.circl.lu/vuln/GCVE-1-2027-20065",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/ail-project/LacusCore/commit/42470caea3c68ac9bb0fcfb903fc3cbcc5d26dda",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源"
+    ],
+    "title": "LacusCore URL反斜杠解析差异SSRF防护绕过漏洞"
+  },
+  "first_saved_at": "2027-01-02T17:48:00+00:00"
+}
