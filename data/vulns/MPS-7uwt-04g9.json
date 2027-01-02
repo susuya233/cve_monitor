@@ -1,0 +1,169 @@
+{
+  "saved_at": "2027-01-02T04:30:38+00:00",
+  "first_seen": true,
+  "translated": true,
+  "source_list": "https://www.oscs1024.com/oscs/v1/vdb/vuln_info",
+  "source_page": "https://www.oscs1024.com/hd/MPS-7uwt-04g9",
+  "detail": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163997",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+    "cwe": "CWE-772",
+    "description": "Scrapy 是开源 Python 爬虫框架，RobotsTxtMiddleware 在启用 ROBOTSTXT_OBEY 时负责下载并解析目标站点的 robots.txt，为后续请求提供抓取规则。\n受影响版本中，RobotsTxtMiddleware.process_request() 在 _parsers 中尚无目标 netloc 且请求目标是 /robots.txt 时，会向 _parsers[netloc] 写入一个 Deferred 并直接放行该请求。正常响应下，process_response() 调用 _parse_robots() 完成该 Deferred；当站点对 /robots.txt 返回 HTTP 重定向时，最终响应对应的 Request 已变为重定向目标 URL，_is_robotstxt_request() 返回 false，process_response() 与 process_exception() 都不再完成原先的 Deferred。此后发往同一主机的请求进入 robot_parser()，会在该 Deferred 上注册回调并等待，而原 Deferred 持续未完成，等待中的请求占满 CONCURRENT_REQUESTS 后整个抓取任务停滞。拥有目标站点控制权的远程攻击者可将 /robots.txt 重定向到其他路径，在受害者启用 ROBOTSTXT_OBEY 且将该站点的 /robots.txt 作为普通请求调度时触发该拒绝服务。\n修复版本中通过提交 e63a574c767d7a9438c21db158f605f1c44c6e6a 修复该问题：process_request() 使用由 scheme 与 netloc 组成的 origin 作为 _parsers 键，并在放行 /robots.txt 时写入可跨重定向和重试保留的 _robotstxt_origin 标记；process_response() 与 process_exception() 依据该标记完成原始 Deferred，避免等待请求永久挂起。但截至 2027-01-02，PyPI 最新正式版仍为 2.20.0，尚无包含该修复的正式发布版本。在官方修复发布前，可避免将不受信任站点的 /robots.txt 作为普通请求调度，或在风险可控时关闭 ROBOTSTXT_OBEY，并监控 CONCURRENT_REQUESTS 占用与抓取停滞。",
+    "effects": [
+      {
+        "comp_name": "Scrapy",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[2.20.0,2.20.0]",
+            "min_fixed_version": "",
+            "repository": "pip",
+            "solutions": [
+              {
+                "description": "截至 2027-01-02 尚无包含上游提交 e63a574c767d7a9438c21db158f605f1c44c6e6a 修复的正式发行版本，PyPI 最新版仍为 2.20.0。在官方修复发布前，可避免将不受信任站点的 /robots.txt 作为普通请求调度，或在风险可控时关闭 ROBOTSTXT_OBEY，并监控 CONCURRENT_REQUESTS 占用与抓取停滞。",
+                "type": "缓解措施"
+              }
+            ],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "常见配置：目标爬虫需启用 ROBOTSTXT_OBEY。；抓取任务需访问攻击者控制的站点，并将该站点的 /robots.txt 作为普通请求调度。；攻击者控制的站点需对 /robots.txt 请求返回 HTTP 重定向。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "建议修复",
+    "kind": "对已超过有效生命周期的资源丧失索引",
+    "kind_en": "有效生命周期后缺少资源释放",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-7uwt-04g9",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://www.vulncheck.com/advisories/CVE-2026-163997",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/scrapy/scrapy/commit/e63a574c767d7a9438c21db158f605f1c44c6e6a",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源",
+      "终端软件"
+    ],
+    "title": "Scrapy RobotsTxtMiddleware 资源未释放拒绝服务漏洞",
+    "_translated": true
+  },
+  "detail_original": {
+    "analysis_status": 0,
+    "articles": [],
+    "cnvd_id": "",
+    "cve_id": "CVE-2026-163997",
+    "cvss": {
+      "cvssv31": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+          "severity": "medium",
+          "base_score": 6.5
+        }
+      ],
+      "cvssv4": [
+        {
+          "source": "VulnCheck",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+          "severity": "high",
+          "base_score": 7.1
+        }
+      ]
+    },
+    "cvss_score": 7.1,
+    "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+    "cwe": "CWE-772",
+    "description": "Scrapy 是开源 Python 爬虫框架，RobotsTxtMiddleware 在启用 ROBOTSTXT_OBEY 时负责下载并解析目标站点的 robots.txt，为后续请求提供抓取规则。\n受影响版本中，RobotsTxtMiddleware.process_request() 在 _parsers 中尚无目标 netloc 且请求目标是 /robots.txt 时，会向 _parsers[netloc] 写入一个 Deferred 并直接放行该请求。正常响应下，process_response() 调用 _parse_robots() 完成该 Deferred；当站点对 /robots.txt 返回 HTTP 重定向时，最终响应对应的 Request 已变为重定向目标 URL，_is_robotstxt_request() 返回 false，process_response() 与 process_exception() 都不再完成原先的 Deferred。此后发往同一主机的请求进入 robot_parser()，会在该 Deferred 上注册回调并等待，而原 Deferred 持续未完成，等待中的请求占满 CONCURRENT_REQUESTS 后整个抓取任务停滞。拥有目标站点控制权的远程攻击者可将 /robots.txt 重定向到其他路径，在受害者启用 ROBOTSTXT_OBEY 且将该站点的 /robots.txt 作为普通请求调度时触发该拒绝服务。\n修复版本中通过提交 e63a574c767d7a9438c21db158f605f1c44c6e6a 修复该问题：process_request() 使用由 scheme 与 netloc 组成的 origin 作为 _parsers 键，并在放行 /robots.txt 时写入可跨重定向和重试保留的 _robotstxt_origin 标记；process_response() 与 process_exception() 依据该标记完成原始 Deferred，避免等待请求永久挂起。但截至 2027-01-02，PyPI 最新正式版仍为 2.20.0，尚无包含该修复的正式发布版本。在官方修复发布前，可避免将不受信任站点的 /robots.txt 作为普通请求调度，或在风险可控时关闭 ROBOTSTXT_OBEY，并监控 CONCURRENT_REQUESTS 占用与抓取停滞。",
+    "effects": [
+      {
+        "comp_name": "Scrapy",
+        "ecosystem": "pip",
+        "versions": [
+          {
+            "affected_version": "[2.20.0,2.20.0]",
+            "min_fixed_version": "",
+            "repository": "pip",
+            "solutions": [
+              {
+                "description": "截至 2027-01-02 尚无包含上游提交 e63a574c767d7a9438c21db158f605f1c44c6e6a 修复的正式发行版本，PyPI 最新版仍为 2.20.0。在官方修复发布前，可避免将不受信任站点的 /robots.txt 作为普通请求调度，或在风险可控时关闭 ROBOTSTXT_OBEY，并监控 CONCURRENT_REQUESTS 占用与抓取停滞。",
+                "type": "缓解措施"
+              }
+            ],
+            "upstream": true
+          }
+        ]
+      }
+    ],
+    "epss": -1,
+    "exp": false,
+    "exp_evidence": [],
+    "exploit_requirement": "常见配置：目标爬虫需启用 ROBOTSTXT_OBEY。；抓取任务需访问攻击者控制的站点，并将该站点的 /robots.txt 作为普通请求调度。；攻击者控制的站点需对 /robots.txt 请求返回 HTTP 重定向。",
+    "exploit_requirement_cost": "高",
+    "exploitability": "中",
+    "fix_suggestion": "Recommend",
+    "kind": "对已超过有效生命周期的资源丧失索引",
+    "kind_en": "Missing Release of Resource after Effective Lifetime",
+    "last_modified_time": "2027-01-02",
+    "level": "High",
+    "mps_id": "MPS-7uwt-04g9",
+    "poc": false,
+    "poc_url": [],
+    "published_time": "2027-01-02",
+    "reference_url_list": [
+      {
+        "url": "https://www.vulncheck.com/advisories/CVE-2026-163997",
+        "name": ""
+      },
+      {
+        "url": "https://github.com/scrapy/scrapy/commit/e63a574c767d7a9438c21db158f605f1c44c6e6a",
+        "name": ""
+      }
+    ],
+    "scope_influence": "",
+    "tags": [
+      "python",
+      "开源",
+      "终端软件"
+    ],
+    "title": "Scrapy RobotsTxtMiddleware 资源未释放拒绝服务漏洞"
+  },
+  "first_saved_at": "2027-01-02T04:30:38+00:00"
+}
